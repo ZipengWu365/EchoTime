@@ -46,9 +46,14 @@ def export_original(site, public):
     info = json.loads(manifest.read_text())
     info['public_demo_url_hint'] = BASE + 'playground.html'
     manifest.write_text(json.dumps(info, indent=2)+'\n')
-    for page in ('404.html', 'start-here.html'):
+    # Keep the original entry points usable while an index still serves 0.17.1.
+    wheel = 'https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl'
+    for page in ('404.html', 'start-here.html', 'index.html', 'guide/getting-started.html', 'guide/index.html'):
         file = site/page
         text = file.read_text().replace('View local demo surface', 'Run the local demo')
+        text = text.replace('pip install echotime', 'pip install ' + wheel)
+        text = text.replace('pip install -c constraints/mixed-scientific-stack.txt echotime',
+                            'pip install -c constraints/mixed-scientific-stack.txt ' + wheel)
         if public and page == '404.html':
             text = text.replace('<head>', f'<head><base href="{BASE}">', 1)
         file.write_text(text)

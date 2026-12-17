@@ -1,16 +1,16 @@
-<p class="lead">Install EchoTime from <a href="https://pypi.org/project/echotime/">PyPI</a> with Python 3.10 or newer. The standard wheel includes the tutorial data and runs without a C++ compiler.</p>
+<p class="lead">Use Python 3.10 or newer. The <a href="https://github.com/ZipengWu365/EchoTime/releases/tag/v0.18.0">0.18.0 release</a> includes the tutorial data and runs without a C++ compiler.</p>
 <h2 id="install">Install in a clean environment</h2>
-<p>In an active Python environment, run</p>
-<pre><code class="language-bash">pip install echotime</code></pre>
+<p>If <a href="https://pypi.org/project/echotime/">PyPI</a> still shows 0.17.1, use the wheel below. The older package can fail on import. Once your index lists 0.18.0, the shorter command <code>pip install echotime</code> also works in a new environment.</p>
+<pre><code class="language-bash">pip install https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl</code></pre>
 <p>To keep the dependencies separate from other projects, create a virtual environment first. On macOS and Linux the full sequence is</p>
 <pre><code class="language-bash">python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install echotime
+python -m pip install https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl
 python -m pip check</code></pre>
 <p>On Windows, create the environment with <code>py -m venv .venv</code> and activate it in PowerShell with <code>.\.venv\Scripts\Activate.ps1</code>. Then run the two pip commands above.</p>
 <h2 id="upgrade">Upgrade an existing installation</h2>
-<pre><code class="language-bash">python -m pip install --upgrade echotime</code></pre>
-<p>Restart Python after upgrading. Version 0.18.0 resolves the missing tutorial file in 0.17.1. For the exact environment used by these examples, start with <code>python -m pip install echotime==0.18.0</code> and record your dependency versions. See the <a href="releases.html">release notes</a> for changes to timestamp handling.</p>
+<pre><code class="language-bash">python -m pip install --upgrade https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl</code></pre>
+<p>Restart Python after upgrading. Version 0.18.0 resolves the missing tutorial file in 0.17.1. Once 0.18.0 is available from your index, you can upgrade with <code>python -m pip install --upgrade echotime</code>. See the <a href="releases.html">release notes</a> for changes to timestamp handling.</p>
 <h2 id="verify">Check the installation</h2>
 <pre><code class="language-python">import echotime as et
 
@@ -26,7 +26,7 @@ python -m pip install "echotime[search]"</code></pre>
 <p>The Parquet extra includes pandas and PyArrow. FAISS availability depends on the platform. Pin extras with the version after the bracket, for example <code>"echotime[io]==0.18.0"</code>.</p>
 <h2 id="native">Build optional CPU kernels</h2>
 <p>For the native implementation, use a fresh environment with a C++17 compiler. Build only EchoTime from source, leaving its dependencies eligible for prebuilt wheels.</p>
-<pre><code class="language-bash">python -m pip install --no-binary=echotime --no-cache-dir echotime==0.18.0</code></pre>
+<pre><code class="language-bash">python -m pip install --no-cache-dir https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0.tar.gz</code></pre>
 <p>Repeat the <a href="#verify">installation check</a>. If the extension compiled successfully, the effective backend is <code>native</code>. A failed optional build can leave the Python implementation active. Check the <a href="performance.html">performance guide</a> before comparing timings.</p>
 <h2 id="clock">Check the time unit in CSV data</h2>
 <p>Some earlier builds interpreted microsecond timestamps as nanoseconds with pandas 3. A 1 Hz recording then appeared to run at about 1,000 Hz. This revision reads the unit returned by pandas. To check an earlier analysis, compare the inferred sampling rate with a known interval. Here is an independent calculation in seconds.</p>

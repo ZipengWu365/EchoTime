@@ -1,17 +1,19 @@
 # Install EchoTime
 
-Use Python 3.10 or newer in a clean virtual environment.
+Use Python 3.10 or newer. If [PyPI](https://pypi.org/project/echotime/)
+still lists 0.17.1, install the [0.18.0 release](https://github.com/ZipengWu365/EchoTime/releases/tag/v0.18.0) directly.
+The command works for a new environment or an upgrade.
 
 ```sh
-python -m pip install echotime
+python -m pip install --upgrade https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl
 python -m pip check
 python -c "import echotime as et; print(et.__version__, et.dtw_distance([0, 1, 0], [0, 1, 0]))"
 ```
 
 For 0.18.0, the last line prints the version and a distance of zero.
-To reproduce this version, use `python -m pip install echotime==0.18.0`.
-For an existing 0.17.1 installation, run
-`python -m pip install --upgrade echotime` and restart the Python process.
+Once the index lists 0.18.0, use `pip install echotime` in a clean environment
+or `python -m pip install --upgrade echotime` in an existing one. Restart
+your Python process after an upgrade.
 The 0.18.0 wheel includes the tutorial data missing from 0.17.1.
 
 ## Optional dependencies
@@ -35,7 +37,7 @@ Use a new environment with a working C++17 toolchain and install from the
 source distribution. Leave NumPy and SciPy on their normal wheel paths.
 
 ```sh
-python -m pip install --no-binary=echotime --no-cache-dir echotime==0.18.0
+python -m pip install --no-cache-dir https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0.tar.gz
 python -c "import echotime as et; print(et.similarity_backend_info())"
 ```
 

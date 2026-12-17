@@ -28,7 +28,7 @@ FAMILIES = {'native':'Report components', 'lock-step':'Pointwise', 'sliding':'Sh
 PAGES = {
  'index': ('EchoTime', 'Use EchoTime to compare time series in Python. Change the amplitude, timing or frequency of a signal and see how each distance responds.'),
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
- 'installation': ('Installation', 'Install EchoTime from PyPI, check the package and choose optional dependencies.'),
+ 'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),
  'metrics': ('Similarity metrics', 'Choose between absolute error, time warping, global shifts and spectral distances.'),
