@@ -1,0 +1,51 @@
+<div class="hero">
+  <div>
+    <h1>How similar are these <em>time series?</em></h1>
+    <p>EchoTime measures structural similarity in Python. Adjust signal B to see how each distance responds.</p>
+  </div>
+  <div class="start"><a class="cta" href="getting-started.html">Get started <span aria-hidden="true">→</span></a><a href="installation.html">Install EchoTime</a></div>
+</div>
+<!--lab-->
+<section class="home-sub">
+  <div class="section-head"><h2>What counts as a match?</h2><a href="examples.html">Explore examples <span aria-hidden="true">→</span></a></div>
+  <div class="questions">
+    <a href="examples.html#gain">
+      <!--gain-->
+      <h3>Same shape, different amplitude</h3>
+      <p>Two meters follow the same daily cycle. Should a difference in gain affect the comparison?</p>
+      <span class="textlink">Compare scales →</span>
+    </a>
+    <a href="examples.html#warp">
+      <!--warp-->
+      <h3>One peak arrives early</h3>
+      <p>A single delay moves the entire curve. Local alignment lets one event shift while its neighbors stay in place.</p>
+      <span class="textlink">Inspect the alignment →</span>
+    </a>
+    <a href="examples.html#phase">
+      <!--phase-->
+      <h3>Same spectrum, different timing</h3>
+      <p>Change the phase of each frequency component. The peaks move even though the Fourier magnitudes stay fixed.</p>
+      <span class="textlink">Change the phase →</span>
+    </a>
+  </div>
+</section>
+<section class="recipe">
+  <div><h2>Compare signals in Python</h2>
+    <p>Delay a daily signal by six hours. Inspect the shape and spectral components separately to see why they disagree.</p>
+    <a class="textlink" href="getting-started.html#timing">Read the example →</a><a class="textlink" href="api.html#export-compare_series">API reference →</a>
+  </div>
+  <pre><code class="language-python">import numpy as np
+from echotime import compare_series
+
+hour = np.arange(96)
+a = 3 + np.cos(2 * np.pi * hour / 24)
+b = np.roll(a, 6)
+
+report = compare_series(a, b)
+print(report.component_scores)</code></pre>
+</section>
+<section class="case-links">
+  <div class="section-head"><h2>From observations to reports</h2><a href="library.html#cases">All six case studies <span aria-hidden="true">→</span></a></div>
+  <p>Compare <a href="guide/example-weekly-traffic-signals.html">weekly pageviews</a>, inspect <a href="guide/example-heatwave-grid-load.html">heatwave temperatures in two cities</a> or profile <a href="guide/example-irregular-patient-similarity.html">earthquake events</a> with uneven gaps between observations.</p>
+  <nav aria-label="More ways to explore"><a href="playground.html">Playground</a><a href="articles/index.html">Articles</a><a lang="zh-CN" href="articles/time-series-similarity-guide.zh-CN.html">中文方法指南</a><a href="guide/agents.html">Agent tools</a><a id="hero-canvas" href="classic.html#hero-canvas">Original homepage</a></nav>
+</section>

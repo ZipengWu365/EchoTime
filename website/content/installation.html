@@ -1,0 +1,42 @@
+<p class="lead">The examples use EchoTime 0.18.0.dev0 at <a href="https://github.com/ZipengWu365/EchoTime/tree/{{revision}}">revision {{short}}</a>. Install the archive directly with pip. You can work from any folder without a Git checkout.</p>
+<h2 id="install">Install in a clean environment</h2>
+<p>Use Python 3.10 or later. The commands below use a POSIX shell on macOS or Linux. On Windows, create the environment with <code>py -m venv .venv</code> and activate it in PowerShell with <code>.\.venv\Scripts\Activate.ps1</code>.</p>
+<pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate</code></pre>
+<pre><code class="language-bash">python -m pip install "https://github.com/ZipengWu365/EchoTime/archive/{{revision}}.zip"
+python -m pip check</code></pre>
+<p><a href="https://pypi.org/project/echotime/0.17.1/">PyPI 0.17.1</a> is the published release. Its wheel omits tutorial files that the package reads during import. The archive above includes the files and provides the batch functions used in these guides. See the <a href="releases.html">release notes</a> before comparing results across versions.</p>
+<h2 id="verify">Check the installation</h2>
+<p>Start Python in that environment. The first line should print <code>0.18.0.dev0</code>. The second identifies the active implementation.</p>
+<pre><code class="language-python">import echotime as et
+
+print(et.__version__)
+print(et.similarity_backend_info()["effective"])
+print(et.dtw_distance([0, 1, 0], [0, 1, 0]))</code></pre>
+<p>The distance should be zero. Both <code>python</code> and <code>native</code> are valid implementations. If the optional C++17 extension builds successfully, EchoTime can use its native kernels. See <a href="performance.html">performance</a> for backend selection and measurement.</p>
+<p>To list command-line options or inspect the current environment, run these commands from the same shell.</p>
+<pre><code class="language-bash">echotime --help
+echotime --guide doctor</code></pre>
+<p>To compare a pair of recordings without writing Python, <a href="local_demo.html">run the local demo</a>.</p>
+<h2 id="extras">Read tables and Parquet files</h2>
+<p>NumPy and SciPy are the core runtime dependencies. For pandas examples, add <code>pandas&gt;=2.0</code>. For Parquet, install both packages below in the same environment.</p>
+<pre><code class="language-bash">python -m pip install "pandas&gt;=2.0" "pyarrow&gt;=14.0"</code></pre>
+<p>The source declares these optional groups as <code>io</code> and <code>parquet</code>. Keep the revision fixed when adding dependencies. An unpinned installation of <code>echotime[io]</code> in a fresh environment can select the older PyPI version.</p>
+<h2 id="clock">Check the time unit in CSV data</h2>
+<p>Some earlier builds interpreted microsecond timestamps as nanoseconds with pandas 3. A 1 Hz recording then appeared to run at about 1,000 Hz. This revision reads the unit returned by pandas. To check an earlier analysis, compare the inferred sampling rate with a known interval. Here is an independent calculation in seconds.</p>
+<pre><code class="language-python">from datetime import datetime
+import numpy as np
+from echotime import profile_dataset
+
+timestamps = [f"2026-01-01T00:00:{i:02d}+00:00" for i in range(30)]
+seconds = np.array([datetime.fromisoformat(s).timestamp() for s in timestamps])
+values = np.sin(np.arange(30) / 4)
+profile = profile_dataset(values, timestamps=seconds)
+print(profile.metadata["sampling_rate"])</code></pre>
+<p>The result should be 1.0. Here the input includes the UTC offset. For a local clock, establish the time zone and resolve any ambiguous or missing times first.</p>
+<h2 id="troubleshoot">If import fails</h2>
+<p>An error mentioning <code>examples/data/real_example_sources.json</code> is a sign to check which package Python found. These commands work even if <code>import echotime</code> fails.</p>
+<pre><code class="language-bash">python -m pip show echotime
+python -c "import sys; print(sys.executable)"</code></pre>
+<p>Check that the package location and interpreter point to the same environment. In a notebook, select that environment as the kernel and restart it. If the version is 0.17.1, repeat the <a href="#install">archive installation</a> in a fresh environment. There is no need to create a dummy JSON file.</p>
+<p>For a reproducible run, save the output of <code>python -m pip freeze</code> with the analysis. Several source revisions share the development version string.</p>

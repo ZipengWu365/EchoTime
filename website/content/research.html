@@ -1,0 +1,22 @@
+<p class="lead">A time series can retain its daily rhythm after every peak has moved. Whether that counts as agreement depends on what the measurements represent.</p>
+<h2 id="representation">Which differences should survive?</h2>
+<p>Consider two electricity meters. A utility estimating total demand needs the readings in physical units. A researcher comparing the timing of daily peaks might standardize each series. Both questions concern the same observations, yet the second comparison removes a difference the first one needs.</p>
+<p>The <a href="examples.html#shift">shift experiment</a> illustrates another choice. Circularly shifting a finite series preserves its Fourier magnitudes, even when its peaks move away from the original observation times. A similar power spectrum alone cannot establish synchrony or a common underlying process.</p>
+<p>For the author's discussion, read <a href="articles/what-time-series-similarity-measures.en.html">What Does Similar Mean for a Time Series?</a> or the method selection guide in <a href="articles/time-series-similarity-guide.en.html">English</a> and <a lang="zh" href="articles/time-series-similarity-guide.zh-CN.html">中文</a>.</p>
+<h2 id="related">Related publications</h2>
+<p>Wu and colleagues studied how well decomposition methods recover a known signal in their <a href="https://proceedings.mlr.press/v306/wu26bh.html">ICML 2026 benchmark</a>. They assessed shape, phase and spectral fidelity separately. The distinction matters when a cycle gradually changes frequency.</p>
+<p>A related question is whether a close historical match provides a useful forecast. In <a href="https://arxiv.org/abs/2606.04135">Stationarity-Aware Retrieval-Augmented Time Series Forecasting</a>, Zhou and colleagues study retrieval under changing conditions. A similar past segment can have a very different continuation.</p>
+<p>Both studies belong to the author's <a href="https://zipengwu.me/research.html">research on temporal representation</a>. For a study that uses the EchoTime package, cite the software directly.</p>
+<h2 id="citation">Cite EchoTime</h2>
+<p>Cite the version you actually used. This BibTeX entry identifies the development revision used in the examples. For the published 0.17.1 release, use its <a href="assets/CITATION.cff" download>software citation file</a>. Cite the original method paper separately and report preprocessing and alignment settings.</p>
+<pre><code class="language-bibtex">@software{wu2026echotime,
+  author  = {Wu, Zipeng},
+  title   = {{EchoTime}},
+  version = {0.18.0.dev0},
+  year    = {2026},
+  url     = {https://github.com/ZipengWu365/EchoTime/tree/{{revision}}}
+}</code></pre>
+<h2 id="papers">Method papers and comparative studies</h2>
+<p>This selection comes from the project's October 2026 literature review. The records include the source for each definition, what the authors evaluated and the limits of the evidence. These works describe the methods behind the examples and related approaches.</p>
+<p>Download the <a href="assets/literature.bib" download>BibTeX bibliography</a> or the <a href="assets/literature.json" download>annotated JSON records</a>.</p>
+<ol class="refs"><!--bibliography--></ol>

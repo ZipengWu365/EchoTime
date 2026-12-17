@@ -1,0 +1,41 @@
+<p class="lead">Use a report when you need to explain a comparison. Use a scalar distance or a batch function when the comparison rule is already fixed. The <a href="#exports">signature index</a> refers to the <a href="installation.html#install">pinned development build</a>.</p>
+<h2 id="reports">Comparison reports</h2>
+<p><code>compare_series</code> and <code>compare_profiles</code> return a <code>SimilarityReport</code>. Read <code>mode</code> first. A score from a profile comparison has a different interpretation from a score for paired time series.</p>
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Series comparison</th><th scope="col">Profile comparison</th></tr></thead>
+<tbody>
+<tr><td><code>similarity_score</code></td><td>Weighted mean of finite components</td><td>Mean similarity across finite axes</td></tr>
+<tr><td><code>component_scores</code></td><td>Five <a href="metrics.html#components">series components</a></td><td>Three groups and the overall axis similarity</td></tr>
+<tr><td><code>reference_metrics</code></td><td>Signed correlations, rank measures and normalized mutual information</td><td>Empty dictionary</td></tr>
+<tr><td><code>metadata</code></td><td>Channel mode and resampling resolution</td><td>Per-axis similarities and observation modes</td></tr>
+</tbody>
+</table>
+<p><code>component_mean</code> gives each finite component equal weight. Use <code>similarity_score</code> to reproduce the reported score. In profile mode the component mean counts the overall result alongside the group summaries.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import compare_series
+
+x = np.sin(np.arange(96) / 4)
+report = compare_series(x, np.roll(x, 3))
+print(report.mode, report.metadata["channel_mode"])
+print(report.to_summary_card_markdown())
+html = report.to_html_report()
+data = report.to_dict()</code></pre>
+<p>The HTML renderer returns a string. To open the report in a browser, save it as a UTF-8 HTML file. If your destination requires strict JSON, check for nonfinite results before serialization.</p>
+<h2 id="profiles">Profiles and observations</h2>
+<p><code>profile_series</code> summarizes a single vector. <code>profile_dataset</code> accepts dense arrays and structured inputs such as <code>IrregularTimeSeriesInput</code> and <code>EventStreamInput</code>. Both profile types expose <code>axes</code>, <code>metrics</code> and <code>reliability</code>. A <code>DatasetProfile</code> also retains subject and channel summaries for <a href="datasets.html#subjects">within-group checks</a>.</p>
+<p>For wide tables, use a timestamp column and one numeric column per channel. For long tables, identify each observation with <code>subject</code>, <code>timestamp</code>, <code>channel</code> and <code>value</code>. See the <a href="installation.html#extras">optional dependencies</a> for file readers and <a href="installation.html#clock">check time units</a> when parsing ISO strings.</p>
+<h2 id="batch">Batch inputs and output shapes</h2>
+<p>In a two-dimensional NumPy collection, each column is a separate series by default. Pass <code>layout="rows"</code> for one series per row. A three-dimensional collection follows <code>(series, time, channels)</code>. A list of arrays can hold records of different lengths.</p>
+<ul>
+<li><code>one_vs_many</code> returns one value per candidate for a fixed query.</li>
+<li><code>paired_distances</code> compares corresponding members of two equally sized collections.</li>
+<li><code>pairwise_distance_matrix</code> returns a square array for one collection.</li>
+<li><code>cross_distance_matrix</code> returns one row per left series and one column per right series.</li>
+</ul>
+<p>Check the direction of <code>metric</code> before ranking. Minimize <code>sbd</code> and <code>dtw</code>, maximize <code>max_ncc</code>. The result of <code>best_shift</code> is a signed lag in samples.</p>
+<h2 id="reuse">Prepare once and query again</h2>
+<p><a href="#export-PreparedSeries">PreparedSeries</a> holds reusable input features. With <code>output="score"</code>, <code>compare_series</code> returns a <a href="#export-SimilarityScore">SimilarityScore</a> without building a full report. <a href="#export-PreparedCollection">PreparedCollection</a> groups candidate series. Use <a href="#export-SearchIndex">SearchIndex</a> to query them and inspect the IDs, values and certification flag on the <a href="#export-SearchResult">SearchResult</a>.</p>
+<p>See the <a href="tutorials.html#indexed">worked example</a> and <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/docs/acceleration.md">search options</a> for details of exact and approximate retrieval.</p>
+<h2 id="tools">Tool interfaces</h2>
+<p><code>ts_route</code> suggests a workflow. <code>ts_profile</code> and <code>ts_compare</code> return dictionaries with a schema version, input description and success flag. Check <code>ok</code> and inspect <code>error</code> on failure. With <code>safe=False</code>, processing errors propagate to the caller.</p>
+<p>In <code>ts_compare(left, right, mode="profile")</code> the tool still computes a series comparison. Read <code>profile_similarity</code> for the profile result. Use <code>compare_profiles</code> directly if you already have two profile objects. The <a href="tutorials.html#agents">agent example</a> shows how to select fields for a smaller response.</p>

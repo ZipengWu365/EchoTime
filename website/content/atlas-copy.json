@@ -1,0 +1,1729 @@
+{
+  "shape_similarity": {
+    "steps_en": [
+      "Resample both series to the same length and standardize each channel.",
+      "Correlate the aligned levels using Pearson’s r.",
+      "Repeat the calculation on standardized first differences.",
+      "Clip both correlations to [0, 1] and take their geometric mean."
+    ],
+    "caveats_en": [
+      "Clipping gives negative and zero correlations the same contribution.",
+      "EchoTime defines this component as a similarity score. It has no probability interpretation.",
+      "This example uses 24 resampled points. The default is 256."
+    ]
+  },
+  "dtw_similarity": {
+    "steps_en": [
+      "Standardize the levels and the first differences separately.",
+      "Find the least sum of absolute differences inside the band for levels.",
+      "Repeat the alignment on first differences using their own band.",
+      "Divide each cost by n + m. Take the geometric mean of exp(−cost/scale) with scales 0.45 for levels and 0.35 for differences."
+    ],
+    "caveats_en": [
+      "The report combines alignments of levels and differences. Other DTW definitions may take the square root of accumulated squared costs.",
+      "Changing the band, grid resolution, standardization of differences or exponential scales changes the score.",
+      "A high score gives no evidence of causality and no probability that the two records are identical."
+    ]
+  },
+  "trend_similarity": {
+    "steps_en": [
+      "Smooth the standardized series with a cubic Savitzky-Golay filter over nine samples.",
+      "Correlate the two smoothed curves.",
+      "Correlate their standardized first differences.",
+      "Clip both correlations to [0, 1] and take their geometric mean."
+    ],
+    "caveats_en": [
+      "The smoothing window depends on n_points, so changing the resolution also changes the smoothing scale.",
+      "Smoothing can hide a brief event.",
+      "The smoother interpolates at both ends of the record."
+    ]
+  },
+  "derivative_similarity": {
+    "steps_en": [
+      "Interpolate each curve and standardize its values.",
+      "Form first differences and standardize each set of changes.",
+      "Measure Pearson’s r between changes at matching positions.",
+      "Set negative correlations to zero and cap the result at one."
+    ],
+    "caveats_en": [
+      "Differencing reduces the length by one and can amplify measurement noise.",
+      "The score clips negatively correlated changes to zero.",
+      "The sample spacing determines how local a first difference is."
+    ]
+  },
+  "spectral_similarity": {
+    "steps_en": [
+      "Start with the standardized first differences.",
+      "Remove the linear trend, compute each periodogram, discard the zero-frequency bin and normalize the remaining power.",
+      "Subtract the Jensen-Shannon divergence in bits from one. Correlate the spectra and clip negative correlations to zero.",
+      "Take the geometric mean of the two scores."
+    ],
+    "caveats_en": [
+      "Power spectra omit phase. Peaks can occur at different times even when spectra agree.",
+      "This component uses Jensen-Shannon divergence in bits. The separate JS distance example takes a square root and uses natural logs.",
+      "Resampling, differencing and detrending each affect the spectra."
+    ]
+  },
+  "pearson_r": {
+    "steps_en": [
+      "Use the standardized, resampled curves from compare_series.",
+      "Subtract each curve’s mean.",
+      "Divide the sum of paired products by the product of the two centered norms.",
+      "Read the signed value from reference_metrics[\"pearson_r\"]."
+    ],
+    "caveats_en": [
+      "For a constant input, correlation is undefined. EchoTime reports zero by convention.",
+      "The coefficient measures association. It cannot establish causation or give the probability of an identical signal.",
+      "The example sets n_points to 24. The report defaults to 256."
+    ]
+  },
+  "spearman_rho": {
+    "steps_en": [
+      "Start with the observations on the report’s common grid.",
+      "Rank each series separately, averaging ties and keeping the original pairings.",
+      "Compute Pearson’s r between the two centered rank vectors.",
+      "Read the signed value from reference_metrics[\"spearman_rho\"]."
+    ],
+    "caveats_en": [
+      "For a constant input, correlation is undefined. EchoTime reports zero by convention.",
+      "The coefficient measures association. It cannot establish causation or give the probability of an identical signal.",
+      "The example sets n_points to 24. The report defaults to 256."
+    ]
+  },
+  "kendall_tau": {
+    "steps_en": [
+      "Use the observations on the report’s common grid.",
+      "For each pair of positions, check whether the values rise or fall in the same order.",
+      "Count concordant pairs, discordant pairs and ties in just one series.",
+      "Apply the tau-b denominator and retain the sign in reference_metrics[\"kendall_tau\"]."
+    ],
+    "caveats_en": [
+      "For a constant input, correlation is undefined. EchoTime reports zero by convention.",
+      "The coefficient measures association. It cannot establish causation or give the probability of an identical signal.",
+      "The example sets n_points to 24. The report defaults to 256."
+    ]
+  },
+  "best_lag_pearson_r": {
+    "steps_en": [
+      "Resample both curves. Set the lag limit to max(1, min(24, n_points // 10)).",
+      "At each allowed lag, keep only the overlapping samples.",
+      "Recompute each overlap mean and Pearson correlation.",
+      "Return the largest signed correlation. The lag search uses resampled positions."
+    ],
+    "caveats_en": [
+      "Lag is expressed in samples on the rescaled grid. Conversion to elapsed time requires the original time spans.",
+      "Maximizing over several lags changes the interpretation of a correlation measured at a single prespecified lag.",
+      "Each overlap has its own mean and norm. Full-norm cross-correlation uses the complete signals."
+    ]
+  },
+  "normalized_mutual_information": {
+    "steps_en": [
+      "Use paired samples on the report grid. Choose round(√(n/4)) bins per axis, bounded between 4 and 20.",
+      "Divide the joint histogram counts by the number of pairs.",
+      "Compute mutual information from the joint and marginal probabilities. Calculate the two marginal entropies.",
+      "Divide by √(Hx × Hy) and clip to [0, 1]."
+    ],
+    "caveats_en": [
+      "Binning and small samples can bias the estimate upward. A positive value alone does not establish significance.",
+      "The calculation requires at least 12 finite pairs. EchoTime assigns zero to a constant input once this condition is met.",
+      "Dependence alone says little about causality, waveform agreement or forecast accuracy."
+    ]
+  },
+  "euclidean": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Square the difference at each position.",
+      "Add the contributions in time order.",
+      "Take the square root of the sum."
+    ],
+    "caveats_en": [
+      "A single large error can dominate the sum of squares.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "squared_euclidean": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Square the difference at each position.",
+      "Add the contributions in time order.",
+      "Keep the sum in squared units."
+    ],
+    "caveats_en": [
+      "Squaring a metric can violate the triangle inequality.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "rmse_distance": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Square the difference at each position.",
+      "Add the contributions in time order.",
+      "Divide by the number of pairs and take the square root."
+    ],
+    "caveats_en": [
+      "The fixed-length relationship to Euclidean distance assumes the same alignment and missing-value rules.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "manhattan": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Take the absolute difference at each position.",
+      "Add the contributions in time order.",
+      "Use the cumulative absolute error at the final sample."
+    ],
+    "caveats_en": [
+      "Longer records contribute more terms to the sum.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "mae_distance": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Take the absolute difference at each position.",
+      "Add the contributions in time order.",
+      "Divide the total by the number of pairs."
+    ],
+    "caveats_en": [
+      "A systematic shift in time can still produce a large average error.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "minkowski": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Raise each absolute difference to the third power (p = 3).",
+      "Add the contributions in time order.",
+      "Take the pth root of the sum, here the cube root."
+    ],
+    "caveats_en": [
+      "The norm requires p ≥ 1. Smaller positive exponents produce a quasi-distance.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "chebyshev": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Find the absolute difference at each position.",
+      "Keep the largest difference seen so far.",
+      "Return the largest difference across the record."
+    ],
+    "caveats_en": [
+      "One spike can determine the result.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "canberra": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Divide each absolute difference by the sum of the two local magnitudes.",
+      "Add the contributions in time order.",
+      "Read the total relative error across all positions."
+    ],
+    "caveats_en": [
+      "Small magnitudes can give large relative errors. Define a rule for pairs of zeros.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "bray_curtis": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Find the absolute gap in each pair.",
+      "Add the contributions in time order.",
+      "Divide the total gap by the sum of |xᵢ + yᵢ|."
+    ],
+    "caveats_en": [
+      "Signed values can make the denominator small or zero. The usual bound assumes nonnegative inputs.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "sorensen": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Find the absolute gap in each pair.",
+      "Add the contributions in time order.",
+      "Divide by the sum of |xᵢ| + |yᵢ| across all pairs."
+    ],
+    "caveats_en": [
+      "The registry uses numerical vectors here. The binary Dice coefficient applies to sets.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "soergel": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Find the absolute gap in each pair.",
+      "Add the contributions in time order.",
+      "Divide by the sum of the larger magnitude in each pair."
+    ],
+    "caveats_en": [
+      "The example uses nonnegative values. Signed extensions require separate checks.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "kulczynski": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Find the absolute gap in each pair.",
+      "Add the contributions in time order.",
+      "Divide by the sum of the smaller magnitude in each pair."
+    ],
+    "caveats_en": [
+      "With no shared mass the ratio is undefined. Otherwise it can exceed one.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "clark": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Divide each absolute gap by the sum of the two local magnitudes and square the ratio.",
+      "Add the contributions in time order.",
+      "Take the square root of the sum of squared ratios."
+    ],
+    "caveats_en": [
+      "Specify how a pair of zeros contributes, especially for sparse series.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "wave_hedges": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Divide each absolute gap by the larger magnitude at that position.",
+      "Add the contributions in time order.",
+      "Return the total of the scaled gaps."
+    ],
+    "caveats_en": [
+      "Sparse signals need an explicit rule for zero denominators. Signed values can change the range.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "lorentzian": {
+    "steps_en": [
+      "Match samples at identical positions on a fixed time grid.",
+      "Take the natural logarithm of one plus each absolute difference.",
+      "Add the contributions in time order.",
+      "Return the total on this log scale."
+    ],
+    "caveats_en": [
+      "Changing the units of the residual changes its size relative to the constant one.",
+      "Check the units and time alignment before comparing values."
+    ]
+  },
+  "cosine_similarity": {
+    "steps_en": [
+      "Use the complete vectors with their original means.",
+      "Find each vector’s norm and multiply corresponding entries.",
+      "Divide the sum of products by the product of the norms.",
+      "Retain the sign of the resulting coefficient."
+    ],
+    "caveats_en": [
+      "The angle is undefined for zero vectors, which this example excludes.",
+      "Positive scaling preserves direction. Adding a constant can change it.",
+      "The normalized angle is a metric on unit directions. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "cosine_distance": {
+    "steps_en": [
+      "Use the complete vectors with their original means.",
+      "Find each vector’s norm and multiply corresponding entries.",
+      "Divide the sum of products by the product of the norms.",
+      "Subtract the coefficient from one."
+    ],
+    "caveats_en": [
+      "The angle is undefined for zero vectors, which this example excludes.",
+      "Positive scaling preserves direction. Adding a constant can change it.",
+      "The normalized angle is a metric on unit directions. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "angular_distance": {
+    "steps_en": [
+      "Use the complete vectors with their original means.",
+      "Find each vector’s norm and multiply corresponding entries.",
+      "Divide the sum of products by the product of the norms.",
+      "Take the inverse cosine in radians and divide by π."
+    ],
+    "caveats_en": [
+      "The angle is undefined for zero vectors, which this example excludes.",
+      "Positive scaling preserves direction. Adding a constant can change it.",
+      "The normalized angle is a metric on unit directions. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "pearson_similarity": {
+    "steps_en": [
+      "Pair readings at the same sample index.",
+      "Subtract each series’ own mean.",
+      "Divide the centered dot product by the product of the centered norms.",
+      "Retain the sign of the resulting coefficient."
+    ],
+    "caveats_en": [
+      "A constant series has undefined correlation. Some implementations return zero by convention.",
+      "Linear association alone tells us little about agreement in physical units or causal influence.",
+      "The dissimilarity 1 − r can violate the triangle inequality."
+    ]
+  },
+  "pearson_distance": {
+    "steps_en": [
+      "Pair readings at the same sample index.",
+      "Subtract each series’ own mean.",
+      "Divide the centered dot product by the product of the centered norms.",
+      "Subtract the coefficient from one."
+    ],
+    "caveats_en": [
+      "A constant series has undefined correlation. Some implementations return zero by convention.",
+      "Linear association alone tells us little about agreement in physical units or causal influence.",
+      "The dissimilarity 1 − r can violate the triangle inequality."
+    ]
+  },
+  "spearman_similarity": {
+    "steps_en": [
+      "Match each observation to its original partner.",
+      "Rank each vector separately and give tied values their average rank.",
+      "Compute Pearson’s r on the paired ranks.",
+      "Retain the sign of the resulting coefficient."
+    ],
+    "caveats_en": [
+      "Ranks discard the size of amplitude differences.",
+      "A strong nonmonotone relationship can have weak rank correlation.",
+      "Report how you handled ties and missing observations."
+    ]
+  },
+  "spearman_distance": {
+    "steps_en": [
+      "Match each observation to its original partner.",
+      "Rank each vector separately and give tied values their average rank.",
+      "Compute Pearson’s r on the paired ranks.",
+      "Subtract the coefficient from one."
+    ],
+    "caveats_en": [
+      "Ranks discard the size of amplitude differences.",
+      "A strong nonmonotone relationship can have weak rank correlation.",
+      "Report how you handled ties and missing observations."
+    ]
+  },
+  "kendall_similarity": {
+    "steps_en": [
+      "Consider each pair of distinct sample positions once.",
+      "Classify the relative order as concordant, discordant or tied.",
+      "Count ties in x alone and y alone separately. Exclude joint ties from both counts.",
+      "Compute Kendall’s tau-b using the two tie corrections."
+    ],
+    "caveats_en": [
+      "Relative order discards the size of the gaps.",
+      "If the denominator vanishes, tau is undefined. Here the denominator is positive.",
+      "The animation lists each pair to explain the counts. Faster implementations can obtain them without listing every pair."
+    ]
+  },
+  "kendall_distance": {
+    "steps_en": [
+      "Consider each pair of distinct sample positions once.",
+      "Classify the relative order as concordant, discordant or tied.",
+      "Count ties in x alone and y alone separately. Exclude joint ties from both counts.",
+      "Compute Kendall’s tau-b using both tie corrections, then subtract it from one."
+    ],
+    "caveats_en": [
+      "Relative order discards the size of the gaps.",
+      "If the denominator vanishes, tau is undefined. Here the denominator is positive.",
+      "The animation lists each pair to explain the counts. Faster implementations can obtain them without listing every pair."
+    ]
+  },
+  "jensen_shannon": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "For each bin, compute both KL contributions relative to the midpoint distribution.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Take the square root of the mean of the two KL divergences."
+    ],
+    "caveats_en": [
+      "The square root converts the divergence into a distance.",
+      "Here the logarithms are natural. A different base changes the scale."
+    ]
+  },
+  "kl_divergence": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "Multiply log(p/q) by p in each bin.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Read the total for the direction from p to q."
+    ],
+    "caveats_en": [
+      "If p is positive where q is zero, KL is infinite. Both distributions here are strictly positive.",
+      "KL depends on direction and can violate the triangle inequality."
+    ]
+  },
+  "jeffreys_divergence": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "Add the two directed KL contributions within each bin.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Return the symmetric sum of log-ratio terms."
+    ],
+    "caveats_en": [
+      "A symmetric dissimilarity can still fail the metric axioms.",
+      "Different supports can give an infinite value. This example uses no smoothing."
+    ]
+  },
+  "bhattacharyya_distance": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "Take the geometric mean of the two masses in each bin.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Take the negative logarithm of the total overlap."
+    ],
+    "caveats_en": [
+      "Disjoint supports have zero overlap and infinite distance.",
+      "The negative log of the overlap can violate the triangle inequality."
+    ]
+  },
+  "hellinger_distance": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "Square the difference between the two square roots of mass and divide by two.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Take the square root of the sum."
+    ],
+    "caveats_en": [
+      "This formula includes the factor 1/√2, which some definitions omit.",
+      "Histograms lose the order of the original samples."
+    ]
+  },
+  "chi_square_distance": {
+    "steps_en": [
+      "Use the same bins for both distributions and scale each set of nonnegative masses to sum to one.",
+      "Divide each squared difference by the sum of the two bin masses.",
+      "Sum over bins, keeping the sign of each contribution.",
+      "Halve the sum of those ratios."
+    ],
+    "caveats_en": [
+      "Other chi-square definitions include asymmetric distances and test statistics. Check the formula before comparing values.",
+      "When both masses are zero, define that bin’s contribution explicitly."
+    ]
+  },
+  "seuclidean_distance": {
+    "steps_en": [
+      "Align the observations and assign each coordinate a fixed positive reference variance.",
+      "Divide each squared gap by its reference variance.",
+      "Add the variance-scaled terms.",
+      "Take the square root and reuse the reference variances for later pairs."
+    ],
+    "caveats_en": [
+      "Exclude zero-variance coordinates or specify a regularization rule.",
+      "Estimate the reference variances without using the test data."
+    ]
+  },
+  "znorm_euclidean": {
+    "steps_en": [
+      "Compute each series’ mean and population standard deviation.",
+      "Center each curve and divide by its own standard deviation.",
+      "Sum the squared gaps between standardized values.",
+      "Take the square root of that sum."
+    ],
+    "caveats_en": [
+      "Removing positive gain and offset can give different raw curves a distance of zero.",
+      "Both inputs have positive variance here. A constant sequence needs a separate rule."
+    ]
+  },
+  "znorm_manhattan": {
+    "steps_en": [
+      "Compute each series’ mean and population standard deviation.",
+      "Center each curve and divide by its own standard deviation.",
+      "Add the absolute differences between standardized values.",
+      "Return the total absolute difference."
+    ],
+    "caveats_en": [
+      "Removing positive gain and offset can give different raw curves a distance of zero.",
+      "Both inputs have positive variance here. A constant sequence needs a separate rule."
+    ]
+  },
+  "cid_distance": {
+    "steps_en": [
+      "Start with the Euclidean distance between aligned curves.",
+      "Sum the squares of first differences within each curve.",
+      "Take the square root of each sum. Divide the larger result by the smaller.",
+      "Scale the original Euclidean distance by that ratio."
+    ],
+    "caveats_en": [
+      "A flat series has zero complexity, so the ratio needs a boundary convention.",
+      "Noise and sampling rate affect this estimate. Its accuracy and invariance depend on the data."
+    ]
+  },
+  "max_normalized_cross_correlation": {
+    "steps_en": [
+      "Standardize each complete curve once.",
+      "At each integer lag with overlap, pair the shared samples.",
+      "Divide each overlap dot product by the same product of full-series norms.",
+      "Choose the highest normalized cross-correlation (NCC) and record its lag."
+    ],
+    "caveats_en": [
+      "One lag moves the whole waveform together.",
+      "Zero-padded NCC keeps the full norms. Pearson and cosine scores recomputed on each overlap use different denominators.",
+      "Correlation is undefined for constant inputs. EchoTime assigns zero NCC when the energy vanishes."
+    ]
+  },
+  "sbd": {
+    "steps_en": [
+      "Standardize each complete curve once.",
+      "At each integer lag with overlap, pair the shared samples.",
+      "Divide each overlap dot product by the same product of full-series norms.",
+      "Subtract the largest normalized cross-correlation (NCC) from one."
+    ],
+    "caveats_en": [
+      "One lag moves the whole waveform together.",
+      "Zero-padded NCC keeps the full norms. Pearson and cosine scores recomputed on each overlap use different denominators.",
+      "Correlation is undefined for constant inputs. EchoTime assigns zero NCC when the energy vanishes."
+    ]
+  },
+  "shift_euclidean_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "At each lag, take the square root of the sum of squared gaps in the overlap.",
+      "Record each score and its lag.",
+      "Select the smallest score."
+    ],
+    "caveats_en": [
+      "An unscaled total can favor lags with fewer overlapping pairs.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_rmse_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "At each lag, take the square root of the mean squared gap in the overlap.",
+      "Record each score and its lag.",
+      "Select the smallest score."
+    ],
+    "caveats_en": [
+      "Averaging accounts for overlap length, but very short overlaps can yield unstable minima.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_manhattan_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "At each lag, sum the absolute gaps in the overlap.",
+      "Record each score and its lag.",
+      "Select the smallest score."
+    ],
+    "caveats_en": [
+      "The L1 sum changes with overlap length. Bound the lag range before searching.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_mae_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "At each lag, average the absolute gaps in the overlap.",
+      "Record each score and its lag.",
+      "Select the smallest score."
+    ],
+    "caveats_en": [
+      "A mean based on very few overlapping pairs can be unstable.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_cosine_similarity": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "Recalculate cosine similarity on the samples shared at each lag.",
+      "Record each score and its lag.",
+      "Select the largest score."
+    ],
+    "caveats_en": [
+      "Each overlap uses its own norms. Full-norm NCC uses the whole record.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_cosine_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "Recalculate cosine similarity on the samples shared at each lag.",
+      "Record each score and its lag.",
+      "Subtract the largest score from one."
+    ],
+    "caveats_en": [
+      "Subtracting a similarity from one gives no general metric guarantee on the original series.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_pearson_similarity": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "Recalculate Pearson’s r on the samples shared at each lag.",
+      "Record each score and its lag.",
+      "Select the largest score."
+    ],
+    "caveats_en": [
+      "Each lag has its own overlap mean. The reported value is the largest of several correlations.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "shift_pearson_distance": {
+    "steps_en": [
+      "Choose the allowed lags and minimum overlap in advance.",
+      "Recalculate Pearson’s r on the samples shared at each lag.",
+      "Record each score and its lag.",
+      "Subtract the largest score from one."
+    ],
+    "caveats_en": [
+      "One minus the chosen correlation measures dissimilarity. It provides no probability or significance level.",
+      "This example restricts the lag range. Searching all lags can change the optimum.",
+      "Samples beyond the overlap make no contribution."
+    ]
+  },
+  "dtw": {
+    "steps_en": [
+      "Use the raw sample value at each position.",
+      "Square the gap for each candidate pair of samples. All cells are allowed.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "Unrestricted warping can merge distinct events. DTW can violate the metric axioms.",
+      "This example takes the square root of summed squared costs. EchoTime’s univariate dtw_distance sums absolute costs. The report’s dtw_similarity combines two constrained alignments."
+    ]
+  },
+  "cdtw": {
+    "steps_en": [
+      "Use the raw sample value at each position.",
+      "Keep squared gaps only where the two sample indices differ by at most one.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "A narrow band can exclude a plausible alignment. For unequal lengths, check that the path can reach both endpoints.",
+      "This example takes the square root of summed squared costs. EchoTime’s univariate dtw_distance sums absolute costs. The report’s dtw_similarity combines two constrained alignments."
+    ]
+  },
+  "itakura_dtw": {
+    "steps_en": [
+      "Use the raw sample value at each position.",
+      "Keep the squared costs inside the slope limits measured from both endpoints.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "Libraries discretize the mask and handle unequal lengths differently. This example uses equal lengths on an integer grid.",
+      "Match the signal scales, admissible paths and final normalization before comparing implementations."
+    ]
+  },
+  "wdtw": {
+    "steps_en": [
+      "Use the raw sample value at each position.",
+      "Multiply each squared gap by the logistic weight for its index displacement.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "Weights are at most one. They change the relative cost of displacements without adding a surcharge to ordinary DTW.",
+      "Match the signal scales, admissible paths and final normalization before comparing implementations."
+    ]
+  },
+  "ddtw": {
+    "steps_en": [
+      "Subtract each value from the next to obtain first differences.",
+      "Square each difference between the two candidate increments.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "Differencing removes offsets and can amplify high-frequency noise. The derivative estimator matters.",
+      "This example takes the square root of summed squared costs. EchoTime’s univariate dtw_distance sums absolute costs. The report’s dtw_similarity combines two constrained alignments."
+    ]
+  },
+  "wddtw": {
+    "steps_en": [
+      "Subtract each value from the next to obtain first differences.",
+      "Multiply the squared gaps between increments by logistic weights with slope 0.6.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "Both the derivative rule and the logistic slope affect the result. Removing offsets offers little protection against noise.",
+      "Match the signal scales, admissible paths and final normalization before comparing implementations."
+    ]
+  },
+  "soft_dtw": {
+    "steps_en": [
+      "Tabulate the squared gaps and set γ to 0.7.",
+      "Add the soft minimum −γ log Σ exp(−R/γ) over predecessor costs R to each local cost.",
+      "Propagate derivatives backward to see how much weight the paths assign to each cell.",
+      "Read the signed objective in the last cell. Several paths can contribute."
+    ],
+    "caveats_en": [
+      "The value of γ determines how widely the weight spreads across paths. This example uses squared costs with no band.",
+      "Entropy can make raw soft-DTW negative and bias self-comparisons."
+    ]
+  },
+  "soft_dtw_divergence": {
+    "steps_en": [
+      "Tabulate the squared gaps and set γ to 0.7.",
+      "Add the soft minimum −γ log Σ exp(−R/γ) over predecessor costs R to each local cost.",
+      "Propagate derivatives backward to see how much weight the paths assign to each cell.",
+      "Subtract half of each self-comparison from the cross-series soft-DTW score."
+    ],
+    "caveats_en": [
+      "The value of γ determines how widely the weight spreads across paths. This example uses squared costs with no band.",
+      "The ground cost affects the divergence. The triangle inequality need not hold."
+    ]
+  },
+  "lcss_similarity": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Add one for a match within tolerance. Otherwise carry forward the larger count from the two possible skips.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Divide the match count by the length of the shorter series."
+    ],
+    "caveats_en": [
+      "The tolerance determines which pairs count as matches. Dividing by the shorter length can hide extra subsequences in the longer record.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "lcss_distance": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Add one for a match within tolerance. Otherwise carry forward the larger count from the two possible skips.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Divide the match count by the shorter length and subtract the result from one."
+    ],
+    "caveats_en": [
+      "Zero means that every sample of the shorter sequence matched within tolerance. The complement of a similarity need not be a metric.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "edr": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Keep the least expensive substitution, insertion or deletion for each pair of prefixes.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Divide the edit count by the length of the longer series."
+    ],
+    "caveats_en": [
+      "All mismatches beyond ε have the same substitution cost. Report both ε and the normalization.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "swale_similarity": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Reward a match within tolerance. Otherwise choose the gap that gives the higher score.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Read the final score using a reward of 2 and a gap penalty of 0.5."
+    ],
+    "caveats_en": [
+      "Rewards, gap penalties and record length set the scale. This example uses the published recurrence without FTSE acceleration.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "erp": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Compare the cost of pairing the samples with the two alternatives that pair a sample with the gap value 0.5.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Return the minimum total cost without dividing by sequence length."
+    ],
+    "caveats_en": [
+      "Changing the gap value changes the cost. If observations can equal the gap value, different lists may have zero ERP distance.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "msm": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Compare the cost of a move with the costs of a split or merge given the neighboring values.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Read the lowest total cost at the last pair of positions."
+    ],
+    "caveats_en": [
+      "Here c = 0.6 for one channel. Extending the rule to several channels requires a choice of joint or independent alignments.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "twed": {
+    "steps_en": [
+      "Use a zero-time, zero-value sentinel. Set the initial cost to zero and the other leading boundary costs to infinity.",
+      "Minimize the combined cost of value changes, timestamp differences and deletions.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Read the total cost with deletion penalty 0.4 and time stiffness 0.2."
+    ],
+    "caveats_en": [
+      "Metric properties depend on positive stiffness, timestamps, the sentinel and the boundary rule. Check them again after constraining paths or resampling.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "discrete_frechet": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Take the larger of the current separation and the smallest previous bottleneck.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Read the smallest possible maximum separation over complete paths."
+    ],
+    "caveats_en": [
+      "Repeating a vertex can leave the distance unchanged. Including time as another coordinate changes the geometry and its scale.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "needleman_wunsch_similarity": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Maximize the score over matching, mismatching and the two linear gap moves.",
+      "Trace the chosen operations back from the cell for both complete sequences.",
+      "Read the maximum global alignment score for both complete sequences."
+    ],
+    "caveats_en": [
+      "This adaptation sets ε = 0.35 and uses a linear gap penalty. The original sequence algorithm leaves numerical substitution scores to the user.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "smith_waterman_similarity": {
+    "steps_en": [
+      "Choose the local score, any tolerance and the initial values along the grid edges.",
+      "Allow a restart at zero alongside the substitution and gap moves.",
+      "Trace back from the highest score until reaching zero.",
+      "Report the maximum across the entire grid, which can occur before either sequence ends."
+    ],
+    "caveats_en": [
+      "The best local match depends on the substitution and gap rules. A high score can describe only a short segment.",
+      "These short sequences illustrate the calculation. Retrieval or classification performance requires separate tests."
+    ]
+  },
+  "shape_dtw": {
+    "steps_en": [
+      "Represent each point by the sample before it, the point itself and the next sample. Repeat endpoint values at the boundaries.",
+      "Use the squared Euclidean distance between the two three-sample neighborhoods.",
+      "At each allowed cell, add its cost to the smallest cumulative cost among its predecessors.",
+      "Trace one minimum-cost path and take the square root of its total cost."
+    ],
+    "caveats_en": [
+      "The descriptor uses raw neighbors without training. Radius, scaling and rescoring a path in raw values all affect the result.",
+      "Match the signal scales, admissible paths and final normalization before comparing implementations."
+    ]
+  },
+  "linear_kernel": {
+    "steps_en": [
+      "Align both vectors on the same coordinates.",
+      "Sum the contributions from corresponding coordinates.",
+      "Use the dot product directly as the kernel value.",
+      "Read the kernel value for this pair. Its magnitude has no probability scale."
+    ],
+    "caveats_en": [
+      "The inner product can be negative or exceed one. Normalization changes the kernel and can yield cosine similarity.",
+      "Coordinates stay aligned throughout. The calculation permits no local warping."
+    ]
+  },
+  "polynomial_kernel": {
+    "steps_en": [
+      "Align both vectors on the same coordinates.",
+      "Sum the contributions from corresponding coordinates.",
+      "Multiply the dot product by 0.1, add one and cube the result.",
+      "Read the kernel value for this pair. Its magnitude has no probability scale."
+    ],
+    "caveats_en": [
+      "The usual positive semidefinite construction assumes nonnegative scale and offset and an integer degree. Large norms or degrees can dominate.",
+      "Coordinates stay aligned throughout. The calculation permits no local warping."
+    ]
+  },
+  "sigmoid_kernel": {
+    "steps_en": [
+      "Align both vectors on the same coordinates.",
+      "Sum the contributions from corresponding coordinates.",
+      "Multiply the dot product by 0.1, subtract 0.5 and take the hyperbolic tangent.",
+      "Read the kernel value for this pair. Its magnitude has no probability scale."
+    ],
+    "caveats_en": [
+      "Saturation can mask changes in the dot product. Boundedness alone guarantees neither positive semidefiniteness nor a probability interpretation.",
+      "Coordinates stay aligned throughout. The calculation permits no local warping."
+    ]
+  },
+  "rbf_kernel": {
+    "steps_en": [
+      "Align both vectors on the same coordinates.",
+      "Sum the squared differences between corresponding coordinates.",
+      "Multiply that sum by −0.4 and exponentiate.",
+      "Read the kernel value for this pair. Its magnitude has no probability scale."
+    ],
+    "caveats_en": [
+      "Rescaling the signal changes the effective bandwidth. Both vectors need the same dimension and coordinate alignment.",
+      "Coordinates stay aligned throughout. The calculation permits no local warping."
+    ]
+  },
+  "dtw_rbf_kernel": {
+    "steps_en": [
+      "Compute squared local costs on the monotone DTW grid.",
+      "Find the path with the lowest total cost.",
+      "Use that sum as DTW squared in exp(−γ × cost).",
+      "With γ = 0.7, larger alignment costs give smaller scores."
+    ],
+    "caveats_en": [
+      "Exponentiating a DTW cost can give an indefinite Gram matrix. Check the assumptions of any downstream kernel method.",
+      "The path band, local cost and distance normalization all affect the value."
+    ]
+  },
+  "sbd_kernel": {
+    "steps_en": [
+      "Subtract each curve’s mean and divide by its standard deviation.",
+      "Compute zero-padded cross-correlation at every global shift.",
+      "Subtract the highest full-norm correlation from one to obtain SBD.",
+      "Transform the result with exp(−2 × SBD)."
+    ],
+    "caveats_en": [
+      "Maximizing over lags and exponentiating the result provide no general guarantee of positive semidefiniteness.",
+      "One lag applies to the entire record. A constant input needs an explicit normalization rule."
+    ]
+  },
+  "soft_dtw_kernel": {
+    "steps_en": [
+      "Use the same γ and local cost for the two self-comparisons and the cross-series comparison.",
+      "Inspect how the weight spreads over possible paths.",
+      "Subtract half of each self-comparison to obtain the corrected divergence D.",
+      "Compute exp(−D/γ) with γ = 0.7."
+    ],
+    "caveats_en": [
+      "For a general ground cost, correcting the divergence does not guarantee that its exponential is positive semidefinite.",
+      "The same γ controls both alignment and the final exponential. Choosing a separate outer bandwidth changes the kernel."
+    ]
+  },
+  "gak": {
+    "steps_en": [
+      "With σ = 1, set φ = exp(−squared cost / (2σ²)) and κ = φ/(2 − φ).",
+      "Multiply κ by the sum of the three preceding path weights at each cell.",
+      "Include every monotone path in the sum.",
+      "Return the raw path sum before any optional self-normalization."
+    ],
+    "caveats_en": [
+      "A different local similarity or a hard restriction on paths can invalidate the positive definiteness argument.",
+      "Path sums depend on record length and can overflow. Computing in log space addresses overflow. Self-normalization changes the scale."
+    ]
+  },
+  "lgak": {
+    "steps_en": [
+      "With σ = 1, set φ = exp(−squared cost / (2σ²)) and κ = φ/(2 − φ).",
+      "Multiply κ by the sum of the three preceding path weights at each cell.",
+      "Include every monotone path in the sum.",
+      "Take log(K + 10⁻¹²) to compress the scale."
+    ],
+    "caveats_en": [
+      "Taking a logarithm can destroy positive semidefiniteness. Check this before using log GAK as a Mercer kernel.",
+      "Path sums depend on record length and can overflow. Computing in log space addresses overflow. Self-normalization changes the scale."
+    ]
+  },
+  "weighted_ncc_kernel": {
+    "steps_en": [
+      "Standardize each input and compute full-norm NCC for all zero-padded shifts.",
+      "Assign Gaussian weights to lags with σ = 2. Rescale them to sum to one.",
+      "Multiply each correlation by its lag weight.",
+      "Sum these terms to average evidence across lags."
+    ],
+    "caveats_en": [
+      "The choice of lag weights changes the score. Arbitrary weights may fail to give a positive semidefinite kernel.",
+      "Centering the full series and using zero padding differs from centering each overlap. Specify a rule for constant inputs."
+    ]
+  },
+  "stats_distance": {
+    "steps_en": [
+      "Compute the mean, population standard deviation, minimum and maximum.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Reordering the observations leaves these features unchanged even if the dynamics change.",
+      "This example gives coordinates equal weight despite differences in scale. Fit any feature scaler without test data.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "robust_stats_distance": {
+    "steps_en": [
+      "Compute the lower quartile, median, upper quartile and unscaled median absolute deviation.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "These statistics resist some outliers. They can still change under contamination or a shift in distribution.",
+      "The example interpolates quantiles linearly and leaves the median absolute deviation unscaled. Other choices change the vector.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "acf_distance": {
+    "steps_en": [
+      "For each lag, sum the centered lagged products. Divide by (n − lag) times the population variance.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Inspect the differences across lags one through six. Lag zero is excluded."
+    ],
+    "caveats_en": [
+      "At high lags fewer samples overlap. The adjusted estimate can be unstable and can lie outside [−1, 1].",
+      "Autocorrelation removes the mean and amplitude scale. It cannot recover the full waveform or all nonlinear relationships.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "spectral_cosine_similarity": {
+    "steps_en": [
+      "Keep the magnitude of each bin in the unnormalized real FFT.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "A circular shift can change Fourier phase while leaving every magnitude unchanged.",
+      "The zero-frequency bin reflects the mean. Raw magnitudes also depend on length and amplitude. Match sampling rates and frequency grids.",
+      "This example weights nonnegative frequencies equally. Using the full FFT or multiplying interior real FFT magnitudes by √2 changes the comparison.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "spectral_distance": {
+    "steps_en": [
+      "Keep the magnitude of each bin in the unnormalized real FFT.",
+      "Arrange the features in the same order for both inputs.",
+      "Subtract the cosine similarity from one.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "A circular shift can change Fourier phase while leaving every magnitude unchanged.",
+      "The zero-frequency bin reflects the mean. Raw magnitudes also depend on length and amplitude. Match sampling rates and frequency grids.",
+      "This example weights nonnegative frequencies equally. Using the full FFT or multiplying interior real FFT magnitudes by √2 changes the comparison.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "periodogram_distance": {
+    "steps_en": [
+      "Square each real FFT magnitude and divide by the total power across nonnegative frequencies.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Read the difference between normalized powers in nine bins, including zero frequency."
+    ],
+    "caveats_en": [
+      "EchoTime normalizes squared real FFT magnitudes without detrending, tapering or doubling interior bins. These values give relative bin powers without physical density units.",
+      "The representation drops phase and total power. Positive gain alone leaves the normalized powers unchanged.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "paa_distance": {
+    "steps_en": [
+      "Split the 16 samples into four blocks of four and average within each block.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "This comparison uses unscaled block means. The standard Euclidean PAA lower bound scales their Euclidean distance by √(n/w).",
+      "Short events can cancel within a block. Shifting the boundaries can change the block means.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "dwt_distance": {
+    "steps_en": [
+      "Use two 16-point sequences so the Haar transform needs no padding.",
+      "Compute orthonormal sums and differences of pairs recursively across four levels.",
+      "Arrange all 16 coefficients in the order A4, D4, D3, D2, D1.",
+      "Check that the Euclidean distance equals the distance on the original samples."
+    ],
+    "caveats_en": [
+      "Keeping every coefficient of an orthonormal transform preserves Euclidean distance.",
+      "Dropping coefficients, weighting scales or changing the boundary rule can break this equality."
+    ]
+  },
+  "histogram_distance": {
+    "steps_en": [
+      "Use common bin edges and divide each set of counts by its total.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Choose the same bin edges for both distributions. Separate automatic bins can have different meanings.",
+      "Values in one bin become indistinguishable. Changing the sample order leaves the histogram unchanged.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "permutation_entropy_distance": {
+    "steps_en": [
+      "Slide a three-point window over consecutive samples with delay one.",
+      "Rank values stably within each window and count the six possible orders.",
+      "For each distribution compute H = −Σ p log p / log 6.",
+      "Take the absolute entropy difference. The score retains no pattern identities."
+    ],
+    "caveats_en": [
+      "This example uses order three and delay one. Earlier positions take precedence in ties, which can matter when ties are frequent.",
+      "Short records leave some patterns rare or absent. Overlapping windows share samples.",
+      "Different pattern distributions and dynamics can have the same entropy."
+    ]
+  },
+  "ordinal_pattern_js_distance": {
+    "steps_en": [
+      "Slide a three-point window over consecutive samples with delay one.",
+      "Rank values stably within each window and count the six possible orders.",
+      "Take the square root of the Jensen-Shannon divergence using natural logarithms.",
+      "Read the distance for the selected pattern order and delay."
+    ],
+    "caveats_en": [
+      "This example uses order three and delay one. Earlier positions take precedence in ties, which can matter when ties are frequent.",
+      "Short records leave some patterns rare or absent. Overlapping windows share samples.",
+      "Frequencies omit the times at which each pattern occurs."
+    ]
+  },
+  "trend_distance": {
+    "steps_en": [
+      "Fit a straight line against sample index. Retain the intercept, slope and population standard deviation of residuals.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Compare the fitted level, slope and residual spread in their original units."
+    ],
+    "caveats_en": [
+      "The slope is per sample. Check the sampling interval and use common units for physical time.",
+      "Intercept, slope and residual spread have different units or scales. Different curved trends and residual patterns can produce the same vector.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "sax_hamming_distance": {
+    "steps_en": [
+      "Standardize each series and compute four equal-length PAA block means.",
+      "Convert each mean to a symbol using common standard normal quartiles.",
+      "Count positions with different symbols.",
+      "Divide the count by the word length of four."
+    ],
+    "caveats_en": [
+      "Gaussian thresholds define the code. They imply nothing about the observed distribution.",
+      "Hamming distance between SAX words does not provide the SAX lower bound on Euclidean distance.",
+      "Both averaging and quantization can give different signals the same code."
+    ]
+  },
+  "sax_mindist": {
+    "steps_en": [
+      "Standardize each series and compute four equal-length PAA block means.",
+      "Convert each mean to a symbol using common standard normal quartiles.",
+      "Find the minimum separation between the two symbol intervals at each position.",
+      "Multiply the Euclidean norm of the gaps by √(n/w) to obtain the lower bound."
+    ],
+    "caveats_en": [
+      "Gaussian thresholds define the code. They imply nothing about the observed distribution.",
+      "The lower bound assumes matching normalized lengths, partitions and ordered thresholds. It gives no metric guarantee on its own.",
+      "Both averaging and quantization can give different signals the same code."
+    ]
+  },
+  "bag_of_patterns_cosine_similarity": {
+    "steps_en": [
+      "Normalize each sliding window of eight samples. Encode four PAA means with a shared SAX alphabet.",
+      "Collapse successive repeats of a word and count words using a common vocabulary.",
+      "Sum the products of corresponding word counts and divide by both count-vector norms.",
+      "Read the cosine similarity of the word counts."
+    ],
+    "caveats_en": [
+      "Window size, word length, alphabet and repeat suppression affect the histogram. The bag-of-patterns representation also permits comparisons other than cosine.",
+      "The counts discard global motif order and the original level and scale of each window. Matching counts can hide differences in timing.",
+      "Both bags contain words here. Define how to handle an empty count vector."
+    ]
+  },
+  "bag_of_patterns_distance": {
+    "steps_en": [
+      "Normalize each sliding window of eight samples. Encode four PAA means with a shared SAX alphabet.",
+      "Collapse successive repeats of a word and count words using a common vocabulary.",
+      "Sum the products of corresponding word counts and divide by both count-vector norms.",
+      "Subtract the cosine similarity of the counts from one."
+    ],
+    "caveats_en": [
+      "Window size, word length, alphabet and repeat suppression affect the histogram. The bag-of-patterns representation also permits comparisons other than cosine.",
+      "The counts discard global motif order and the original level and scale of each window. Matching counts can hide differences in timing.",
+      "Both bags contain words here. Define how to handle an empty count vector."
+    ]
+  },
+  "ar_distance": {
+    "steps_en": [
+      "Center each series and form predictors at lags one and two.",
+      "Fit an AR(2) model by ordinary least squares to each centered series.",
+      "Pair coefficients for the same lag.",
+      "Take the Euclidean distance between coefficient vectors."
+    ],
+    "caveats_en": [
+      "Each series is centered separately and fitted with two lags. A different order, centering rule or estimator changes the fitted model.",
+      "Sixteen observations illustrate the computation but offer limited evidence about the generating process.",
+      "Matching coefficients leave innovation noise, nonlinear dependence and causal structure unresolved."
+    ]
+  },
+  "ar_spectrum_distance": {
+    "steps_en": [
+      "Center each input and fit AR(2) by conditional least squares.",
+      "Check stability and calculate σ² / |1 − φ₁ exp(−iω) − φ₂ exp(−2iω)|².",
+      "Take natural logs on a common grid of 17 frequencies.",
+      "Measure the Euclidean distance between log spectra."
+    ],
+    "caveats_en": [
+      "Each series is centered separately and fitted with two lags. A different order, centering rule or estimator changes the fitted model.",
+      "Sixteen observations illustrate the computation but offer limited evidence about the generating process.",
+      "The fitted AR spectrum assumes stability and stationarity. Check both assumptions and record the grid and log base."
+    ]
+  },
+  "ar_prediction_error_distance": {
+    "steps_en": [
+      "Fit an AR(2) model to each complete centered series by conditional least squares.",
+      "Use the coefficients from x on centered y and those from y on centered x.",
+      "Square the one-step errors for the 14 available targets in each direction.",
+      "Average the two directional mean squared errors. This gives a prediction error score."
+    ],
+    "caveats_en": [
+      "Each series is centered separately and fitted with two lags. A different order, centering rule or estimator changes the fitted model.",
+      "Sixteen observations illustrate the computation but offer limited evidence about the generating process.",
+      "Both models use all displayed observations. The errors describe the comparison in sample and can be nonzero even for identical records."
+    ]
+  },
+  "markov_distance": {
+    "steps_en": [
+      "Define three states with thresholds 0 and 0.7 and count transitions between successive observations.",
+      "Divide each row by its outgoing transition count. All three rows have observations here.",
+      "Square the differences between corresponding conditional probabilities.",
+      "Take the square root of the sum to obtain the Frobenius distance."
+    ],
+    "caveats_en": [
+      "Use shared state thresholds and sampling intervals so corresponding transitions have the same meaning.",
+      "Every row has observations, so this example uses no smoothing. Specify a rule for rows with no outgoing transitions.",
+      "First-order transitions discard longer histories. Equal matrices can hide different state frequencies or causal mechanisms."
+    ]
+  },
+  "linear_trend_model_distance": {
+    "steps_en": [
+      "Fit a straight line against sample index. Retain the intercept, slope and population standard deviation of residuals.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Read the univariate fit distance. The residual term captures spread but loses time order."
+    ],
+    "caveats_en": [
+      "The slope is per sample. Check the sampling interval and use common units for physical time.",
+      "Intercept, slope and residual spread have different units or scales. Different curved trends and residual patterns can produce the same vector.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "embedding_distance": {
+    "steps_en": [
+      "Encode each curve using the same four summary statistics.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "The encoder defines the embedding. A different encoder can change the nearest neighbors.",
+      "The four coordinates have different units and remain unscaled. Proximity alone cannot establish a shared meaning, a common cause or successful transfer.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "embedding_similarity": {
+    "steps_en": [
+      "Encode each curve using the same four summary statistics.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "The encoder defines the embedding. A different encoder can change the nearest neighbors.",
+      "The four coordinates have different units and remain unscaled. Proximity alone cannot establish a shared meaning, a common cause or successful transfer.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "paa_embedding_distance": {
+    "steps_en": [
+      "Split the 16 samples into four blocks of four and average within each block.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "This comparison uses unscaled block means. The standard Euclidean PAA lower bound scales their Euclidean distance by √(n/w).",
+      "Short events can cancel within a block. Shifting the boundaries can change the block means.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "paa_embedding_similarity": {
+    "steps_en": [
+      "Split the 16 samples into four blocks of four and average within each block.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "This example compares directions of the block-mean vectors. The usual PAA lower bound uses Euclidean distance scaled by √(n/w).",
+      "Short events can cancel within a block. Shifting the boundaries can change the block means.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "dft_embedding_distance": {
+    "steps_en": [
+      "Keep the magnitude of each bin in the unnormalized real FFT.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "A circular shift can change Fourier phase while leaving every magnitude unchanged.",
+      "The zero-frequency bin reflects the mean. Raw magnitudes also depend on length and amplitude. Match sampling rates and frequency grids.",
+      "This example weights nonnegative frequencies equally. Using the full FFT or multiplying interior real FFT magnitudes by √2 changes the comparison.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "dft_embedding_similarity": {
+    "steps_en": [
+      "Keep the magnitude of each bin in the unnormalized real FFT.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "A circular shift can change Fourier phase while leaving every magnitude unchanged.",
+      "The zero-frequency bin reflects the mean. Raw magnitudes also depend on length and amplitude. Match sampling rates and frequency grids.",
+      "This example weights nonnegative frequencies equally. Using the full FFT or multiplying interior real FFT magnitudes by √2 changes the comparison.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "stats_embedding_distance": {
+    "steps_en": [
+      "Compute the mean, population standard deviation, minimum and maximum.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Reordering the observations leaves these features unchanged even if the dynamics change.",
+      "This example gives coordinates equal weight despite differences in scale. Fit any feature scaler without test data.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "stats_embedding_similarity": {
+    "steps_en": [
+      "Compute the mean, population standard deviation, minimum and maximum.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Reordering the observations leaves these features unchanged even if the dynamics change.",
+      "This example gives coordinates equal weight despite differences in scale. Fit any feature scaler without test data.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "robust_stats_embedding_distance": {
+    "steps_en": [
+      "Compute the lower quartile, median, upper quartile and unscaled median absolute deviation.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "These statistics resist some outliers. They can still change under contamination or a shift in distribution.",
+      "The example interpolates quantiles linearly and leaves the median absolute deviation unscaled. Other choices change the vector.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "robust_stats_embedding_similarity": {
+    "steps_en": [
+      "Compute the lower quartile, median, upper quartile and unscaled median absolute deviation.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "These statistics resist some outliers. They can still change under contamination or a shift in distribution.",
+      "The example interpolates quantiles linearly and leaves the median absolute deviation unscaled. Other choices change the vector.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "acf_embedding_distance": {
+    "steps_en": [
+      "For each lag, sum the centered lagged products. Divide by (n − lag) times the population variance.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "At high lags fewer samples overlap. The adjusted estimate can be unstable and can lie outside [−1, 1].",
+      "Autocorrelation removes the mean and amplitude scale. It cannot recover the full waveform or all nonlinear relationships.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "acf_embedding_similarity": {
+    "steps_en": [
+      "For each lag, sum the centered lagged products. Divide by (n − lag) times the population variance.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "At high lags fewer samples overlap. The adjusted estimate can be unstable and can lie outside [−1, 1].",
+      "Autocorrelation removes the mean and amplitude scale. It cannot recover the full waveform or all nonlinear relationships.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "wavelet_embedding_distance": {
+    "steps_en": [
+      "Apply the Haar transform recursively and keep the groups A4, D4, D3 and D2.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Truncation can map different high-frequency details to the same retained coefficients.",
+      "Alignment and boundary handling affect Haar coefficients. The length here is a power of two, so padding is unnecessary.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "wavelet_embedding_similarity": {
+    "steps_en": [
+      "Apply the Haar transform recursively and keep the groups A4, D4, D3 and D2.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Truncation can map different high-frequency details to the same retained coefficients.",
+      "Alignment and boundary handling affect Haar coefficients. The length here is a power of two, so padding is unnecessary.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "histogram_embedding_distance": {
+    "steps_en": [
+      "Use common bin edges and divide each set of counts by its total.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Choose the same bin edges for both distributions. Separate automatic bins can have different meanings.",
+      "Values in one bin become indistinguishable. Changing the sample order leaves the histogram unchanged.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "histogram_embedding_similarity": {
+    "steps_en": [
+      "Use common bin edges and divide each set of counts by its total.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Choose the same bin edges for both distributions. Separate automatic bins can have different meanings.",
+      "Values in one bin become indistinguishable. Changing the sample order leaves the histogram unchanged.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "periodogram_embedding_distance": {
+    "steps_en": [
+      "Square each real FFT magnitude and divide by the total power across nonnegative frequencies.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "EchoTime normalizes squared real FFT magnitudes without detrending, tapering or doubling interior bins. These values give relative bin powers without physical density units.",
+      "The representation drops phase and total power. Positive gain alone leaves the normalized powers unchanged.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "periodogram_embedding_similarity": {
+    "steps_en": [
+      "Square each real FFT magnitude and divide by the total power across nonnegative frequencies.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "EchoTime normalizes squared real FFT magnitudes without detrending, tapering or doubling interior bins. These values give relative bin powers without physical density units.",
+      "The representation drops phase and total power. Positive gain alone leaves the normalized powers unchanged.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "trend_embedding_distance": {
+    "steps_en": [
+      "Fit a straight line against sample index. Retain the intercept, slope and population standard deviation of residuals.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "The slope is per sample. Check the sampling interval and use common units for physical time.",
+      "Intercept, slope and residual spread have different units or scales. Different curved trends and residual patterns can produce the same vector.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "trend_embedding_similarity": {
+    "steps_en": [
+      "Fit a straight line against sample index. Retain the intercept, slope and population standard deviation of residuals.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "The slope is per sample. Check the sampling interval and use common units for physical time.",
+      "Intercept, slope and residual spread have different units or scales. Different curved trends and residual patterns can produce the same vector.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "random_projection_embedding_distance": {
+    "steps_en": [
+      "Project both inputs to six dimensions using the same fixed matrix with entries drawn from N(0, 1/6).",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Six dimensions carry no general distortion guarantee. Johnson-Lindenstrauss bounds depend on dimension, probability assumptions and the size of the finite point set.",
+      "Use one matrix and the same input length and order. Changing the random seed changes the projection.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "random_projection_embedding_similarity": {
+    "steps_en": [
+      "Project both inputs to six dimensions using the same fixed matrix with entries drawn from N(0, 1/6).",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Six dimensions carry no general distortion guarantee. Johnson-Lindenstrauss bounds depend on dimension, probability assumptions and the size of the finite point set.",
+      "Use one matrix and the same input length and order. Changing the random seed changes the projection.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "identity_embedding_distance": {
+    "steps_en": [
+      "Rescale both time spans to [0, 1] and linearly interpolate at eight common positions.",
+      "Arrange the features in the same order for both inputs.",
+      "Take the Euclidean norm of the difference between the feature vectors.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Rescaling time removes absolute duration. Store it separately if it matters.",
+      "Interpolation can smooth or miss brief events and remains sensitive to changes in local timing.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves."
+    ]
+  },
+  "identity_embedding_similarity": {
+    "steps_en": [
+      "Rescale both time spans to [0, 1] and linearly interpolate at eight common positions.",
+      "Arrange the features in the same order for both inputs.",
+      "Divide the dot product by the product of the two vector norms to obtain cosine similarity.",
+      "Check which features account for the score and which differences the representation discards."
+    ],
+    "caveats_en": [
+      "Rescaling time removes absolute duration. Store it separately if it matters.",
+      "Interpolation can smooth or miss brief events and remains sensitive to changes in local timing.",
+      "Cosine is unchanged by positive rescaling of the whole vector. Define a rule for zero vectors. One minus cosine can violate the triangle inequality."
+    ]
+  },
+  "independent_dtw": {
+    "steps_en": [
+      "Match the channels by identity and choose how to preprocess each one.",
+      "Compute DTW separately for the two channel pairs.",
+      "Retain each channel’s alignment, allowing the time matches to differ.",
+      "Give both distances equal weight and take their mean."
+    ],
+    "caveats_en": [
+      "Independent alignments can separate simultaneous events. Require a shared path if their timing must stay coupled.",
+      "Channel scale affects the result. This example averages channel distances, while some libraries sum them."
+    ]
+  },
+  "independent_cdtw": {
+    "steps_en": [
+      "Match the channels by identity and choose how to preprocess each one.",
+      "Compute constrained DTW separately for the two channel pairs.",
+      "Retain each channel’s alignment, allowing the time matches to differ.",
+      "Give both distances equal weight and take their mean."
+    ],
+    "caveats_en": [
+      "Independent alignments can separate simultaneous events. Require a shared path if their timing must stay coupled.",
+      "Channel scale affects the result. This example averages channel distances, while some libraries sum them."
+    ]
+  },
+  "independent_wdtw": {
+    "steps_en": [
+      "Match the channels by identity and choose how to preprocess each one.",
+      "Compute weighted DTW separately for the two channel pairs.",
+      "Retain each channel’s alignment, allowing the time matches to differ.",
+      "Give both distances equal weight and take their mean."
+    ],
+    "caveats_en": [
+      "Independent alignments can separate simultaneous events. Require a shared path if their timing must stay coupled.",
+      "Channel scale affects the result. This example averages channel distances, while some libraries sum them."
+    ]
+  },
+  "independent_ddtw": {
+    "steps_en": [
+      "Match the channels by identity and choose how to preprocess each one.",
+      "Compute derivative DTW separately for the two channel pairs.",
+      "Retain each channel’s alignment, allowing the time matches to differ.",
+      "Give both distances equal weight and take their mean."
+    ],
+    "caveats_en": [
+      "Independent alignments can separate simultaneous events. Require a shared path if their timing must stay coupled.",
+      "Channel scale affects the result. This example averages channel distances, while some libraries sum them."
+    ]
+  },
+  "independent_erp": {
+    "steps_en": [
+      "Match the channels by identity and choose how to preprocess each one.",
+      "Compute ERP separately for the two channel pairs.",
+      "Retain each channel’s alignment, allowing the time matches to differ.",
+      "Give both distances equal weight and take their mean."
+    ],
+    "caveats_en": [
+      "Independent alignments can separate simultaneous events. Require a shared path if their timing must stay coupled.",
+      "Channel scale affects the result. This example averages channel distances, while some libraries sum them."
+    ]
+  },
+  "independent_sbd": {
+    "steps_en": [
+      "Pair corresponding channels and standardize each signal within its channel.",
+      "Compute full-norm NCC across lags for the first channel.",
+      "Repeat the lag search independently for the second channel.",
+      "Subtract each peak correlation from one and average the two distances."
+    ],
+    "caveats_en": [
+      "Separate lags can lose cross-channel timing. Use one joint lag when synchrony matters.",
+      "Both channels have equal weight here. No weights are fitted.",
+      "Pair channels only when their measurements are comparable."
+    ]
+  },
+  "independent_max_ncc": {
+    "steps_en": [
+      "Pair corresponding channels and standardize each signal within its channel.",
+      "Compute full-norm NCC across lags for the first channel.",
+      "Repeat the lag search independently for the second channel.",
+      "Average the two maxima, even if they occur at different lags."
+    ],
+    "caveats_en": [
+      "Separate lags can lose cross-channel timing. Use one joint lag when synchrony matters.",
+      "Both channels have equal weight here. No weights are fitted.",
+      "Pair channels only when their measurements are comparable."
+    ]
+  },
+  "independent_stats_distance": {
+    "steps_en": [
+      "Pair channels that measure the same quantity in the same units.",
+      "Calculate summary statistics separately for each channel.",
+      "Take the Euclidean distance between the feature vectors within each channel.",
+      "Give each channel half the weight in the average."
+    ],
+    "caveats_en": [
+      "Reordering the observations leaves these features unchanged even if the dynamics change.",
+      "This example gives coordinates equal weight despite differences in scale. Fit any feature scaler without test data.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves.",
+      "Averaging channel distances can miss changes in timing or dependence that leave each channel’s features unchanged."
+    ]
+  },
+  "independent_paa_distance": {
+    "steps_en": [
+      "Pair channels that measure the same quantity in the same units.",
+      "Compute the PAA block means for each channel separately.",
+      "Take the Euclidean distance between the feature vectors within each channel.",
+      "Give each channel half the weight in the average."
+    ],
+    "caveats_en": [
+      "This comparison uses unscaled block means. The standard Euclidean PAA lower bound scales their Euclidean distance by √(n/w).",
+      "Short events can cancel within a block. Shifting the boundaries can change the block means.",
+      "Distinct series can yield the same features. A metric on the vectors then gives only a pseudometric on the original curves.",
+      "Averaging channel distances can miss changes in timing or dependence that leave each channel’s features unchanged."
+    ]
+  }
+}

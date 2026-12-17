@@ -1,4 +1,7 @@
 name: pages
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 on:
   push:
     branches: [main]
@@ -28,9 +31,11 @@ jobs:
           python -m pip install . pytest
       - name: Validate search metadata and sitemap
         run: python -m pytest tests/test_site_seo.py tests/test_knowledge_pages.py tests/test_basic.py::test_homepage_mentions_ecosystem_and_coverage -q
-      - name: Regenerate docs bundle
+      - name: Build the interactive site and retain the complete original bundle
         run: |
-          echotime --export-pages docs
+          python website/build.py --public-base https://zipengwu.me/EchoTime/ --out _site
+          python website/tests/static.py _site
+          python -IB website/tests/snippets.py
       - name: Record the published source revision
         env:
           SOURCE_REVISION: ${{ github.sha }}
@@ -39,11 +44,12 @@ jobs:
           python - <<'PY'
           import hashlib, json, os
           from pathlib import Path
-          Path("docs/publication-source.json").write_text(json.dumps({
+          Path("_site/publication-source.json").write_text(json.dumps({
               "source_revision": os.environ["SOURCE_REVISION"],
+              "software_revision": json.loads(Path("website/data/api.json").read_text())["revision"],
               "repository": os.environ["SOURCE_REPOSITORY"],
-              "catalog_sha256": hashlib.sha256(Path("docs/articles/catalog.json").read_bytes()).hexdigest(),
-              "sitemap_sha256": hashlib.sha256(Path("docs/sitemap.xml").read_bytes()).hexdigest(),
+              "catalog_sha256": hashlib.sha256(Path("_site/articles/catalog.json").read_bytes()).hexdigest(),
+              "sitemap_sha256": hashlib.sha256(Path("_site/sitemap.xml").read_bytes()).hexdigest(),
           }, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Audit demo/doc versions
@@ -52,7 +58,7 @@ jobs:
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

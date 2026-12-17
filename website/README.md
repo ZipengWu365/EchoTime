@@ -1,0 +1,74 @@
+# EchoTime website
+
+The [live site](https://zipengwu.me/EchoTime/) combines the Python package's
+original static pages with the interactive comparison and guides in this
+directory. Build from the repository root with Python 3.10 or newer and Node
+on your path. A clean virtual environment keeps the installed package and
+the source in sync.
+
+```sh
+python -m pip install Markdown==3.9
+python tools/build_knowledge_pages.py
+python -m pip install .
+python website/build.py
+python website/tests/static.py
+python website/preview.py
+```
+
+Open [the local preview](http://127.0.0.1:8784/) or open
+`website/site/index.html` directly. The static site contains synthetic
+experiments, frozen public examples and links to publications. For your own
+signals use `echotime-demo --open-browser` separately.
+
+## What to edit
+
+- `content/` holds the English guides. Update titles, navigation, signatures,
+  metadata and search in `build.py`. Use `{{revision}}` for source links and
+  `{{short}}` for the matching short identifier. The Python API snapshot lives
+  in `data/api.json`. After installing a specific GitHub source archive,
+  set its full commit in `refresh.py`, run `python -IB website/refresh.py`
+  and review the public names, signatures, source lines and version notices.
+- `original.py` exports the original package pages and their downloads.
+  It retains direct URLs and preserves the two maintainers' contact links on
+  `classic.html`. The old sitemap in `data/old-map.xml` is a regression fixture.
+  [Article publishing](../PAGES_DEPLOYMENT.md) uses Markdown under
+  `docs/articles/`. New entries join the library, search and sitemap on build.
+- `assets/lab.js` implements the homepage. `website/tests/lab.py --print-data`
+  computes the reference dataset matrix. Inspect numerical differences
+  before changing the browser constants. The examples read the packaged
+  similarity lab states. Method illustrations come from the package and use
+  English annotations from `content/atlas-copy.json`.
+- The local TimeInfra sphere marks share a motion control. The tab icon comes
+  from EchoTime. The Inter license is included alongside the font.
+
+## Checks
+
+```sh
+python -IB -W error website/tests/lab.py
+ECHOTIME_BACKEND=python python -IB -W error website/tests/snippets.py
+ECHOTIME_BACKEND=native python -IB -W error website/tests/snippets.py
+```
+
+The last command requires a working C++17 extension. For browser checks install
+Playwright and its browsers. Use installed Chrome for the detailed lab test.
+Set `AXE` to a local axe-core script for the optional accessibility checks.
+
+```sh
+python website/tests/browser.py chromium
+python website/tests/browser.py webkit
+python website/tests/browser.py firefox
+python website/tests/lab_browser.py "file://$PWD/website/site/index.html"
+```
+
+The Pages workflow uses a new output directory for each build. To test the
+same configuration locally without deploying, use
+
+```sh
+python website/build.py --public-base https://zipengwu.me/EchoTime/ --out _site
+python website/tests/static.py _site
+```
+
+Only the Pages workflow uploads the output. It also records the deployed
+commit, documented software revision, article catalog hash and sitemap hash
+in `publication-source.json`. Never place experiment logs, credentials or
+private recordings in the publishing tree.

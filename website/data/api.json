@@ -1,0 +1,561 @@
+{
+  "revision": "54a506dd2a25d54381df864eac97e61c385c831e",
+  "exports": {
+    "about": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L940"
+    },
+    "acf_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, max_lag: 'int' = 10) -> 'float'",
+      "source": "similarity_methods.py#L286"
+    },
+    "agent_context": {
+      "signature": "(obj: 'DatasetProfile | SeriesProfile | SimilarityReport', *, budget: 'Budget' = 'lean', audience: 'str' = 'general', format: \"Literal['dict', 'markdown', 'json']\" = 'dict') -> 'dict[str, Any] | str'",
+      "source": "agent.py#L369"
+    },
+    "agent_drive": {
+      "signature": "(data: 'Any', reference: 'Any | None' = None, *, goal: 'str' = 'understand_dataset', budget: 'Budget' = 'lean', audience: 'str' = 'general', domain: 'str | None' = None, timestamps: 'Any | None' = None, reference_timestamps: 'Any | None' = None, rolling_window: 'int | None' = None, rolling_step: 'int' = 1, stop_on_clear_signal: 'bool' = True) -> 'AgentDriveResult'",
+      "source": "agent.py#L595"
+    },
+    "agent_driving_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "agent.py#L660"
+    },
+    "agent_manifest": {
+      "signature": "(*, format: 'GuideFormat' = 'json') -> 'str | dict[str, Any]'",
+      "source": "positioning.py#L598"
+    },
+    "agent_schema_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L232"
+    },
+    "AgentDriver": {
+      "signature": "(goal: 'str' = 'understand_dataset', budget: 'Budget' = 'lean', audience: 'str' = 'general', domain: 'str | None' = None, rolling_window: 'int | None' = None, rolling_step: 'int' = 1, stop_on_clear_signal: 'bool' = True) -> None",
+      "source": "agent.py#L160"
+    },
+    "AgentDriveResult": {
+      "signature": "(goal: 'str', budget: 'Budget', audience: 'str', mode: 'str', headline: 'str', steps: 'list[AgentStep]', compact_context: 'dict[str, Any]', token_saving_rationale: 'list[str]', next_actions: 'list[str]', metadata: 'dict[str, Any]' = <factory>, objects: 'dict[str, Any]' = <factory>) -> None",
+      "source": "agent.py#L42"
+    },
+    "api_reference": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L949"
+    },
+    "asset_consistency_report": {
+      "signature": "(root: 'str | Path | None' = None, *, format: 'ReportFormat' = 'dict') -> 'dict[str, Any] | str'",
+      "source": "consistency.py#L15"
+    },
+    "axis_bar_svg": {
+      "signature": "(profile: 'Any', *, width: 'int' = 560, height: 'int' = 300, top_n: 'int' = 6) -> 'str'",
+      "source": "visuals.py#L145"
+    },
+    "best_shift": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'int'",
+      "source": "similarity_methods.py#L251"
+    },
+    "case_gallery": {
+      "signature": "(*, domain: 'str | None' = None, audience: 'str | None' = None, environment: 'str | None' = None, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "gallery.py#L263"
+    },
+    "case_studies_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L218"
+    },
+    "clear_custom_extensions": {
+      "signature": "() -> 'None'",
+      "source": "registry.py#L102"
+    },
+    "compare_from_text": {
+      "signature": "(left_text: 'str', right_text: 'str', *, left_timestamps_text: 'str | None' = None, right_timestamps_text: 'str | None' = None, audience: 'str' = 'general') -> 'DemoResponse'",
+      "source": "demo_server.py#L147"
+    },
+    "compare_profiles": {
+      "signature": "(left: 'Any', right: 'Any', *, left_name: 'str' = 'left profile', right_name: 'str' = 'right profile') -> 'SimilarityReport'",
+      "source": "similarity.py#L933"
+    },
+    "compare_series": {
+      "signature": "(left: 'Any', right: 'Any', *, left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, left_name: 'str' = 'left', right_name: 'str' = 'right', n_points: 'int | None' = None, output: 'str' = 'report') -> 'SimilarityReport | SimilarityScore'",
+      "source": "similarity.py#L832"
+    },
+    "compatibility_constraints": {
+      "signature": "(profile: 'ConstraintProfile' = 'mixed-scientific-stack') -> 'str'",
+      "source": "compat.py#L64"
+    },
+    "compatibility_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict[str, Any]'",
+      "source": "compat.py#L84"
+    },
+    "coverage_matrix": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict[str, Any]'",
+      "source": "positioning.py#L578"
+    },
+    "cross_distance_matrix": {
+      "signature": "(left: 'Any', right: 'Any', metric: 'str' = 'sbd', *, layout: 'str' = 'columns', left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, n_jobs: 'int | None' = None, backend: 'str | None' = None, **params: 'Any') -> 'np.ndarray'",
+      "source": "batch.py#L568"
+    },
+    "DatasetProfile": {
+      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', per_subject_axes: 'list[dict[str, float]]' = <factory>, per_unit_axes: 'list[dict[str, float]]' = <factory>, notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'dataset', package_version: 'str' = '0.18.0.dev0', schema_version: 'str' = '0.8.0') -> None",
+      "source": "profile.py#L142"
+    },
+    "demo_server_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "demo_server.py#L166"
+    },
+    "docs_index": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L987"
+    },
+    "doctor_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L807"
+    },
+    "dtw_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, window: 'int | None' = None, normalize: 'bool' = False) -> 'float'",
+      "source": "similarity_methods.py#L752"
+    },
+    "ecosystem_positioning": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict[str, Any]'",
+      "source": "positioning.py#L530"
+    },
+    "edr_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, epsilon: 'float' = 1.0, normalized: 'bool' = True, window: 'int | None' = None, mode: \"Literal['exact', 'fast']\" = 'exact') -> 'float'",
+      "source": "similarity_methods.py#L531"
+    },
+    "EEGInput": {
+      "signature": "(values: 'Any', sampling_rate: 'float | None' = None, timestamps: 'Any | Sequence[Any] | None' = None, channel_names: 'Sequence[str] | None' = None, subject_ids: 'Sequence[str] | None' = None, montage_name: 'str | None' = None, time_axis: 'int' = 0, channel_axis: 'int | None' = -1, subject_axis: 'int' = 0) -> None",
+      "source": "adapters.py#L48"
+    },
+    "environment_doctor": {
+      "signature": "(*, format: 'DoctorFormat' = 'markdown') -> 'str | dict[str, Any]'",
+      "source": "doctor.py#L25"
+    },
+    "environment_matrix": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L968"
+    },
+    "erp_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, gap_value: 'float | np.ndarray' = 0.0, window: 'int | None' = None, mode: \"Literal['exact', 'fast']\" = 'exact') -> 'float'",
+      "source": "similarity_methods.py#L605"
+    },
+    "EventStreamInput": {
+      "signature": "(timestamps: 'Any', channels: 'Any | None' = None, values: 'Any | None' = None, subjects: 'Any | None' = None, event_types: 'Any | None' = None, channel_names: 'Sequence[str] | None' = None, subject_ids: 'Sequence[str] | None' = None, domain: 'str | None' = None, metadata: 'dict[str, Any]' = <factory>) -> None",
+      "source": "adapters.py#L90"
+    },
+    "explain_dataset": {
+      "signature": "(data: 'Any', *, domain: 'str | None' = None, audience: 'str' = 'general', format: 'OutputFormat' = 'summary-card', **kwargs: 'Any') -> 'DatasetProfile | SeriesProfile | str'",
+      "source": "product.py#L21"
+    },
+    "explain_similarity": {
+      "signature": "(left: 'Any', right: 'Any', *, mode: \"Literal['series', 'profile']\" = 'series', left_name: 'str' = 'left', right_name: 'str' = 'right', left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, format: 'SimilarityFormat' = 'summary-card') -> 'SimilarityReport | str'",
+      "source": "product.py#L63"
+    },
+    "extracted_similarity_methods": {
+      "signature": "() -> 'list[dict[str, str]]'",
+      "source": "similarity_method_atlas.py#L323"
+    },
+    "FMRIInput": {
+      "signature": "(values: 'Any', tr: 'float | None' = None, timestamps: 'Any | Sequence[Any] | None' = None, roi_names: 'Sequence[str] | None' = None, network_labels: 'Sequence[str] | None' = None, subject_ids: 'Sequence[str] | None' = None, time_axis: 'int' = 0, channel_axis: 'int | None' = -1, subject_axis: 'int' = 0) -> None",
+      "source": "adapters.py#L33"
+    },
+    "get_registry": {
+      "signature": "() -> 'ExtensionRegistry'",
+      "source": "registry.py#L90"
+    },
+    "get_schema": {
+      "signature": "() -> 'tuple[AxisSpec, ...]'",
+      "source": "schema.py#L365"
+    },
+    "github_readme": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L421"
+    },
+    "hot_case_gallery": {
+      "signature": "(*, audience: 'str' = 'general', window: 'str' = 'next_90_days', format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "hotcases.py#L269"
+    },
+    "independent_max_ncc": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'float'",
+      "source": "similarity_methods.py#L265"
+    },
+    "independent_sbd": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'float'",
+      "source": "similarity_methods.py#L279"
+    },
+    "installation_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L86"
+    },
+    "integration_templates_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L193"
+    },
+    "IrregularSubjectInput": {
+      "signature": "(values: 'Any', timestamps: 'Any', channel_names: 'Sequence[str] | None' = None, metadata: 'dict[str, Any]' = <factory>) -> None",
+      "source": "adapters.py#L63"
+    },
+    "IrregularTimeSeriesInput": {
+      "signature": "(subjects: 'IrregularSubjectInput | Sequence[IrregularSubjectInput]', domain: 'str | None' = None, channel_names: 'Sequence[str] | None' = None, subject_ids: 'Sequence[str] | None' = None, sampling_rate: 'float | None' = None, metadata: 'dict[str, Any]' = <factory>) -> None",
+      "source": "adapters.py#L78"
+    },
+    "lcss_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, epsilon: 'float' = 1.0, window: 'int | None' = None, mode: \"Literal['exact', 'fast']\" = 'exact') -> 'float'",
+      "source": "similarity_methods.py#L489"
+    },
+    "lcss_similarity": {
+      "signature": "(x: 'Any', y: 'Any', *, epsilon: 'float' = 1.0, window: 'int | None' = None, mode: \"Literal['exact', 'fast']\" = 'exact') -> 'float'",
+      "source": "similarity_methods.py#L472"
+    },
+    "linear_trend_model_distance": {
+      "signature": "(x: 'Any', y: 'Any') -> 'float'",
+      "source": "similarity_methods.py#L398"
+    },
+    "list_starter_datasets": {
+      "signature": "() -> 'list[dict[str, Any]]'",
+      "source": "datasets.py#L262"
+    },
+    "live_demo_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L734"
+    },
+    "max_ncc": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'float'",
+      "source": "similarity_methods.py#L244"
+    },
+    "mcp_tool_descriptors": {
+      "signature": "(*, format: 'ToolFormat' = 'dict') -> 'dict[str, Any] | str'",
+      "source": "agent_tools.py#L667"
+    },
+    "narrative_report": {
+      "signature": "(profile: 'Any', *, audience: 'str' = 'general', format: 'str' = 'markdown') -> 'str'",
+      "source": "communication.py#L344"
+    },
+    "native_available": {
+      "signature": "() -> 'bool'",
+      "source": "_native.py#L36"
+    },
+    "native_similarity_methods": {
+      "signature": "() -> 'list[dict[str, str]]'",
+      "source": "similarity_method_atlas.py#L319"
+    },
+    "ncc_sequence": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'tuple[np.ndarray, np.ndarray]'",
+      "source": "similarity_methods.py#L217"
+    },
+    "one_vs_many": {
+      "signature": "(query: 'Any', candidates: 'Any', metric: 'str' = 'sbd', *, layout: 'str' = 'columns', query_timestamps: 'Any | None' = None, candidate_timestamps: 'Any | None' = None, n_jobs: 'int | None' = None, backend: 'str | None' = None, **params: 'Any') -> 'np.ndarray'",
+      "source": "batch.py#L594"
+    },
+    "openai_function_schemas": {
+      "signature": "(*, format: 'ToolFormat' = 'dict') -> 'dict[str, Any] | str'",
+      "source": "agent_tools.py#L648"
+    },
+    "ordinal_pattern_js_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, order: 'int' = 3, delay: 'int' = 1) -> 'float'",
+      "source": "similarity_methods.py#L382"
+    },
+    "pages_deploy_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L125"
+    },
+    "paired_distances": {
+      "signature": "(left: 'Any', right: 'Any', metric: 'str' = 'sbd', *, layout: 'str' = 'columns', left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, n_jobs: 'int | None' = None, backend: 'str | None' = None, **params: 'Any') -> 'np.ndarray'",
+      "source": "batch.py#L619"
+    },
+    "pairwise_distance_matrix": {
+      "signature": "(series: 'Any', metric: 'str' = 'sbd', *, layout: 'str' = 'columns', timestamps: 'Any | None' = None, n_jobs: 'int | None' = None, backend: 'str | None' = None, **params: 'Any') -> 'np.ndarray'",
+      "source": "batch.py#L533"
+    },
+    "parse_numeric_text": {
+      "signature": "(text: 'str') -> 'np.ndarray'",
+      "source": "demo_server.py#L53"
+    },
+    "periodogram_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, n_coeffs: 'int' = 32) -> 'float'",
+      "source": "similarity_methods.py#L313"
+    },
+    "PreparedCollection": {
+      "signature": "(collection: 'Any', *, layout: 'str' = 'columns', timestamps: 'Any' = None)",
+      "source": "search.py#L118"
+    },
+    "PreparedSeries": {
+      "signature": "(data: 'Any', *, timestamps: 'Any | None' = None, n_points: 'int' = 256) -> 'None'",
+      "source": "prepared.py#L126"
+    },
+    "profile_dataset": {
+      "signature": "(data: 'Any', *, domain: 'str | None' = None, timestamps: 'Any | list[Any] | tuple[Any, ...] | None' = None, time_axis: 'int' = 0, channel_axis: 'int | None' = -1, subject_axis: 'int' = 0, sampling_rate: 'float | None' = None, tr: 'float | None' = None, channel_names: 'list[str] | None' = None, roi_names: 'list[str] | None' = None, network_labels: 'list[str] | None' = None, subject_ids: 'list[str] | None' = None, metadata: 'dict[str, Any] | None' = None, bootstrap: 'int' = 0, random_state: 'int | None' = None) -> 'DatasetProfile'",
+      "source": "profile.py#L476"
+    },
+    "profile_from_text": {
+      "signature": "(values_text: 'str', *, timestamps_text: 'str | None' = None, domain: 'str' = 'generic', audience: 'str' = 'general') -> 'DemoResponse'",
+      "source": "demo_server.py#L131"
+    },
+    "profile_html_report": {
+      "signature": "(profile: 'Any', *, title: 'str | None' = None, audience: 'str' = 'general') -> 'str'",
+      "source": "visuals.py#L335"
+    },
+    "profile_radar_svg": {
+      "signature": "(profile: 'Any', *, width: 'int' = 420, height: 'int' = 420) -> 'str'",
+      "source": "visuals.py#L103"
+    },
+    "profile_series": {
+      "signature": "(series: 'Any', *, timestamps: 'Any | None' = None, domain: 'str | None' = None) -> 'SeriesProfile'",
+      "source": "profile.py#L417"
+    },
+    "profile_social_card_svg": {
+      "signature": "(profile: 'Any', *, title: 'str | None' = None) -> 'str'",
+      "source": "visuals.py#L472"
+    },
+    "project_agents_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1546"
+    },
+    "project_api_reference_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1252"
+    },
+    "project_demo_manifest": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, Any]'",
+      "source": "sitebundle.py#L141"
+    },
+    "project_docs_home_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1019"
+    },
+    "project_docs_pages": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, str]'",
+      "source": "docs_site.py#L1591"
+    },
+    "project_ecosystem_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1511"
+    },
+    "project_getting_started_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1083"
+    },
+    "project_homepage_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "homepage.py#L60"
+    },
+    "project_launchpad_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "launchpad.py#L22"
+    },
+    "project_pages_bundle": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, Any]'",
+      "source": "sitebundle.py#L174"
+    },
+    "project_playground_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "playground.py#L146"
+    },
+    "project_scenarios_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1481"
+    },
+    "project_similarity_methods_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1315"
+    },
+    "project_tutorials_html": {
+      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "source": "docs_site.py#L1173"
+    },
+    "pypi_long_description": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L666"
+    },
+    "quickstart_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L58"
+    },
+    "register_adaptor": {
+      "signature": "(adaptor: 'DatasetAdaptor') -> 'None'",
+      "source": "registry.py#L94"
+    },
+    "register_plugin": {
+      "signature": "(plugin: 'MetricPlugin') -> 'None'",
+      "source": "registry.py#L98"
+    },
+    "report_dataset": {
+      "signature": "(data: 'Any', *, domain: 'str | None' = None, audience: 'str' = 'general', format: 'OutputFormat' = 'summary-card', **kwargs: 'Any') -> 'DatasetProfile | SeriesProfile | str'",
+      "source": "product.py#L21"
+    },
+    "report_similarity": {
+      "signature": "(left: 'Any', right: 'Any', *, mode: \"Literal['series', 'profile']\" = 'series', left_name: 'str' = 'left', right_name: 'str' = 'right', left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, format: 'SimilarityFormat' = 'summary-card') -> 'SimilarityReport | str'",
+      "source": "product.py#L63"
+    },
+    "rolling_similarity": {
+      "signature": "(left: 'Any', right: 'Any', *, window: 'int', step: 'int' = 1, left_timestamps: 'Any | None' = None, right_timestamps: 'Any | None' = None, n_points: 'int' = 128, mode: 'str' = 'full') -> 'list[dict[str, float]]'",
+      "source": "similarity.py#L1095"
+    },
+    "rolling_similarity_svg": {
+      "signature": "(windows: 'Iterable[Mapping[str, Any]]', *, width: 'int' = 720, height: 'int' = 240) -> 'str'",
+      "source": "visuals.py#L303"
+    },
+    "routing_contract_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L757"
+    },
+    "run_demo_server": {
+      "signature": "(*, host: 'str' = '127.0.0.1', port: 'int' = 8765, open_browser: 'bool' = False) -> 'ThreadingHTTPServer'",
+      "source": "demo_server.py#L359"
+    },
+    "sbd": {
+      "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'float'",
+      "source": "similarity_methods.py#L258"
+    },
+    "scenario_guide": {
+      "signature": "(*, domain: 'str | None' = None, environment: 'str | None' = None, scenario: 'str | None' = None, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L955"
+    },
+    "schema_dict": {
+      "signature": "() -> 'dict[str, Any]'",
+      "source": "schema.py#L354"
+    },
+    "SCHEMA_VERSION": {
+      "signature": "'0.8.0'",
+      "source": "__init__.py"
+    },
+    "SearchIndex": {
+      "signature": "(collection: 'PreparedCollection', target: 'str', params: 'dict[str, Any]', *, backend: 'str | None', n_jobs: 'int | None')",
+      "source": "search.py#L174"
+    },
+    "SearchResult": {
+      "signature": "(ids: 'np.ndarray', values: 'np.ndarray', certified: 'bool', stats: 'dict[str, Any]', recall_estimate: 'float | None' = None) -> None",
+      "source": "search.py#L98"
+    },
+    "series_overlay_svg": {
+      "signature": "(left: 'Any', right: 'Any | None' = None, *, width: 'int' = 720, height: 'int' = 240, left_label: 'str' = 'left', right_label: 'str' = 'right') -> 'str'",
+      "source": "visuals.py#L271"
+    },
+    "SeriesProfile": {
+      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'series', package_version: 'str' = '0.18.0.dev0', schema_version: 'str' = '0.8.0') -> None",
+      "source": "profile.py#L49"
+    },
+    "set_similarity_backend": {
+      "signature": "(name: 'str | None') -> 'None'",
+      "source": "_native.py#L49"
+    },
+    "similarity_backend_info": {
+      "signature": "() -> 'dict[str, Any]'",
+      "source": "_native.py#L104"
+    },
+    "similarity_components_svg": {
+      "signature": "(report: 'Any', *, width: 'int' = 560, height: 'int' = 280) -> 'str'",
+      "source": "visuals.py#L171"
+    },
+    "similarity_html_report": {
+      "signature": "(report: 'Any', *, title: 'str | None' = None, left_series: 'Any | None' = None, right_series: 'Any | None' = None, rolling_windows: 'Iterable[Mapping[str, Any]] | None' = None) -> 'str'",
+      "source": "visuals.py#L390"
+    },
+    "similarity_method_atlas_dict": {
+      "signature": "() -> 'dict[str, object]'",
+      "source": "similarity_method_atlas.py#L349"
+    },
+    "similarity_method_atlas_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "similarity_method_atlas.py#L398"
+    },
+    "similarity_playbook": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "hotcases.py#L279"
+    },
+    "similarity_radar_svg": {
+      "signature": "(report: 'Any', *, width: 'int' = 560, height: 'int' = 320) -> 'str'",
+      "source": "visuals.py#L203"
+    },
+    "similarity_social_card_svg": {
+      "signature": "(report: 'Any', *, title: 'str | None' = None) -> 'str'",
+      "source": "visuals.py#L483"
+    },
+    "SimilarityReport": {
+      "signature": "(left_name: 'str', right_name: 'str', mode: 'str', similarity_score: 'float', qualitative_label: 'str', component_scores: 'dict[str, float]', interpretation: 'str', reference_metrics: 'dict[str, float]' = <factory>, notes: 'list[str]' = <factory>, suggestions: 'list[str]' = <factory>, metadata: 'dict[str, Any]' = <factory>) -> None",
+      "source": "similarity.py#L45"
+    },
+    "SimilarityScore": {
+      "signature": "(similarity_score: 'float', component_scores: 'dict[str, float]') -> None",
+      "source": "similarity.py#L227"
+    },
+    "start_here_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L778"
+    },
+    "starter_dataset": {
+      "signature": "(name: 'str', *, seed: 'int' = 0) -> 'dict[str, Any]'",
+      "source": "datasets.py#L271"
+    },
+    "starter_datasets_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L176"
+    },
+    "summary_card": {
+      "signature": "(profile: 'Any', *, audience: 'str' = 'general', format: 'str' = 'markdown') -> 'str'",
+      "source": "communication.py#L336"
+    },
+    "TOOL_SCHEMA_VERSION": {
+      "signature": "'2.4.0'",
+      "source": "__init__.py"
+    },
+    "tool_schemas": {
+      "signature": "(*, format: 'ToolFormat' = 'dict') -> 'dict[str, Any] | str'",
+      "source": "agent_tools.py#L541"
+    },
+    "tooling_router": {
+      "signature": "(task: 'str', *, format: 'GuideFormat' = 'markdown') -> 'str | dict[str, Any] | ToolingRoute'",
+      "source": "positioning.py#L411"
+    },
+    "trend_distance": {
+      "signature": "(x: 'Any', y: 'Any') -> 'float'",
+      "source": "similarity_methods.py#L336"
+    },
+    "trust_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L144"
+    },
+    "ts_compare": {
+      "signature": "(left_ref: 'Any', right_ref: 'Any', *, left_timestamps_ref: 'Any | None' = None, right_timestamps_ref: 'Any | None' = None, mode: 'CompareMode' = 'auto', budget: 'Budget' = 'lean', safe: 'bool' = True, **kwargs: 'Any') -> 'dict[str, Any]'",
+      "source": "agent_tools.py#L333"
+    },
+    "ts_profile": {
+      "signature": "(data_ref: 'Any', *, input_kind: 'InputKind' = 'auto', timestamps_ref: 'Any | None' = None, domain: 'str | None' = None, budget: 'Budget' = 'lean', audience: 'str' = 'agent', safe: 'bool' = True, **kwargs: 'Any') -> 'dict[str, Any]'",
+      "source": "agent_tools.py#L255"
+    },
+    "ts_route": {
+      "signature": "(task: 'str', *, available_inputs: 'list[str] | tuple[str, ...] | None' = None, has_reference: 'bool | None' = None, safe: 'bool' = True) -> 'dict[str, Any]'",
+      "source": "agent_tools.py#L448"
+    },
+    "twed_distance": {
+      "signature": "(x: 'Any', y: 'Any', *, lambda_: 'float' = 1.0, nu: 'float' = 0.001, t_x: 'Any | None' = None, t_y: 'Any | None' = None, window: 'int | None' = None, mode: \"Literal['exact', 'fast']\" = 'exact') -> 'float'",
+      "source": "similarity_methods.py#L686"
+    },
+    "user_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L1268"
+    },
+    "utility_benchmark_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L277"
+    },
+    "workflow_recommendation": {
+      "signature": "(*, domain: 'str | None' = None, environment: 'str | None' = None, scenario: 'str | None' = None, format: 'GuideFormat' = 'markdown') -> 'str'",
+      "source": "guide.py#L974"
+    },
+    "write_compatibility_constraints": {
+      "signature": "(path: 'str | Path', *, profile: 'ConstraintProfile' = 'mixed-scientific-stack') -> 'Path'",
+      "source": "compat.py#L77"
+    },
+    "write_pages_bundle": {
+      "signature": "(path: 'str | Path', *, version: 'str' = '0.18.0.dev0') -> 'Path'",
+      "source": "sitebundle.py#L375"
+    },
+    "write_starter_dataset": {
+      "signature": "(name: 'str', path: 'str | Path', *, seed: 'int' = 0) -> 'Path'",
+      "source": "datasets.py#L278"
+    },
+    "zero_install_guide": {
+      "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
+      "source": "repo_docs.py#L103"
+    }
+  }
+}

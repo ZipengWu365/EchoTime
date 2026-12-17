@@ -1,0 +1,51 @@
+<p class="lead">Two sites may record different events on different dates. If the question concerns regularity or noise, the sites do not need corresponding peaks. Profile each collection first.</p>
+<h2 id="matrix">Build a similarity matrix</h2>
+<p>Here each dataset contains three channels observed at 96 time points. The first contains smooth cycles with small phase differences. The second contains independent Gaussian noise. The third adds noise to the first dataset.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import profile_dataset, compare_profiles
+
+rng = np.random.default_rng(7)
+t = np.arange(96)
+cycles = np.column_stack([
+    np.sin(2 * np.pi * t / 24 + p) for p in (0, 0.3, 0.6)
+])
+noise = rng.normal(size=cycles.shape)
+mixed = cycles + rng.normal(scale=0.2, size=cycles.shape)
+
+profiles = [profile_dataset(x) for x in (cycles, noise, mixed)]
+matrix = np.array([
+    [compare_profiles(a, b).similarity_score for b in profiles]
+    for a in profiles
+])
+print(matrix.round(3))
+
+pair = compare_profiles(profiles[0], profiles[1])
+axes = pair.metadata["axis_similarity"]
+for name in sorted(axes, key=axes.get)[:3]:
+    print(name, round(axes[name], 3))</code></pre>
+<p>Rows and columns follow input order. The smooth cycles score 0.956 against the noisy cycles and 0.631 against independent noise. For the smooth cycles and independent noise, rhythmicity shows the largest gap. These values describe one simulated draw with a fixed seed.</p>
+<h2 id="axes">Read an axis in context</h2>
+<p>The default profile has 12 axes. For each axis with scores <em>a</em> and <em>b</em>, the similarity is <code>1 − |a − b|</code>, clipped to [0, 1]. The report averages the finite axis similarities. It also groups the results for interpretation.</p>
+<table>
+<thead><tr><th scope="col">Group</th><th scope="col">Properties</th><th scope="col">Check</th></tr></thead>
+<tbody>
+<tr><td>Observation</td><td>Sampling irregularity and noise contamination</td><td>Did the sites record at the same cadence?</td></tr>
+<tr><td>Dynamics</td><td>Predictability, drift, trend, rhythm, complexity, nonlinearity, bursts and regime changes</td><td>Do both recordings span enough cycles to estimate the period?</td></tr>
+<tr><td>Multivariate structure</td><td>Channel coupling and heterogeneity</td><td>Are the channels comparable and are there enough units to assess variation?</td></tr>
+</tbody>
+</table>
+<p>A high rhythmicity similarity can mean that both collections have weak rhythms. Inspect <code>profiles[0].axes["rhythmicity"]</code> and the corresponding value in the other profile to see which case applies. For the underlying measurements, follow <code>axis_details</code> back to <code>metrics</code>.</p>
+<h2 id="subjects">Separate subjects from channels</h2>
+<p>A two-dimensional array describes one recording with multiple channels. For a group of recordings, use a three-dimensional array and specify its axes. This example has four subjects, 96 time points and three channels.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import profile_dataset
+
+x = np.random.default_rng(7).normal(size=(4, 96, 3))
+p = profile_dataset(x, subject_axis=0, time_axis=1, channel_axis=2)
+print(p.metadata["n_subjects"], p.metadata["n_series_units"])
+print([round(a["complexity"], 3) for a in p.per_subject_axes])
+print(p.notes)</code></pre>
+<p>Inspect <code>per_subject_axes</code> before reporting a group mean. With at least two subjects, the optional bootstrap resamples subject profiles. For one subject it uses series units, which can be correlated. Resampling sensors cannot establish variation across people.</p>
+<h2 id="limits">What a close match supports</h2>
+<p>Profile similarity can help select datasets for a follow-up experiment. To claim that a forecasting model transfers, test it on held-out observations from the target dataset. A profile alone gives no estimate of its forecast error.</p>
+<p>Explore the <a href="index.html#datasets">interactive matrix</a> or compare <a href="guide.html#channels">matched channels</a> on their time axis.</p>

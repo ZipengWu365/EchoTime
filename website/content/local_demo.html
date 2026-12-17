@@ -1,0 +1,18 @@
+<p class="lead">To compare values from your own recordings, run EchoTime on your computer. The <a href="playground.html">online playground</a> shows prepared examples. The local application accepts values you paste into a form.</p>
+<h2 id="run">Start the local application</h2>
+<p>Follow the <a href="installation.html#install">installation instructions</a>. In the same environment, start the server bound to your computer.</p>
+<pre><code class="language-bash">echotime-demo --host 127.0.0.1 --port 8776 --open-browser</code></pre>
+<p>Keep the terminal open. If the port is busy, choose another port. Close the application by pressing <kbd>Ctrl</kbd> + <kbd>C</kbd> in that terminal.</p>
+<h2 id="try">Move a peak by one sample</h2>
+<p>In <strong>Compare two curves</strong>, paste these numbers into the left and right fields respectively. Select <strong>Compare curves</strong> to inspect the summary, JSON and HTML report.</p>
+<pre><code>0, 1, 2, 5, 3, 1, 0, 0
+0, 0, 1, 2, 5, 3, 1, 0</code></pre>
+<p>Both peaks reach five. The maximum occurs one observation later in the second recording. Inspect the shape and timing components separately before interpreting the overall score.</p>
+<h2 id="python">Repeat the comparison in Python</h2>
+<pre><code class="language-python">from echotime import compare_series
+
+a = [0, 1, 2, 5, 3, 1, 0, 0]
+b = [0, 0, 1, 2, 5, 3, 1, 0]
+report = compare_series(a, b)
+print(report.component_scores)</code></pre>
+<p>For uneven intervals, use the <a href="guide.html">timestamp example</a> and inspect gaps before interpolation. Remove identifying information before sharing a report.</p>

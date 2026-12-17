@@ -1,0 +1,16 @@
+<p class="lead">The latest published package is 0.17.1. The Python examples here use a later development snapshot. Record the exact revision when sharing results.</p>
+<h2 id="development">0.18.0.dev0 · Development</h2>
+<p>The <a href="installation.html">installation guide</a> pins the public source to <a href="https://github.com/ZipengWu365/EchoTime/tree/{{revision}}">{{short}}</a>. This revision includes the tutorial resources and defers opening them until a tutorial needs them. It adds <a href="tutorials.html#indexed">indexed search</a>, reusable inputs and an optional score-only result. The <a href="api.html">API index</a> lists all 139 public names.</p>
+<p>For profiles built from timestamp strings, <a href="installation.html#clock">check the sampling rate</a>. Earlier versions could misread the datetime resolution selected by pandas 3. Recompute affected profiles and any comparisons that depend on time or frequency. Numeric time values already supplied in seconds are unaffected.</p>
+<h2 id="numerics">When to recompute a result</h2>
+<p>The <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/CHANGELOG.md">October maintenance changes</a> corrected two earlier definitions. If you used these functions, record your old environment before rerunning the affected comparisons.</p>
+<ul><li>Multichannel normalized cross-correlation previously divided by the channel count twice. Two identical nonconstant channels compared with themselves now give <code>max_ncc = 1</code> and <code>sbd = 0</code>.</li>
+<li>Time Warp Edit Distance (TWED) now assigns infinite cost when exactly one prefix is empty. The change affects some valid inputs. The aggregate <code>compare_series</code> score does not call TWED.</li></ul>
+<pre><code class="language-python">import echotime as et
+
+x = [[0., 1.], [1., 3.], [2., 1.], [3., 2.]]
+print(et.max_ncc(x, x), et.sbd(x, x))
+print(et.twed_distance([100.], [0., 100.]))</code></pre>
+<p>The last call gives 201.001 with default parameters at this revision. For comparisons close to zero, allow for floating-point rounding.</p>
+<h2 id="published">0.17.1 · Published 14 May 2026</h2>
+<p>The <a href="https://pypi.org/project/echotime/0.17.1/">PyPI artifacts</a> omit files used at import time. On a clean installation, Python can raise <code>FileNotFoundError</code> for <code>real_example_sources.json</code>. The metadata also permits Python 3.9, where the package uses an unsupported dataclass option. Use the pinned source archive in a fresh environment for the examples on this site.</p>

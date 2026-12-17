@@ -1,0 +1,99 @@
+<section id="lab" aria-label="Interactive time series comparison">
+  <div class="et-top">
+    <div class="et-nav" role="tablist" aria-label="Comparison views">
+      <button type="button" role="tab" id="signals" aria-selected="true" aria-controls="et-signals">Signals</button>
+      <button type="button" role="tab" id="structure" aria-selected="false" aria-controls="et-structure" tabindex="-1">Structure</button>
+      <button type="button" role="tab" id="datasets" aria-selected="false" aria-controls="et-datasets" tabindex="-1">Datasets</button>
+      <button type="button" role="tab" id="analogs" aria-selected="false" aria-controls="et-analogs" tabindex="-1">Analog search</button>
+    </div>
+    <button id="et-reset" type="button" aria-label="Reset current example">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.8 5"/></svg>Reset
+    </button>
+  </div>
+  <noscript>Enable JavaScript to compare these synthetic signals in your browser.</noscript>
+  <div class="et-grid">
+    <div class="et-main">
+      <div class="et-bar">
+        <div class="et-legend">
+          <span><i></i>A<em>Reference</em></span>
+          <span><i class="et-b"></i>B<em>Adjusted</em></span>
+        </div>
+        <div class="et-units" role="group" aria-label="Signal scale">
+          <button type="button" aria-pressed="true" id="et-raw">Raw</button>
+          <button type="button" aria-pressed="false" id="et-std">Standardized</button>
+        </div>
+      </div>
+      <div role="tabpanel" id="et-signals" aria-labelledby="signals">
+        <div id="et-plot" tabindex="0" role="slider" aria-label="Inspect sample" aria-valuemin="0" aria-valuemax="192" aria-valuenow="96"></div>
+        <div class="et-metrics" role="group" aria-label="Distances, lower is closer. Choose a method for its definition.">
+          <button type="button" data-method="rmse" aria-pressed="false"><span>RMSE</span><strong></strong></button>
+          <button type="button" data-method="dtw" aria-pressed="false"><span>DTW</span><strong></strong></button>
+          <button type="button" data-method="sbd" aria-pressed="true"><span>Shape (SBD)</span><strong></strong></button>
+          <button type="button" data-method="spectrum" aria-pressed="false"><span>Periodogram</span><strong></strong></button>
+        </div>
+        <p id="et-definition" class="et-caption" aria-live="polite"></p>
+      </div>
+      <div role="tabpanel" id="et-structure" aria-labelledby="structure" hidden>
+        <div class="et-feature-grid">
+          <div id="et-radar" aria-hidden="true"></div>
+          <div id="et-features"></div>
+        </div>
+        <p id="et-feature-note" class="et-caption" aria-live="polite"></p>
+      </div>
+      <div role="tabpanel" id="et-analogs" aria-labelledby="analogs" hidden>
+        <div class="et-query">
+          <label for="et-rank">Closest to B by</label>
+          <select id="et-rank">
+            <option value="rmse">RMSE</option>
+            <option value="dtw">DTW</option>
+            <option value="sbd" selected>Shape (SBD)</option>
+            <option value="spectrum">Periodogram</option>
+          </select>
+        </div>
+        <div id="et-ranking"></div>
+        <p class="et-caption" id="et-rank-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="et-controls" role="group" aria-labelledby="et-control-title">
+      <div class="et-heading" id="et-control-title">Adjust signal B</div>
+      <div id="et-sliders">
+        <label for="et-gain">Amplitude<span aria-hidden="true"></span><input id="et-gain" type="range" min="0.25" max="2" step="0.05" value="1.35"></label>
+        <label for="et-shift">Time shift<span aria-hidden="true"></span><input id="et-shift" type="range" min="-24" max="24" step="1" value="6"></label>
+        <label for="et-frequency">Frequency<span aria-hidden="true"></span><input id="et-frequency" type="range" min="0.5" max="1.5" step="0.01" value="1"></label>
+        <label for="et-trend">Trend<span aria-hidden="true"></span><input id="et-trend" type="range" min="-3" max="3" step="0.05" value="0.40"></label>
+        <label for="et-noise">Noise<span aria-hidden="true"></span><input id="et-noise" type="range" min="0" max="0.6" step="0.01" value="0.08"></label>
+      </div>
+      <button type="button" id="et-match">Match signal A</button>
+    </div>
+  </div>
+  <div role="tabpanel" id="et-datasets" aria-labelledby="datasets" hidden>
+    <div>
+      <div class="et-heading">Dataset similarity</div>
+      <div id="et-matrix"></div>
+      <p class="et-caption">Select a pair to inspect the largest differences. Darker cells indicate closer profiles. Each synthetic dataset has 192 samples and three channels.</p>
+    </div>
+    <div id="et-gaps" aria-live="polite"></div>
+  </div>
+  <details id="et-method">
+    <summary>How these synthetic examples are calculated</summary>
+    <div>
+      <p><b>Signals.</b> The horizontal axis indexes 193 samples from 0 to 192. The vertical axis shows amplitude in arbitrary units or standard deviations. A is a modulated wave. B changes the gain, shifts the wave in time, or changes its frequency. A positive shift delays B. The wave extends beyond the plotted interval, so the shift needs no padding. Trend adds a linear ramp with the stated total rise. Noise scales a fixed sequence of pseudorandom values. Standardization subtracts each trace’s mean and divides by its population standard deviation.</p>
+      <p><b>Distances.</b> Follow one measure as you move the sliders. Lower values mean closer matches within each measure. RMSE is a pointwise baseline. The browser reproduces EchoTime’s <code>dtw_distance(normalize=True)</code>, <code>sbd</code> and <code>periodogram_distance</code> for these complete univariate traces. The scales differ. None of these numbers is the aggregate <code>compare_series</code> score.</p>
+      <p><b>Structure.</b> Each radius shows one statistic from <code>echotime.metrics</code> on a scale from 0 to 1. Select a row for its definition. These six statistics form a teaching example separate from the full dataset profile. Read each axis independently. Polygon area has no statistical meaning.</p>
+      <p><b>Datasets.</b> EchoTime 0.18.0.dev0 calculated the matrix in Python with <code>profile_dataset</code> and <code>compare_profiles</code>. Each score equals one minus the mean absolute gap across 12 profile axes. The delayed dataset wraps the last eight samples to the front. These examples are independent of the sliders.</p>
+      <p><b>Analog search.</b> The browser sorts six synthetic candidates by distance to B, using the scale selected above. This exhaustive search illustrates how the choice of metric affects the ranking.</p>
+      <div id="et-download-panel">
+        <button id="et-download" type="button">Download displayed signals (CSV)</button>
+        <p>In the directory containing the CSV, use EchoTime 0.18.0.dev0 to check the four distances.</p>
+        <pre tabindex="0" aria-label="Check the displayed distances in Python"><code class="language-python">import numpy as np
+import echotime as et
+
+_, a, b = np.loadtxt("echotime-signals.csv", delimiter=",", skiprows=1).T
+print(np.sqrt(np.mean((a - b)**2)))
+print(et.dtw_distance(a, b, normalize=True))
+print(et.sbd(a, b))
+print(et.periodogram_distance(a, b))</code></pre>
+      </div>
+    </div>
+  </details>
+</section>

@@ -1,0 +1,30 @@
+<p class="lead">Two meters record the same daily cycle. One reads twice the other plus a fixed offset. Should the readings count as a match?</p>
+<h2 id="compare">Compare four days of hourly readings</h2>
+<p>Use the <a href="installation.html#install">pinned development build</a> for these examples. You can also <a href="index.html#lab">experiment in the browser</a> before installing Python.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import compare_series
+
+hour = np.arange(96)
+a = 3 + np.cos(2 * np.pi * hour / 24)
+b = 2 * a + 4
+
+report = compare_series(a, b, left_name="Meter A", right_name="Meter B")
+print(f"Similarity {report.similarity_score:.3f}")
+print("RMSE", round(float(np.sqrt(np.mean((a - b)**2))), 3))</code></pre>
+<p>The similarity rounds to <strong>1.000</strong>. The root mean squared error (RMSE) is <strong>7.036</strong> in the original units. A technician checking the calibration would want the second number. For a study of when demand rises and falls, the first result describes the agreement in shape.</p>
+<p><code>compare_series</code> interpolates each recording onto 256 points by default, then subtracts its mean and divides by its standard deviation. Both curves have the same standardized values to numerical precision. Here NumPy computes RMSE directly on the 96 original readings.</p>
+<h2 id="timing">Delay the peak by six hours</h2>
+<p>Keep the gain and baseline fixed this time. A circular shift is appropriate for this synthetic example because it contains four complete, identical cycles.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import compare_series
+
+hour = np.arange(96)
+a = 3 + np.cos(2 * np.pi * hour / 24)
+late = np.roll(a, 6)
+report = compare_series(a, late)
+for key in ("shape_similarity", "spectral_similarity"):
+    print(f"{key} {report.component_scores[key]:.3f}")
+print("Pearson r", round(report.reference_metrics["pearson_r"], 3))</code></pre>
+<p>Shape similarity falls to <strong>0.000</strong> while spectral similarity stays at <strong>0.992</strong>. The period is unchanged. When the original signal peaks, the delayed signal is still rising. The report computes Pearson correlation on the interpolated grid, so its value is close to zero (0.002).</p>
+<h2 id="next">Use your own recordings</h2>
+<p>Replace the synthetic arrays with numeric observations in time order. Check the <a href="guide.html#time">time axis and gaps</a> before interpreting the result. If a single delay is plausible, compare <a href="metrics.html#lag">shift and alignment methods</a>. For collections without corresponding time points, start with <a href="datasets.html">dataset profiles</a>.</p>

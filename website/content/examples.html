@@ -1,0 +1,20 @@
+<p class="lead">What changes when a peak moves? Choose one transformation and inspect the same two signals under eleven comparison rules.</p>
+<div id="experiment">
+  <div class="ex-controls">
+    <label>Transformation<select id="change"></select></label>
+    <label>Strength <output for="amount" id="level"></output><input type="range" id="amount" min="0" max="20" step="1" value="12"></label>
+    <button id="save">Download JSON ↓</button>
+  </div>
+  <p id="transform"></p>
+  <div class="ex-main">
+    <div><div id="curves"></div><p id="observation" aria-live="polite"></p><div id="definition"></div></div>
+    <div><div class="ex-th">Measure <span>Value</span></div><div id="readings"></div></div>
+  </div>
+</div>
+<noscript>Enable JavaScript to inspect the 147 calculations.</noscript>
+<h2 id="definitions">Reading the experiment</h2>
+<p>Signal A has 64 evenly spaced samples. Each transformation gives 21 versions of B from zero to full strength. Click a measure to see its rule, and compare its value across changes. Scores in different rows use different units. An arrow points toward closer matches.</p>
+<p>These are teaching definitions from the <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/tools/build_similarity_lab.py">original Python experiment</a>. The browser reads precomputed values rounded to ten decimal places. For example, this experiment takes the square root of a sum of squared alignment errors. The <a href="index.html#lab">homepage comparison</a> follows <code>dtw_distance(normalize=True)</code> with absolute local costs and a length divisor. The two numbers answer different questions.</p>
+<h2 id="gallery">Worked examples</h2>
+<p>For collections of signals, start with the <a href="index.html#datasets">interactive dataset matrix</a> or <a href="index.html#analogs">rank six candidate signals</a>. The Python tutorials show how to <a href="tutorials.html#rolling">follow a changing relationship</a> and <a href="tutorials.html#agents">share a structured report</a>.</p>
+<p>Browse the <a href="library.html#cases">six case studies and five reports</a> or open the <a href="playground.html">original playground</a> to switch between starter datasets. For alignment paths and per-sample contributions, visit the <a href="guide/similarity-lab.html">full similarity lab</a>.</p>

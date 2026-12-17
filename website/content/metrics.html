@@ -1,0 +1,44 @@
+<p class="lead">If a peak arrives five samples late, should it still match? The answer determines whether to compare values at fixed times, shift a whole curve or allow its duration to vary.</p>
+<h2 id="choice">Which measure fits the experiment?</h2>
+<table>
+<thead><tr><th scope="col">What should agree?</th><th scope="col">Measure</th><th scope="col">What can escape detection?</th></tr></thead>
+<tbody>
+<tr><td>Readings in physical units at the same times</td><td>RMSE on aligned arrays</td><td>A small average can hide a brief, large error.</td></tr>
+<tr><td>Shape after one global delay</td><td><code>sbd</code></td><td>Standardizing each curve removes offsets and positive gain.</td></tr>
+<tr><td>Order of events at a variable pace</td><td><code>dtw_distance</code></td><td>A short peak can match a longer one.</td></tr>
+<tr><td>Dependence on past observations</td><td><code>acf_distance</code></td><td>The selected lags can miss a longer cycle.</td></tr>
+<tr><td>Relative power at given frequencies</td><td><code>periodogram_distance</code></td><td>Phase is lost. Peaks may occur at different times.</td></tr>
+<tr><td>Variation across recordings</td><td><a href="datasets.html"><code>compare_profiles</code></a></td><td>Similar averages can hide different subgroups.</td></tr>
+</tbody>
+</table>
+<p>For distances, smaller values indicate a closer match. EchoTime reports similarity in the opposite direction. Compare rankings within one definition. A value of 0.2 has different meanings for a warp cost and a spectral distance.</p>
+<h2 id="lag">A common lag or local warping?</h2>
+<p>Shape-based distance (SBD) is one minus the maximum normalized cross-correlation. By default EchoTime standardizes each channel and uses the full signal norms for every lag. At large shifts the overlapping region shrinks. A shifted copy can therefore have a nonzero distance.</p>
+<pre><code class="language-python">import numpy as np
+import echotime as et
+
+t = np.arange(96)
+x = np.exp(-((t - 48) / 9)**2)
+y = np.roll(x, 5)
+print(et.best_shift(x, y))
+for band in (0, 5):
+    print(band, et.dtw_distance(x, y, window=band, normalize=True))</code></pre>
+<p><code>best_shift(x, y)</code> returns −5 for this delayed pulse. For multichannel inputs, <code>sbd</code> uses one common lag. Use <code>independent_sbd</code> only if each channel can move separately. That flexibility can erase the delay between sensors.</p>
+<p>Dynamic time warping (DTW) sums absolute differences for one channel and Euclidean row distances for several channels. A band of zero fixes the alignment for equal lengths. With unequal lengths EchoTime widens the band to at least the length difference. <code>normalize=True</code> divides the cost by the sum of the two retained lengths. The input amplitudes stay in their original units.</p>
+<h2 id="time">When the observation times matter</h2>
+<p>Time warp edit distance (<code>twed_distance</code>) takes time arrays <code>t_x</code> and <code>t_y</code>. Use a common origin and unit. Times must be finite and strictly increasing after rows with missing values are removed. The parameter <code>nu</code> controls the time penalty and <code>lambda_</code> penalizes deletions. Changing the time unit without adjusting <code>nu</code> changes the calculation.</p>
+<p>For frequency comparisons, match the sampling intervals and the observation spans. <code>periodogram_distance</code> compares the first 32 bins by default, including the zero-frequency term, after normalizing power within each channel. Unequal spans can put different physical frequencies in the same bin. A large baseline can dominate the result.</p>
+<h2 id="components">How the series report combines evidence</h2>
+<p><code>compare_series</code> uses a standardized time grid and five components. The <a href="getting-started.html#timing">delayed meter example</a> shows why two components can disagree.</p>
+<table>
+<thead><tr><th scope="col">Component</th><th scope="col">Weight</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><td>Shape</td><td>20%</td><td>Geometric mean of the clipped correlations of levels and first differences.</td></tr>
+<tr><td>DTW</td><td>20%</td><td>Constrained alignments of levels and differences, transformed into similarities.</td></tr>
+<tr><td>Trend</td><td>20%</td><td>Agreement of smoothed curves and their changes.</td></tr>
+<tr><td>Derivative</td><td>25%</td><td>Clipped correlation of first differences.</td></tr>
+<tr><td>Spectrum</td><td>15%</td><td>Agreement in the power distributions of first differences and their spectral structure.</td></tr>
+</tbody>
+</table>
+<p>The report rescales the weights over finite components. If none is finite, the implementation returns zero for the overall score. Exclude such cases from rankings. Negative correlations contribute zero to the clipped terms. Inspect the signed coefficients in <code>reference_metrics</code> if anticorrelation matters. Some components reuse first differences, so they provide overlapping evidence. The weighted score has no probability interpretation.</p>
+<p>See the <a href="atlas.html">method atlas</a> for worked calculations and the <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/src/echotime/similarity.py">report implementation</a> for the exact transformations.</p>

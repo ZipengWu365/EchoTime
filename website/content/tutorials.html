@@ -1,0 +1,69 @@
+<p class="lead">A search can return a different nearest neighbor when you change the distance. These short experiments isolate the choice of distance, the time window and the evidence included in an automated report.</p>
+<h2 id="analogs">Which pulse is the closest analog?</h2>
+<p>Start with one pulse and three candidates. The first changes the gain and baseline. The second moves the pulse five samples later. The third doubles its width. Decide which change would be least important in your experiment.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import one_vs_many
+
+t = np.arange(96)
+query = np.exp(-((t - 48) / 9)**2)
+names = ["rescaled", "delayed", "wider"]
+candidates = [
+    2 * query + 3,
+    np.roll(query, 5),
+    np.exp(-((t - 48) / 18)**2),
+]
+for metric in ("sbd", "dtw"):
+    d = one_vs_many(query, candidates, metric=metric, n_jobs=1)
+    if not np.isfinite(d).all():
+        raise ValueError("Check the candidate recordings")
+    print(metric, [names[i] for i in np.argsort(d, kind="stable")])</code></pre>
+<p>SBD puts the rescaled pulse first because standardization removes the gain and offset. DTW on the original values puts the delayed pulse first. It can align the peaks at little cost, while the offset affects every sample of the rescaled candidate.</p>
+<p>This search compares whole recordings supplied by the caller. To retrieve historical windows for forecasting, construct each candidate from past observations and exclude overlaps with the query. Any continuation used to make a forecast must also be available at the forecast origin.</p>
+<h2 id="indexed">How can I reuse a collection?</h2>
+<p>Build an index once if several queries use the same candidate recordings. Each row below is a delayed copy of a pulse. The reference calculation compares every row and sorts by distance, keeping the input order for ties.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import SearchIndex, one_vs_many
+
+t = np.arange(96)
+pulse = np.exp(-((t - 48) / 9)**2)
+bank = np.stack([np.roll(pulse, shift) for shift in range(15)])
+index = SearchIndex.build(bank, target="dtw", layout="rows", window=4)
+
+query = np.roll(pulse, 7)
+result = index.search(query, k=3)
+full = one_vs_many(query, bank, metric="dtw", layout="rows", window=4)
+assert result.certified
+np.testing.assert_array_equal(result.ids, np.argsort(full, kind="stable")[:3])
+print(result.ids, result.values)</code></pre>
+<p>The first match is row 7, which contains the query itself. Certification concerns the ranking for this distance and window. Changing the window can change the neighbors. To try approximate search, measure how many of the reference neighbors remain in the shortlist. The <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/examples/search_index.py">complete example</a> also saves and reloads the index.</p>
+<h2 id="rolling">When did the signals diverge?</h2>
+<p>The next signals agree for 48 samples. After that, one cycle shifts by a quarter of a period. A whole-recording score cannot tell us when the change occurred.</p>
+<pre><code class="language-python">import numpy as np
+from echotime import rolling_similarity
+
+t = np.arange(96)
+a = np.sin(2 * np.pi * t / 24)
+b = a.copy()
+b[48:] = np.roll(a[48:], 6)
+for w in rolling_similarity(a, b, window=48, step=24):
+    start, stop = int(w["start"]), int(w["stop"])
+    print(start, stop, round(w["shape_similarity"], 3),
+          round(w["spectral_similarity"], 3))</code></pre>
+<p>The first window ends just before sample 48. The middle window straddles the change. In the last window, shape similarity falls to zero while spectral similarity remains near 0.96. Each window contains two cycles, so changing the window length can affect both estimates.</p>
+<p>Window boundaries refer to sample positions in the original arrays. The stop index is exclusive. Successive windows overlap here, so the three estimates are dependent. A drop identifies a segment to inspect. A formal change-point test would require a separate statistical model.</p>
+<h2 id="agents">Give an agent the evidence behind a score</h2>
+<p>For a repeated comparison, ask the tool for a compact result. Check the success flag before extracting any fields. This example runs locally and makes no request to a language model.</p>
+<pre><code class="language-python">import json
+import numpy as np
+from echotime import ts_compare
+
+x = np.sin(2 * np.pi * np.arange(96) / 24)
+y = np.roll(x, 6)
+result = ts_compare(x, y, mode="series", budget="lean")
+if not result["ok"]:
+    raise RuntimeError(result["error"])
+fields = ("overall_similarity", "top_components", "limitations")
+print(json.dumps({k: result[k] for k in fields}, indent=2,
+                 allow_nan=False))</code></pre>
+<p>The lean result lists up to three leading components. A reader interested in a mismatch also needs the weakest component. Retrieve the full <code>compare_series</code> report before drawing a conclusion. A tool’s confidence label is a rule based on the report and does not quantify statistical uncertainty.</p>
+<p>Keep the preprocessing choices and package revision with the result. Inspect any labels or metadata before passing a summary to another system. See the <a href="api.html#tools">tool interfaces</a> and the <a href="performance.html">batch computation guide</a>.</p>

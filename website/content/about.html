@@ -1,0 +1,16 @@
+<p class="lead">EchoTime is an open-source Python package for comparing the structure of time series. It is part of <a href="https://timeinfra.tech/">TimeInfra</a>.</p>
+<h2 id="motivation">Why report several measures?</h2>
+<p>Two recordings may follow the same trend even when their short fluctuations disagree. EchoTime reports these comparisons separately so that a reader can see what drives the overall score. A dataset profile provides another view when individual recordings have no natural partners.</p>
+<p>This work is part of <a href="https://zipengwu.me/">Zipeng Wu's research on temporal representation</a> at the University of Birmingham. The <a href="research.html">reading guide</a> connects the examples to their mathematical definitions.</p>
+<h2 id="timeinfra">Related work in TimeInfra</h2>
+<ul>
+<li>In a joint analysis, <a href="https://zipengwu.me/detime/">DeTime</a> separates a signal into components while EchoTime measures changes in variability. Both can operate on the same observed window.</li>
+<li>The NeuroTime research preview uses EchoTime to compare time series from brain regions. Its distance maps describe temporal structure. Similar spectra alone do not establish functional connectivity.</li>
+<li>In <a href="https://zipengwu.me/ziptime/">ZipTime</a> evaluation studies, component comparisons help distinguish errors in shape from errors in level. Forecast accuracy requires its own evaluation on observations withheld from the model.</li>
+<li>An offline analysis for <a href="https://quantlive.timeinfra.tech/">Industry Quant Live</a> compares past forecast paths with the values that followed. This retrospective comparison does not determine the live ranking.</li>
+</ul>
+<h2 id="maintainers">Maintainers</h2>
+<p><a href="https://zipengwu.me/">Zipeng Wu</a> at the University of Birmingham and Jiajun Chen at the University of Southampton maintain EchoTime. Their contact details are on the <a href="classic.html#maintainers">original project page</a>.</p>
+<h2 id="contributing">Report a problem or contribute</h2>
+<p>Use the <a href="https://github.com/ZipengWu365/EchoTime/issues">issue tracker</a> for reproducible problems. Include your Python and EchoTime versions, the exact command, array shapes and a small synthetic example. Replace private or identifiable observations before sharing a report.</p>
+<p>See the <a href="https://github.com/ZipengWu365/EchoTime/blob/main/CONTRIBUTING.md">contributor guide</a>, <a href="assets/LICENSE.txt">MIT license</a> and <a href="research.html#citation">citation instructions</a>. The site uses <a href="assets/inter-license.txt">Inter</a>.</p>
