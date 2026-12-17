@@ -16,3 +16,5 @@ recursive-include .github *
 recursive-include constraints *
 recursive-include tools *.py
 recursive-include native *.cpp *.hpp
+recursive-include src/echotime/csrc *.cpp *.cu
+recursive-include tests *.py *.json *.md

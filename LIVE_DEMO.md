@@ -4,7 +4,7 @@ Run the local EchoTime live demo when you want a real interactive similarity sur
 
 ## Commands
 
-- `pip install echotime`
+- `python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip`
 - `echotime-demo --open-browser`
 - `echotime --serve-demo --open-browser`
 - `python -m echotime.demo_server --open-browser`

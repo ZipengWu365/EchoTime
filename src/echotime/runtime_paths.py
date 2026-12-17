@@ -12,15 +12,17 @@ def resolve_repo_subdir(*parts: str, sentinel: str | None = None) -> Path:
     installed packages do not require a repository alongside the caller.
     """
     relative = Path(*parts)
-    candidates = [
-        Path(__file__).resolve().parents[2] / relative,
-        Path(__file__).resolve().parent / "data" / "runtime" / relative,
-        Path.cwd() / relative,
-    ]
+    package = Path(__file__).resolve().parent
+    checkout = package.parent.parent / relative
+    bundled = package / "data" / "runtime" / relative
+    # In a wheel, ../../examples is a sibling of site-packages. An unrelated
+    # file there must not override the runtime data shipped with this version.
+    candidates = [checkout, bundled] if package.parent.name == "src" else [bundled, checkout]
+    candidates.append(Path.cwd() / relative)
     for candidate in candidates:
-        if sentinel is None and candidate.exists():
-            return candidate
-        if sentinel is not None and (candidate / sentinel).exists():
+        found = candidate.is_dir() if sentinel is None else (candidate / sentinel).is_file()
+        if found:
             return candidate
     searched = ", ".join(str(path) for path in candidates)
-    raise FileNotFoundError(f"Could not locate repository path {relative}. Searched: {searched}")
+    required = relative if sentinel is None else relative / sentinel
+    raise FileNotFoundError(f"Missing EchoTime resource {required}. Searched: {searched}")

@@ -84,7 +84,7 @@ The current source checkout requires **Python 3.10 or later**. Numerical fixes i
 change an existing PyPI release.
 
 ```bash
-pip install echotime
+python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
 python -c "import numpy as np; from echotime import compare_series; x=np.sin(np.linspace(0,8*np.pi,128)); y=np.sin(np.linspace(0,8*np.pi,128)+0.2); print(compare_series(x,y).to_summary_card_markdown())"
 ```
 

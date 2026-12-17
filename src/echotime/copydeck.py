@@ -34,7 +34,7 @@ PRODUCT_PROMISE = (
     " reports."
 )
 
-QUICKSTART_INSTALL = "pip install echotime"
+QUICKSTART_INSTALL = f"python -m pip install {PROJECT_REPOSITORY_URL}/archive/refs/heads/main.zip"
 QUICKSTART_ONE_LINER = (
     'python -c "import numpy as np; from echotime import compare_series; '
     'x=np.sin(np.linspace(0,8*np.pi,128)); '

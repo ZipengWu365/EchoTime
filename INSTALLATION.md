@@ -1,5 +1,16 @@
 # Installation notes
 
+Use Python 3.10 or newer in a clean environment. The 0.17.1 distribution
+on PyPI lacks data needed during import. For a fixed source snapshot,
+see the [installation guide](https://zipengwu.me/EchoTime/installation.html).
+For the current development branch run
+
+```sh
+python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
+python -c "import echotime as et; print(et.__version__)"
+```
+
+
 Installation is intentionally minimal, but older scientific Python environments can still surface resolver noise.
 
 - Use a fresh environment when possible. aeon/sktime/numba ecosystems can produce resolver warnings even when echotime itself installs correctly.

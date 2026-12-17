@@ -17,7 +17,7 @@
 
 **What it is:** EchoTime compares time series and time-series datasets, explains why they match or differ, and emits compact JSON plus shareable HTML reports.
 
-**Scope:** exploratory pairwise and dataset comparison, component diagnostics, and report export. Use the linked specialist libraries for estimator training, indexed retrieval, or motif discovery.
+**Scope:** exploratory pairwise and dataset comparison, component diagnostics, and report export. For repeated queries, [build a search index](docs/acceleration.md). Use the linked specialist libraries for estimator training or motif discovery.
 
 ## Project snapshot
 
@@ -28,6 +28,8 @@
 - **Live docs and homepage:** https://zipengwu.me/EchoTime/
 - **Repository:** https://github.com/ZipengWu365/EchoTime
 
+
+[Compare two signals](https://zipengwu.me/EchoTime/#lab) · [Browse articles and cases](https://zipengwu.me/EchoTime/library.html) · [Python API](https://zipengwu.me/EchoTime/api.html) · [Original playground](https://zipengwu.me/EchoTime/playground.html)
 
 ## Choose a similarity method
 
@@ -83,8 +85,13 @@ The current source checkout requires **Python 3.10 or later**. Numerical fixes i
 `main` are documented in [CHANGELOG.md](CHANGELOG.md); a repository update does not
 change an existing PyPI release.
 
+The 0.17.1 files on PyPI can fail during import because tutorial data is
+missing. Install the development source in a fresh environment or follow
+the [installation guide](https://zipengwu.me/EchoTime/installation.html)
+for a fixed revision. The command below follows the latest main branch.
+
 ```bash
-pip install echotime
+python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
 python -c "import numpy as np; from echotime import compare_series; x=np.sin(np.linspace(0,8*np.pi,128)); y=np.sin(np.linspace(0,8*np.pi,128)+0.2); print(compare_series(x,y).to_summary_card_markdown())"
 ```
 
@@ -217,7 +224,7 @@ The extracted elastic similarity functions now support two operating modes:
 - **uvx CLI** - Run the CLI in an isolated ephemeral environment when packaging allows it.
 - **Local demo server** - Run a tiny local web app that turns pasted values into similarity verdicts on your own machine.
 
-- **GitHub Pages-ready showcase** - open `docs/index.html` or publish the included Pages bundle.
+- **GitHub Pages-ready showcase** - see [the website build](website/README.md) for the interactive site and open `docs/index.html` for the original homepage.
 - **Local live demo server** - run `echotime-demo --open-browser` for real similarity analysis on pasted arrays.
 - **Local static preview** - open `playground.html` locally and switch between flagship similarity cases.
 - **Compatibility presets** - export a constraints file before installing into a mixed scientific stack.
@@ -262,9 +269,8 @@ print(ts_compare(x, y))
 
 ## Author
 
-- **Maintainer:** Zipeng Wu
-- **Email:** zxw365@student.bham.ac.uk
-- **Affiliation:** The University of Birmingham
+- **Maintainers:** Zipeng Wu (University of Birmingham) and Jiajun Chen (University of Southampton)
+- **Contact:** zxw365@student.bham.ac.uk and jc15u24@soton.ac.uk
 - **Repository:** https://github.com/ZipengWu365/EchoTime
 - **Documentation:** https://zipengwu.me/EchoTime/
 

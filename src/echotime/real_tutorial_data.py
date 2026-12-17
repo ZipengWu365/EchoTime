@@ -12,11 +12,20 @@ import numpy as np
 
 from .runtime_paths import resolve_repo_subdir
 
-DATA_DIR = resolve_repo_subdir("examples", "data", sentinel="real_example_sources.json")
+
+def _data_dir() -> Path:
+    return resolve_repo_subdir("examples", "data", sentinel="real_example_sources.json")
+
+
+def __getattr__(name: str) -> Path:
+    # Preserve access to the old module constant without looking for data at import.
+    if name == "DATA_DIR":
+        return _data_dir()
+    raise AttributeError(name)
 
 
 def _read_csv_rows(filename: str) -> list[dict[str, str]]:
-    path = DATA_DIR / filename
+    path = _data_dir() / filename
     with path.open("r", encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 

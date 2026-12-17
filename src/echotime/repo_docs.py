@@ -735,7 +735,7 @@ def live_demo_guide(*, format: GuideFormat = "markdown") -> str | dict:
     payload = {
         "summary": "Run the local EchoTime live demo when you want a real interactive similarity surface without building a web stack.",
         "commands": [
-            "pip install echotime",
+            QUICKSTART_INSTALL,
             "echotime-demo --open-browser",
             "echotime --serve-demo --open-browser",
             "python -m echotime.demo_server --open-browser",

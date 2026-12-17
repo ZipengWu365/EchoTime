@@ -768,14 +768,11 @@ The design goal is simple:
 ## Installation
 
 ```bash
-pip install echotime
+python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
 ```
 
-Or, for local artifacts produced in a release workflow:
-
-```bash
-pip install echotime-0.17.1-py3-none-any.whl
-```
+For a reproducible environment, follow the
+[installation guide](https://zipengwu.me/EchoTime/installation.html).
 
 ## CLI
 

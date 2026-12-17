@@ -71,8 +71,6 @@ DOC_PAGES = (
     ("agents", "Agent Tools"),
 )
 
-_EXAMPLES_DIR = resolve_repo_subdir("examples", "gallery", sentinel="plot_weekly_traffic_similarity.py")
-
 
 def _clean(text: str) -> str:
     return (
@@ -270,7 +268,8 @@ def _repo_blob_href(relpath: str) -> str:
 
 
 def _load_example_source(filename: str) -> str:
-    path = _EXAMPLES_DIR / filename
+    gallery = resolve_repo_subdir("examples", "gallery", sentinel="plot_weekly_traffic_similarity.py")
+    path = gallery / filename
     if not path.exists():
         return "# example source unavailable\n"
     return path.read_text(encoding="utf-8")

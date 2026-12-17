@@ -949,3 +949,40 @@ def test_project_demo_manifest_has_flagship_pages() -> None:
     manifest = project_demo_manifest()
     assert "github_breakout" in manifest["pages"]["reports"]
     assert manifest["notes"][1].startswith("Use echotime-demo")
+
+
+def test_tabular_datetime_units_and_missing_values():
+    from echotime.tabular import _coerce_single_time, _coerce_time_array
+
+    for unit in ("s", "ms", "us", "ns"):
+        times = np.array(["2024-01-01", "2024-01-01T00:00:01", "NaT"], dtype=f"datetime64[{unit}]")
+        expected = [1704067200.0, 1704067201.0, np.nan]
+        np.testing.assert_equal(_coerce_time_array(times), expected)
+        np.testing.assert_equal([_coerce_single_time(t) for t in times], expected)
+    np.testing.assert_equal(_coerce_time_array([4, 6, 8]), [4., 6., 8.])
+
+
+def test_pandas_timestamp_strings_match_absolute_seconds_and_ignore_nat(tmp_path):
+    import pytest
+    from echotime.tabular import _coerce_single_time, _coerce_time_array
+
+    pd = pytest.importorskip("pandas")
+    times = ["2024-01-01T02:00:00+02:00", "2024-01-01T02:00:01+02:00"]
+    expected = [1704067200.0, 1704067201.0]
+    np.testing.assert_equal(_coerce_time_array(times), expected)
+    np.testing.assert_equal([_coerce_single_time(t) for t in times], expected)
+    assert _coerce_single_time("2024-01-01T00:00:00.125Z") == 1704067200.125
+    assert np.isnan(_coerce_single_time(pd.NaT))
+    np.testing.assert_equal(_coerce_time_array([*times, "NaT"]), [*expected, np.nan])
+
+    clock = pd.date_range("2024-01-01", periods=24, freq="s")
+    frame = pd.DataFrame({"timestamp": clock, "value": np.sin(np.arange(24))})
+    path = tmp_path / "one-second.csv"
+    frame.to_csv(path, index=False)
+    for table in (frame, path, frame.astype({"timestamp": str})):
+        profile = profile_dataset(table, bootstrap=0, random_state=7)
+        assert profile.metadata["sampling_rate"] == pytest.approx(1.0)
+    frame.loc[4, "timestamp"] = pd.NaT
+    profile = profile_dataset(frame, bootstrap=0, random_state=7)
+    assert profile.metadata["length_min"] == 23
+    assert profile.metadata["sampling_rate"] == pytest.approx(1.0)

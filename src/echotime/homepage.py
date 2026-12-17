@@ -185,7 +185,7 @@ def project_homepage_html(*, version: str = PACKAGE_VERSION) -> str:
     </div>
     
     <div class="hero-content">
-      <div class='eyebrow'>EchoTime 1.0</div>
+      <div class='eyebrow'>EchoTime {escape(version)}</div>
       <h1 class="scanline-text">{escape(HEADLINE)}</h1>
       <p class='subhead'>{escape(PRODUCT_PROMISE)} The homepage is intentionally short. Tutorials, API material, and ecosystem detail now live in dedicated docs pages with a left sidebar.</p>
       <div class='badge-row'>{homepage_pills}</div>

@@ -53,24 +53,33 @@ def _as_path(value: Any) -> Path | None:
     return None
 
 
+def _datetime_seconds(values: np.ndarray) -> np.ndarray:
+    """Convert NumPy datetimes to Unix seconds in their own unit, preserving NaT as NaN."""
+    epoch = np.datetime64("1970-01-01T00:00:00", "s")
+    return (values - epoch) / np.timedelta64(1, "s")
+
+
 def _coerce_single_time(value: Any) -> float:
+    if value is None or (isinstance(value, str) and value.strip().lower() == "nat"):
+        return float("nan")
     if isinstance(value, (np.floating, np.integer, float, int)):
         return float(value)
     if isinstance(value, datetime):
-        return float(value.timestamp())
+        # pandas.NaT is also a datetime, but has no timestamp.
+        return float("nan") if value != value else float(value.timestamp())
     if isinstance(value, date):
         return float(datetime.combine(value, datetime.min.time()).timestamp())
 
     arr = np.asarray([value])
     if np.issubdtype(arr.dtype, np.datetime64):
-        return float(arr.astype("datetime64[ns]").astype("int64")[0] / 1e9)
+        return float(_datetime_seconds(arr)[0])
 
     pd = _maybe_import_pandas()
     if pd is not None:
         try:
-            dt = pd.to_datetime([value], errors="coerce")
+            dt = pd.to_datetime([value], errors="coerce", utc=True)
             if not bool(pd.isna(dt[0])):
-                return float(dt.view("int64")[0] / 1e9)
+                return float(_datetime_seconds(dt.tz_localize(None).to_numpy())[0])
         except Exception:
             pass
 
@@ -84,17 +93,17 @@ def _coerce_time_array(values: Any) -> np.ndarray | None:
     if arr.ndim == 0:
         arr = arr.reshape(1)
     if np.issubdtype(arr.dtype, np.datetime64):
-        return arr.astype("datetime64[ns]").astype("int64").astype(float) / 1e9
+        return _datetime_seconds(arr)
     try:
         return np.asarray(arr, dtype=float)
     except Exception:
         pd = _maybe_import_pandas()
         if pd is not None:
             try:
-                dt = pd.to_datetime(arr, errors="coerce")
+                dt = pd.to_datetime(arr, errors="coerce", utc=True)
                 mask = ~pd.isna(dt)
                 if bool(np.all(mask)):
-                    return np.asarray(dt.view("int64"), dtype=float) / 1e9
+                    return _datetime_seconds(dt.tz_localize(None).to_numpy())
             except Exception:
                 pass
         try:

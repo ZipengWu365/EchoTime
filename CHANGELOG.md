@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.18.0.dev0 · 17 December 2026 · Development source
+
+- The package loads tutorial data only when needed and prefers the packaged
+  files in installed environments. Both published 0.17.1 artifacts can fail
+  on import. The source installation includes these resources.
+- Parsed tabular timestamps now respect the datetime resolution returned by
+  pandas. Earlier builds could read a one-second interval as one millisecond
+  with pandas 3. Recheck the sampling rate and recompute affected profiles,
+  time-dependent features and downstream comparisons. Numeric timestamps
+  supplied in seconds do not need this conversion.
+- For repeated comparisons, use [prepared series and search](docs/acceleration.md).
+  The default certified search targets the exhaustive ranking. Approximate
+  pruning is opt-in and can miss neighbors. See the [example](examples/search_index.py)
+  and [verification procedure](docs/acceleration_correctness.md).
+- The optional [CUDA DTW prototype](docs/experimental_cuda_dtw.md) requires
+  an explicit import, PyTorch and a compatible CUDA toolchain. CPU usage and
+  the default install do not require these dependencies.
+- The CLI now exports the package version in the demo manifest. The Python
+  version string identifies a development series. Save the Git revision too.
+
 ## 0.18.0.dev0 — 2026-11-01 CPU performance
 
 Numerics are unchanged: every accelerated path is tested against the

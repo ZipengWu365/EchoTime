@@ -14,3 +14,7 @@ echotime_v*_pages_bundle.zip
 .venv-*/
 *.so
 benchmarks/logs/
+/benchmark-results/
+/website/site/
+/_site/
+/reports/browser-*.json
