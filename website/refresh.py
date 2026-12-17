@@ -7,14 +7,15 @@ import echotime as et
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'data'
-PIN = '54a506dd2a25d54381df864eac97e61c385c831e'
+PIN = 'v0.18.0'
 dist = meta.distribution('echotime')
-origin = json.loads(dist.read_text('direct_url.json') or '{}')
-if PIN not in origin.get('url', '') and origin.get('vcs_info', {}).get('commit_id') != PIN:
-    raise SystemExit('Install the documented EchoTime revision before regenerating the public reference.')
 base = Path(et.__file__).resolve().parent
-if dist.version != '0.18.0.dev0' or not base.samefile(dist.locate_file('echotime')):
-    raise SystemExit("Version or import path mismatch")
+if dist.version != PIN[1:] or et.__version__ != dist.version or not base.samefile(dist.locate_file('echotime')):
+    raise SystemExit('Install the matching EchoTime release before refreshing the API.')
+for source in (HERE.parent/'src/echotime').rglob('*.py'):
+    path = base / source.relative_to(HERE.parent/'src/echotime')
+    if source.read_bytes() != path.read_bytes():
+        raise SystemExit(f'Installed source differs from the checkout at {source.name}.')
 out = {}
 for name in sorted(et.__all__, key=str.lower):
     value = getattr(et, name)

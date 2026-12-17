@@ -1,6 +1,7 @@
 
 """EchoTime: explainable similarity for time series and time-series datasets."""
 
+from .copydeck import PACKAGE_VERSION as __version__
 from .adapters import EEGInput, EventStreamInput, FMRIInput, IrregularSubjectInput, IrregularTimeSeriesInput
 from .agent import AgentDriveResult, AgentDriver, agent_context, agent_drive, agent_driving_guide
 from .profile import DatasetProfile, SeriesProfile, profile_dataset, profile_series
@@ -89,5 +90,3 @@ def __getattr__(name: str):
 
 def __dir__():
     return sorted(set(globals()) | set(__all__))
-
-__version__ = '0.18.0.dev0'

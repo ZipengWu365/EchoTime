@@ -768,10 +768,10 @@ The design goal is simple:
 ## Installation
 
 ```bash
-python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
+python -m pip install echotime
 ```
 
-For a reproducible environment, follow the
+For version pinning and optional dependencies, follow the
 [installation guide](https://zipengwu.me/EchoTime/installation.html).
 
 ## CLI

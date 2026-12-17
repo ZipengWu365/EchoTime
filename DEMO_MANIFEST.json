@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0.dev0",
+  "version": "0.18.0",
   "product_surface": "explainable time-series similarity for humans and agents",
   "pages": {
     "homepage": "index.html",

@@ -24,7 +24,7 @@ def article_list(site):
     return ''.join(rows)
 
 
-def export_original(site, pin, public):
+def export_original(site, public):
     write_pages_bundle(site)
     # Preserve raw downloads without copying unlisted drafts into the site.
     docs = ROOT.parent/'docs'
@@ -46,14 +46,9 @@ def export_original(site, pin, public):
     info = json.loads(manifest.read_text())
     info['public_demo_url_hint'] = BASE + 'playground.html'
     manifest.write_text(json.dumps(info, indent=2)+'\n')
-    # The original installation cards also need the reproducible source build.
-    archive = f'https://github.com/ZipengWu365/EchoTime/archive/{pin}.zip'
-    for page in ('404.html', 'start-here.html', 'guide/index.html', 'guide/getting-started.html', 'index.html'):
+    for page in ('404.html', 'start-here.html'):
         file = site/page
-        text = file.read_text().replace('https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip', archive)
-        text = text.replace('pip install -c constraints/mixed-scientific-stack.txt echotime',
-                            f'python -m pip install -c constraints/mixed-scientific-stack.txt {archive}')
-        text = text.replace('View local demo surface', 'Run the local demo')
+        text = file.read_text().replace('View local demo surface', 'Run the local demo')
         if public and page == '404.html':
             text = text.replace('<head>', f'<head><base href="{BASE}">', 1)
         file.write_text(text)

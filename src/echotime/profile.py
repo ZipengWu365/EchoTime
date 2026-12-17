@@ -11,6 +11,7 @@ import numpy as np
 from .adapters import EEGInput, FMRIInput, IrregularTimeSeriesInput, SubjectData
 from .archetypes import infer_archetypes, infer_task_hints
 from .axes import AXIS_ORDER, axis_contributors, compute_axes, compute_subdimensions, subdimension_contributors
+from .copydeck import PACKAGE_VERSION
 from .context import ProfilingContext
 from .metrics import (
     bandpower_ratio,
@@ -42,8 +43,6 @@ from .communication import (
     summary_card_dict,
 )
 from .schema import SCHEMA_VERSION
-
-PACKAGE_VERSION = "0.18.0.dev0"
 
 
 @dataclass(slots=True)

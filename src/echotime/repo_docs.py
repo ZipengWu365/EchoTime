@@ -1,4 +1,4 @@
-"""GitHub-first documentation strings for EchoTime v0.17.1."""
+"""GitHub-first documentation strings for EchoTime v0.18.0."""
 
 from __future__ import annotations
 
@@ -240,7 +240,7 @@ def agent_schema_guide(*, format: GuideFormat = "markdown") -> str | dict:
     lines = [
         "# Agent and function-calling schemas",
         "",
-        "v0.17.1 exposes a compare-first tool surface that stays callable from outside the package:",
+        "v0.18.0 exposes a compare-first tool surface that stays callable from outside the package:",
         "",
         "- `ts_profile({data_ref, input_kind, timestamps_ref, domain, budget, audience})`",
         "- `ts_compare({left_ref, right_ref, left_timestamps_ref, right_timestamps_ref, mode, budget})`",
@@ -694,8 +694,10 @@ Expected output starts like this:
 
 {own_data}
 
-## What ships in v0.17.1
+## What ships in v{PACKAGE_VERSION}
 
+- packaged tutorial resources and source-independent imports
+- prepared inputs and indexed similarity search
 - compare-first public package surface
 - agent-ready JSON wrappers with stable envelopes
 - GitHub Pages-ready docs bundle
@@ -756,7 +758,7 @@ def live_demo_guide(*, format: GuideFormat = "markdown") -> str | dict:
 
 def routing_contract_guide(*, format: GuideFormat = "markdown") -> str | dict:
     payload = {
-        "summary": "Stable compare-first input contracts for agent tools in v0.17.1.",
+        "summary": "Stable compare-first input contracts for agent tools in v0.18.0.",
         "contracts": [
             "ts_profile({data_ref, input_kind, timestamps_ref, domain, budget, audience})",
             "ts_compare({left_ref, right_ref, left_timestamps_ref, right_timestamps_ref, mode, budget})",

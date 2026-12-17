@@ -2,7 +2,12 @@
 
 **stage:** Beta
 
-v0.17.1 focuses on cross-platform reliability and first-minute product polish:
+The 0.18.0 distribution is a final release. It retains the pre-1.0 API
+stability policy. The optional CUDA implementation remains experimental.
+For the installation fix, search APIs and timestamp handling, see the
+[release notes](CHANGELOG.md).
+
+### Earlier changes in 0.17.1
 
 - CLI output now degrades safely on non-UTF-8 consoles instead of failing on HTML-heavy guides.
 - `python -m echotime.demo_server --help` no longer triggers the previous runpy warning path.

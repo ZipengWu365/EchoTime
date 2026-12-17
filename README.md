@@ -81,17 +81,18 @@ connects these experiments to the original papers.
 
 ## 60-second quickstart
 
-The current source checkout requires **Python 3.10 or later**. Numerical fixes in
-`main` are documented in [CHANGELOG.md](CHANGELOG.md); a repository update does not
-change an existing PyPI release.
+Use Python 3.10 or newer. In a clean virtual environment, run
+`pip install echotime`. The universal wheel includes the tutorial data and
+runs the Python implementation without a C++ compiler.
 
-The 0.17.1 files on PyPI can fail during import because tutorial data is
-missing. Install the development source in a fresh environment or follow
-the [installation guide](https://zipengwu.me/EchoTime/installation.html)
-for a fixed revision. The command below follows the latest main branch.
+Upgrading from 0.17.1? Run `python -m pip install --upgrade echotime` to get
+the import fix. For exact reproduction, install `echotime==0.18.0`.
+See the [installation guide](INSTALLATION.md) for pandas, Parquet and
+native acceleration, and [release notes](CHANGELOG.md) for changes to
+time units and numerical conventions.
 
 ```bash
-python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
+python -m pip install echotime
 python -c "import numpy as np; from echotime import compare_series; x=np.sin(np.linspace(0,8*np.pi,128)); y=np.sin(np.linspace(0,8*np.pi,128)+0.2); print(compare_series(x,y).to_summary_card_markdown())"
 ```
 

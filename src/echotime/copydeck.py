@@ -9,7 +9,7 @@ from __future__ import annotations
 
 DISPLAY_NAME = "EchoTime"
 PACKAGE_NAME = "echotime"
-PACKAGE_VERSION = "0.18.0.dev0"
+PACKAGE_VERSION = "0.18.0"
 PACKAGE_STAGE = "Beta"
 AUTHOR_NAME = "Zipeng Wu"
 AUTHOR_EMAIL = "zxw365@student.bham.ac.uk"
@@ -34,7 +34,7 @@ PRODUCT_PROMISE = (
     " reports."
 )
 
-QUICKSTART_INSTALL = f"python -m pip install {PROJECT_REPOSITORY_URL}/archive/refs/heads/main.zip"
+QUICKSTART_INSTALL = "python -m pip install echotime"
 QUICKSTART_ONE_LINER = (
     'python -c "import numpy as np; from echotime import compare_series; '
     'x=np.sin(np.linspace(0,8*np.pi,128)); '

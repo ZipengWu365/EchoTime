@@ -1,5 +1,5 @@
 {
-  "revision": "54a506dd2a25d54381df864eac97e61c385c831e",
+  "revision": "v0.18.0",
   "exports": {
     "about": {
       "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str'",
@@ -94,11 +94,11 @@
       "source": "batch.py#L568"
     },
     "DatasetProfile": {
-      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', per_subject_axes: 'list[dict[str, float]]' = <factory>, per_unit_axes: 'list[dict[str, float]]' = <factory>, notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'dataset', package_version: 'str' = '0.18.0.dev0', schema_version: 'str' = '0.8.0') -> None",
-      "source": "profile.py#L142"
+      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', per_subject_axes: 'list[dict[str, float]]' = <factory>, per_unit_axes: 'list[dict[str, float]]' = <factory>, notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'dataset', package_version: 'str' = '0.18.0', schema_version: 'str' = '0.8.0') -> None",
+      "source": "profile.py#L141"
     },
     "demo_server_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "demo_server.py#L166"
     },
     "docs_index": {
@@ -107,7 +107,7 @@
     },
     "doctor_guide": {
       "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
-      "source": "repo_docs.py#L807"
+      "source": "repo_docs.py#L809"
     },
     "dtw_distance": {
       "signature": "(x: 'Any', y: 'Any', *, window: 'int | None' = None, normalize: 'bool' = False) -> 'float'",
@@ -215,7 +215,7 @@
     },
     "live_demo_guide": {
       "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
-      "source": "repo_docs.py#L734"
+      "source": "repo_docs.py#L736"
     },
     "max_ncc": {
       "signature": "(x: 'Any', y: 'Any', *, normalize: 'bool' = True) -> 'float'",
@@ -283,7 +283,7 @@
     },
     "profile_dataset": {
       "signature": "(data: 'Any', *, domain: 'str | None' = None, timestamps: 'Any | list[Any] | tuple[Any, ...] | None' = None, time_axis: 'int' = 0, channel_axis: 'int | None' = -1, subject_axis: 'int' = 0, sampling_rate: 'float | None' = None, tr: 'float | None' = None, channel_names: 'list[str] | None' = None, roi_names: 'list[str] | None' = None, network_labels: 'list[str] | None' = None, subject_ids: 'list[str] | None' = None, metadata: 'dict[str, Any] | None' = None, bootstrap: 'int' = 0, random_state: 'int | None' = None) -> 'DatasetProfile'",
-      "source": "profile.py#L476"
+      "source": "profile.py#L475"
     },
     "profile_from_text": {
       "signature": "(values_text: 'str', *, timestamps_text: 'str | None' = None, domain: 'str' = 'generic', audience: 'str' = 'general') -> 'DemoResponse'",
@@ -299,66 +299,66 @@
     },
     "profile_series": {
       "signature": "(series: 'Any', *, timestamps: 'Any | None' = None, domain: 'str | None' = None) -> 'SeriesProfile'",
-      "source": "profile.py#L417"
+      "source": "profile.py#L416"
     },
     "profile_social_card_svg": {
       "signature": "(profile: 'Any', *, title: 'str | None' = None) -> 'str'",
       "source": "visuals.py#L472"
     },
     "project_agents_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1546"
     },
     "project_api_reference_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1252"
     },
     "project_demo_manifest": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, Any]'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'dict[str, Any]'",
       "source": "sitebundle.py#L141"
     },
     "project_docs_home_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1019"
     },
     "project_docs_pages": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, str]'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'dict[str, str]'",
       "source": "docs_site.py#L1591"
     },
     "project_ecosystem_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1511"
     },
     "project_getting_started_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1083"
     },
     "project_homepage_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "homepage.py#L60"
     },
     "project_launchpad_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "launchpad.py#L22"
     },
     "project_pages_bundle": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'dict[str, Any]'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'dict[str, Any]'",
       "source": "sitebundle.py#L174"
     },
     "project_playground_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "playground.py#L146"
     },
     "project_scenarios_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1481"
     },
     "project_similarity_methods_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1315"
     },
     "project_tutorials_html": {
-      "signature": "(*, version: 'str' = '0.18.0.dev0') -> 'str'",
+      "signature": "(*, version: 'str' = '0.18.0') -> 'str'",
       "source": "docs_site.py#L1173"
     },
     "pypi_long_description": {
@@ -395,7 +395,7 @@
     },
     "routing_contract_guide": {
       "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
-      "source": "repo_docs.py#L757"
+      "source": "repo_docs.py#L759"
     },
     "run_demo_server": {
       "signature": "(*, host: 'str' = '127.0.0.1', port: 'int' = 8765, open_browser: 'bool' = False) -> 'ThreadingHTTPServer'",
@@ -430,8 +430,8 @@
       "source": "visuals.py#L271"
     },
     "SeriesProfile": {
-      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'series', package_version: 'str' = '0.18.0.dev0', schema_version: 'str' = '0.8.0') -> None",
-      "source": "profile.py#L49"
+      "signature": "(metadata: 'dict[str, Any]', axes: 'dict[str, float]', subdimensions: 'dict[str, dict[str, float]]', axis_details: 'dict[str, dict[str, float]]', subdimension_details: 'dict[str, dict[str, dict[str, float]]]', metrics: 'dict[str, float]', archetypes: 'list[str]', task_hints: 'list[str]', reliability: 'dict[str, Any]', evidence: 'dict[str, Any]', notes: 'list[str]' = <factory>, plugin_metrics: 'dict[str, dict[str, float]]' = <factory>, kind: 'str' = 'series', package_version: 'str' = '0.18.0', schema_version: 'str' = '0.8.0') -> None",
+      "source": "profile.py#L48"
     },
     "set_similarity_backend": {
       "signature": "(name: 'str | None') -> 'None'",
@@ -479,7 +479,7 @@
     },
     "start_here_guide": {
       "signature": "(*, format: 'GuideFormat' = 'markdown') -> 'str | dict'",
-      "source": "repo_docs.py#L778"
+      "source": "repo_docs.py#L780"
     },
     "starter_dataset": {
       "signature": "(name: 'str', *, seed: 'int' = 0) -> 'dict[str, Any]'",
@@ -546,7 +546,7 @@
       "source": "compat.py#L77"
     },
     "write_pages_bundle": {
-      "signature": "(path: 'str | Path', *, version: 'str' = '0.18.0.dev0') -> 'Path'",
+      "signature": "(path: 'str | Path', *, version: 'str' = '0.18.0') -> 'Path'",
       "source": "sitebundle.py#L375"
     },
     "write_starter_dataset": {

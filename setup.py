@@ -18,7 +18,8 @@ try:
 except ImportError:  # pybind11 is a build requirement; tolerate its absence
     Pybind11Extension = None
 
-if Pybind11Extension is not None:
+# Use a universal wheel for PyPI. Source installs retain the optional extension.
+if Pybind11Extension is not None and os.environ.get("ECHOTIME_PURE_PYTHON") != "1":
     if sys.platform == "win32":
         compile_args = ["/O2", "/fp:precise"]
         link_args = []
@@ -31,7 +32,7 @@ if Pybind11Extension is not None:
         # extensions; pin a portable x86-64 level so a build made on one node
         # runs on every node of a cluster. ECHOTIME_NATIVE_MARCH=none keeps the
         # toolchain default.
-        march = os.environ.get("ECHOTIME_NATIVE_MARCH", "x86-64-v3")
+        march = os.environ.get("ECHOTIME_NATIVE_MARCH", "x86-64")
         if march.lower() != "none" and sys.platform.startswith("linux") and platform.machine() in ("x86_64", "AMD64"):
             compile_args.append(f"-march={march}")
     ext = Pybind11Extension(

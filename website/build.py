@@ -28,7 +28,7 @@ FAMILIES = {'native':'Report components', 'lock-step':'Pointwise', 'sliding':'Sh
 PAGES = {
  'index': ('EchoTime', 'Use EchoTime to compare time series in Python. Change the amplitude, timing or frequency of a signal and see how each distance responds.'),
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
- 'installation': ('Installation', 'Install a pinned EchoTime development build in a clean Python environment and verify its runtime data.'),
+ 'installation': ('Installation', 'Install EchoTime from PyPI, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),
  'metrics': ('Similarity metrics', 'Choose between absolute error, time warping, global shifts and spectral distances.'),
@@ -37,10 +37,10 @@ PAGES = {
  'examples': ('Interactive examples', 'Compare eleven definitions on the same pair of signals. Change one property at a time and inspect the alignment.'),
  'atlas': ('Method atlas', 'Explore 137 visual explanations of similarity methods, their definitions and the limits of each comparison.'),
  'library': ('Articles and case studies', 'Read the English and Chinese method guides, inspect six worked examples and explore the original EchoTime playground.'),
- 'api': ('API reference', 'Browse Python signatures and source links for the public EchoTime development snapshot.'),
+ 'api': ('API reference', 'Browse Python signatures and source links for the EchoTime 0.18.0 release.'),
  'performance': ('Performance', 'Select a batch interface, budget memory and interpret measured CPU timings for EchoTime.'),
  'research': ('Research and citation', 'Cite EchoTime, read the method papers and download the bibliography.'),
- 'releases': ('Release notes', 'Distinguish the published EchoTime package from the development source and review numerical changes.'),
+ 'releases': ('Release notes', 'Check changes to installation, search and numerical results across EchoTime releases.'),
  'about': ('About EchoTime', 'Research motivation, related TimeInfra tools, maintenance and contributions.'),
 }
 SECTIONS = {'Start here':['getting-started','installation','local_demo'], 'Analysis':['guide','metrics','datasets','tutorials','examples','atlas','library'],
@@ -107,7 +107,7 @@ def html_page(key, text, base, public):
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
     graph = [page, {'@type':'WebSite','@id':base+'#website','url':base,'name':'EchoTime'},
              {'@type':'SoftwareSourceCode','@id':base+'#software','name':'EchoTime',
-              'codeRepository':GIT,'programmingLanguage':'Python','version':'0.18.0.dev0',
+              'codeRepository':GIT,'programmingLanguage':'Python','version':'0.18.0',
               'author':{'@type':'Person','name':'Zipeng Wu'},'license':'https://opensource.org/license/mit','url':base}]
     schema = '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph})+'</script>'
     return f'''<!doctype html>
@@ -191,7 +191,7 @@ def build(site, public_base):
     if site.exists() and (public_base or site.resolve() != (ROOT/'site').resolve()):
         raise ValueError('Choose a new output folder.')
     site.mkdir(exist_ok=True,parents=True)
-    routes, search = export_original(site, PIN, bool(public_base))
+    routes, search = export_original(site, bool(public_base))
     assets = site/'assets'
     shutil.copytree(ROOT/'assets',assets,dirs_exist_ok=True)
     for ext in ('bib','json'):

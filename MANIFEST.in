@@ -18,3 +18,5 @@ recursive-include tools *.py
 recursive-include native *.cpp *.hpp
 recursive-include src/echotime/csrc *.cpp *.cu
 recursive-include tests *.py *.json *.md
+global-exclude *.pyc *.pyo .DS_Store
+prune benchmarks/logs

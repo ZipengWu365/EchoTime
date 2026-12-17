@@ -21,7 +21,8 @@ def _env() -> dict[str, str]:
 def test_asset_consistency_report_is_green() -> None:
     payload = asset_consistency_report(format='dict')
     assert payload['ok'] is True
-    assert payload['expected_version'] == '0.18.0.dev0'
+    from echotime import __version__
+    assert payload['expected_version'] == __version__
 
 
 def test_constraints_profiles_can_be_exported() -> None:

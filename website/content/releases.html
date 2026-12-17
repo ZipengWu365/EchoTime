@@ -1,6 +1,7 @@
-<p class="lead">The latest published package is 0.17.1. The Python examples here use a later development snapshot. Record the exact revision when sharing results.</p>
-<h2 id="development">0.18.0.dev0 · Development</h2>
-<p>The <a href="installation.html">installation guide</a> pins the public source to <a href="https://github.com/ZipengWu365/EchoTime/tree/{{revision}}">{{short}}</a>. This revision includes the tutorial resources and defers opening them until a tutorial needs them. It adds <a href="tutorials.html#indexed">indexed search</a>, reusable inputs and an optional score-only result. The <a href="api.html">API index</a> lists all 139 public names.</p>
+<p class="lead">The latest release is <a href="https://pypi.org/project/echotime/0.18.0/">EchoTime 0.18.0</a>. Use <code>pip install echotime</code> for a new environment or <code>python -m pip install --upgrade echotime</code> for an existing one.</p>
+<h2 id="development">0.18.0</h2>
+<p>The <a href="installation.html">wheel and source distribution</a> include the tutorial data missing from 0.17.1. EchoTime loads tutorial files on demand. The default wheel uses Python, NumPy and SciPy. The C++ kernels are <a href="installation.html#native">optional</a>.</p>
+<p>New interfaces support <a href="tutorials.html#indexed">indexed search</a>, reusable inputs and a score-only comparison. The <a href="api.html">API reference</a> lists 139 public names in the <a href="https://github.com/ZipengWu365/EchoTime/tree/{{revision}}">release source</a>. The separate CUDA prototype remains experimental.</p>
 <p>For profiles built from timestamp strings, <a href="installation.html#clock">check the sampling rate</a>. Earlier versions could misread the datetime resolution selected by pandas 3. Recompute affected profiles and any comparisons that depend on time or frequency. Numeric time values already supplied in seconds are unaffected.</p>
 <h2 id="numerics">When to recompute a result</h2>
 <p>The <a href="https://github.com/ZipengWu365/EchoTime/blob/{{revision}}/CHANGELOG.md">October maintenance changes</a> corrected two earlier definitions. If you used these functions, record your old environment before rerunning the affected comparisons.</p>
@@ -13,4 +14,4 @@ print(et.max_ncc(x, x), et.sbd(x, x))
 print(et.twed_distance([100.], [0., 100.]))</code></pre>
 <p>The last call gives 201.001 with default parameters at this revision. For comparisons close to zero, allow for floating-point rounding.</p>
 <h2 id="published">0.17.1 · Published 14 May 2026</h2>
-<p>The <a href="https://pypi.org/project/echotime/0.17.1/">PyPI artifacts</a> omit files used at import time. On a clean installation, Python can raise <code>FileNotFoundError</code> for <code>real_example_sources.json</code>. The metadata also permits Python 3.9, where the package uses an unsupported dataclass option. Use the pinned source archive in a fresh environment for the examples on this site.</p>
+<p>The <a href="https://pypi.org/project/echotime/0.17.1/">PyPI artifacts</a> omit files used at import time. On a clean installation, Python can raise <code>FileNotFoundError</code> for <code>real_example_sources.json</code>. The metadata also permits Python 3.9, where the package uses an unsupported dataclass option. Upgrade to 0.18.0 or later on Python 3.10 or newer.</p>

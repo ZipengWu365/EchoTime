@@ -1,6 +1,6 @@
 """Recompute the teaching matrix and check the browser's implementations.
 
-Run with Node on PATH and EchoTime 0.18.0.dev0 installed. To regenerate the
+Run with Node on PATH and EchoTime 0.18.0 installed. To regenerate the
 literal in assets/lab.js, pass --print-data and review the new JSON before use.
 """
 import json

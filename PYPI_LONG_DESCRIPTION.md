@@ -1,87 +1,73 @@
 # EchoTime
 
-**Explainable time-series similarity for humans and agents.**
+EchoTime compares time series and datasets in Python. Two curves can have
+the same daily cycle even when their peaks arrive several hours apart.
+Read the shape, timing and frequency components separately to see which
+features account for a match.
 
-[![PyPI version](https://img.shields.io/pypi/v/echotime?style=flat-square)](https://pypi.org/project/echotime/)
-[![Python versions](https://img.shields.io/pypi/pyversions/echotime?style=flat-square)](https://pypi.org/project/echotime/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-ffc83d?style=flat-square)](LICENSE)
-[![Status: Beta](https://img.shields.io/badge/status-beta-2f6bff?style=flat-square)](https://github.com/ZipengWu365/EchoTime)
-[![Docs: GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-2f6bff?style=flat-square)](https://zipengwu.me/EchoTime/)
+[Interactive examples](https://zipengwu.me/EchoTime/) ·
+[User guide](https://zipengwu.me/EchoTime/guide.html) ·
+[API](https://zipengwu.me/EchoTime/api.html) ·
+[Source](https://github.com/ZipengWu365/EchoTime)
 
-EchoTime compares time series and time-series datasets, explains why they match or differ, and emits compact JSON plus shareable HTML reports.
+## Install
 
-## Why this package exists
+Use Python 3.10 or newer. The universal wheel includes the tutorial data.
+Its default Python implementation requires NumPy and SciPy.
 
-EchoTime supports exploratory comparison before or alongside modelling: compare signals, inspect dataset structure, and share component-level summaries with collaborators or downstream tools.
-
-## Quickstart
-
-```bash
-python -m pip install https://github.com/ZipengWu365/EchoTime/archive/refs/heads/main.zip
-python -c "import numpy as np; from echotime import compare_series; x=np.sin(np.linspace(0,8*np.pi,128)); y=np.sin(np.linspace(0,8*np.pi,128)+0.2); print(compare_series(x,y).to_summary_card_markdown())"
+```sh
+pip install echotime
 ```
 
-Expected output starts like this:
-
-```text
-# EchoTime similarity summary
-
-**Compared:** left vs right
-
-## Headline
-```
-
-## Use your own data
-
-EchoTime is meant to run on real files, not just toy arrays.
-
-- single numeric column -> `profile_series(...)`
-- wide table with one `timestamp` column and one or more numeric columns -> `profile_dataset(df, domain=...)`
-- irregular long table -> rename columns to `subject`, `timestamp`, `channel`, `value`, then call `profile_dataset(...)`
-- two columns to compare -> `compare_series(df["left"], df["right"])`
-
-Tabular inputs are auto-detected from names such as `timestamp` / `time`, `value` / `measurement`, `channel` / `sensor` / `metric`, and `subject` / `patient` / `participant`.
+If you installed 0.17.1 and see an error about `real_example_sources.json`,
+run `python -m pip install --upgrade echotime` and restart your interpreter.
+You can check the installation outside the source repository.
 
 ```python
-from pathlib import Path
+import echotime as et
 
-import pandas as pd
-from echotime import profile_dataset
-
-df = pd.read_csv("my_timeseries.csv").rename(columns={"date": "timestamp"})
-profile = profile_dataset(df, domain="energy")
-print(profile.to_summary_card_markdown())
-Path("my_dataset_report.html").write_text(profile.to_html_report(), encoding="utf-8")
+print(et.__version__)
+print(et.dtw_distance([0, 1, 0], [0, 1, 0]))
 ```
 
+The distance between the identical signals is zero.
 
-## What ships in v0.17.1
+## Compare two signals
 
-- compare-first public package surface
-- agent-ready JSON wrappers with stable envelopes
-- GitHub Pages-ready docs bundle
-- local live demo for pasted arrays
-- starter datasets, notebooks, and flagship demos
-- compatibility presets and environment doctor guidance for mixed scientific stacks
+```python
+import numpy as np
+from echotime import compare_series
 
-## Common entry points
+hours = np.arange(96)
+a = 3 + np.cos(2 * np.pi * hours / 24)
+b = np.roll(a, 6)
+report = compare_series(a, b)
+print(report.component_scores)
+print(report.to_summary_card_markdown())
+```
 
-- `echotime-demo --open-browser`
-- `echotime --guide quickstart`
-- `echotime --guide doctor`
-- `echotime --export-pages docs`
+A circular shift preserves the magnitude of each Fourier component.
+Pointwise comparisons still see a difference at most time steps.
+The aggregate score is a diagnostic summary. It cannot establish a common
+cause or the accuracy of a forecast.
 
-## Links
+## Work with your own data
 
-- README: `README.md`
-- Start here: `START_HERE.md`
-- Compatibility: `COMPATIBILITY.md`
-- Local live demo: `LIVE_DEMO.md`
-- Agent input contract: `AGENT_INPUT_CONTRACT.md`
+Use `profile_series` for one vector and `profile_dataset` for a collection.
+For tabular input, install `"echotime[io]"` for pandas or
+`"echotime[parquet]"` for pandas and PyArrow. Keep the timestamp column
+if samples arrive at irregular intervals.
 
-## Maintainer
+For repeated comparisons, [build a search index](https://zipengwu.me/EchoTime/tutorials.html#indexed).
+Certified retrieval targets the exhaustive ranking. Approximate search
+can miss neighbors. The optional C++ kernels are available through
+[a source installation](https://zipengwu.me/EchoTime/installation.html#native).
 
-- **Zipeng Wu**
-- The University of Birmingham
-- zxw365@student.bham.ac.uk
-- https://github.com/ZipengWu365/EchoTime
+The local command `echotime-demo --open-browser` opens a form for your
+own data. To inspect the environment, run `echotime --guide doctor`.
+Use `echotime --export-pages docs` to export the original static examples.
+
+[Release notes](https://zipengwu.me/EchoTime/releases.html) ·
+[Citation](https://zipengwu.me/EchoTime/research.html#citation) ·
+[Maintainers](https://zipengwu.me/EchoTime/about.html#maintainers) ·
+[MIT license](https://github.com/ZipengWu365/EchoTime/blob/main/LICENSE)

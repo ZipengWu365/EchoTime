@@ -25,8 +25,8 @@ signals use `echotime-demo --open-browser` separately.
 - `content/` holds the English guides. Update titles, navigation, signatures,
   metadata and search in `build.py`. Use `{{revision}}` for source links and
   `{{short}}` for the matching short identifier. The Python API snapshot lives
-  in `data/api.json`. After installing a specific GitHub source archive,
-  set its full commit in `refresh.py`, run `python -IB website/refresh.py`
+  in `data/api.json`. After installing a release,
+  set its version tag in `refresh.py`, run `python -IB website/refresh.py`
   and review the public names, signatures, source lines and version notices.
 - `original.py` exports the original package pages and their downloads.
   It retains direct URLs and preserves the two maintainers' contact links on

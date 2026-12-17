@@ -80,11 +80,11 @@
       <p><b>Signals.</b> The horizontal axis indexes 193 samples from 0 to 192. The vertical axis shows amplitude in arbitrary units or standard deviations. A is a modulated wave. B changes the gain, shifts the wave in time, or changes its frequency. A positive shift delays B. The wave extends beyond the plotted interval, so the shift needs no padding. Trend adds a linear ramp with the stated total rise. Noise scales a fixed sequence of pseudorandom values. Standardization subtracts each trace’s mean and divides by its population standard deviation.</p>
       <p><b>Distances.</b> Follow one measure as you move the sliders. Lower values mean closer matches within each measure. RMSE is a pointwise baseline. The browser reproduces EchoTime’s <code>dtw_distance(normalize=True)</code>, <code>sbd</code> and <code>periodogram_distance</code> for these complete univariate traces. The scales differ. None of these numbers is the aggregate <code>compare_series</code> score.</p>
       <p><b>Structure.</b> Each radius shows one statistic from <code>echotime.metrics</code> on a scale from 0 to 1. Select a row for its definition. These six statistics form a teaching example separate from the full dataset profile. Read each axis independently. Polygon area has no statistical meaning.</p>
-      <p><b>Datasets.</b> EchoTime 0.18.0.dev0 calculated the matrix in Python with <code>profile_dataset</code> and <code>compare_profiles</code>. Each score equals one minus the mean absolute gap across 12 profile axes. The delayed dataset wraps the last eight samples to the front. These examples are independent of the sliders.</p>
+      <p><b>Datasets.</b> EchoTime 0.18.0 calculated the matrix in Python with <code>profile_dataset</code> and <code>compare_profiles</code>. Each score equals one minus the mean absolute gap across 12 profile axes. The delayed dataset wraps the last eight samples to the front. These examples are independent of the sliders.</p>
       <p><b>Analog search.</b> The browser sorts six synthetic candidates by distance to B, using the scale selected above. This exhaustive search illustrates how the choice of metric affects the ranking.</p>
       <div id="et-download-panel">
         <button id="et-download" type="button">Download displayed signals (CSV)</button>
-        <p>In the directory containing the CSV, use EchoTime 0.18.0.dev0 to check the four distances.</p>
+        <p>In the directory containing the CSV, use EchoTime 0.18.0 to check the four distances.</p>
         <pre tabindex="0" aria-label="Check the displayed distances in Python"><code class="language-python">import numpy as np
 import echotime as et
 

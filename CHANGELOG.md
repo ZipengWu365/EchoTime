@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.18.0.dev0 · 17 December 2026 · Development source
+## 0.18.0
+
+Install with `python -m pip install echotime`. Upgrade an existing environment
+with `python -m pip install --upgrade echotime`. This release requires Python
+3.10 or later. The universal wheel runs without compiling C++ or installing
+PyTorch. To build the optional native kernels, use the
+[source installation instructions](INSTALLATION.md).
+
+### Installation, search and timestamp handling
 
 - The package loads tutorial data only when needed and prefers the packaged
   files in installed environments. Both published 0.17.1 artifacts can fail
-  on import. The source installation includes these resources.
+  on import. The wheel and source distribution now include these resources.
 - Parsed tabular timestamps now respect the datetime resolution returned by
   pandas. Earlier builds could read a one-second interval as one millisecond
   with pandas 3. Recheck the sampling rate and recompute affected profiles,
@@ -17,8 +25,8 @@
 - The optional [CUDA DTW prototype](docs/experimental_cuda_dtw.md) requires
   an explicit import, PyTorch and a compatible CUDA toolchain. CPU usage and
   the default install do not require these dependencies.
-- The CLI now exports the package version in the demo manifest. The Python
-  version string identifies a development series. Save the Git revision too.
+- The CLI now exports the package version in the demo manifest. Record the
+  package version and active backend when reporting results.
 
 ## 0.18.0.dev0 — 2026-11-01 CPU performance
 
