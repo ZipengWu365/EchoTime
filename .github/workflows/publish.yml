@@ -1,0 +1,78 @@
+name: Publish verified EchoTime distributions
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Final version already tested and released on GitHub (without v)
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: echotime-pypi
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ZipengWu365/EchoTime'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Retrieve only the previously tested archives and verify their hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          checksum=".github/releases/$VERSION.sha256"
+          test "$(wc -l < "$checksum")" -eq 2
+          mkdir dist
+          for file in "echotime-$VERSION-py3-none-any.whl" "echotime-$VERSION.tar.gz"; do
+            grep -Fq "  dist/$file" "$checksum"
+            curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$file" -o "dist/$file"
+          done
+          sha256sum --strict --check "$checksum"
+          python tools/check_distribution.py dist "$VERSION"
+          python -m pip install twine
+          python -m twine check --strict dist/*
+      - name: Check the standard wheel outside the repository
+        run: |
+          python -m venv "$RUNNER_TEMP/check"
+          py="$RUNNER_TEMP/check/bin/python"
+          "$py" -m pip install dist/*.whl
+          "$py" -m pip check
+          cd "$RUNNER_TEMP"
+          "$py" -I "$GITHUB_WORKSPACE/tools/verify_acceleration_install.py" \
+            --expect-installed --expect-backend python --out wheel.json
+          "$py" -IB "$GITHUB_WORKSPACE/website/tests/snippets.py"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echotime-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/echotime/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: echotime-dist
+          path: dist
+      - name: Publish to PyPI with a project-scoped trusted publisher
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
