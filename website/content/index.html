@@ -1,11 +1,147 @@
 <div class="hero">
-  <div>
-    <h1>How similar are these <em>time series?</em></h1>
-    <p>EchoTime measures structural similarity in Python. Adjust signal B to see how each distance responds.</p>
+  <div class="hero-copy">
+    <a class="et-release-pill" href="releases.html"><i></i>EchoTime 0.18.0 · New: SearchIndex &amp; release wheel →</a>
+    <h1><span class="scanline-text">Compare time series with </span><span class="scanline-accent">explainable similarity.</span></h1>
+    <p class="hero-lead">EchoTime measures structural similarity in Python. Instead of trusting one opaque score, inspect <strong>shape, trend, rhythm, local changes, and elastic alignment</strong> across 137 methods — with compact JSON for agents and shareable HTML reports.</p>
+    <div class="start">
+      <a class="cta" href="getting-started.html">Get started <span aria-hidden="true">→</span></a>
+      <a class="cta-warm" href="#explore-3d">Explore 3D decomposition <span aria-hidden="true">↓</span></a>
+      <a class="install-link" href="installation.html">Install EchoTime 0.18.0</a>
+    </div>
+    <div class="et-jump" aria-label="Jump to section">
+      <a href="#start">Start Here ↓</a>
+      <a href="#method-families">8 Method Families ↓</a>
+      <a href="#applications">5 Real-World Cases ↓</a>
+      <a href="#lab">2D Signal Sandbox ↓</a>
+    </div>
   </div>
-  <div class="start"><a class="cta" href="getting-started.html">Get started <span aria-hidden="true">→</span></a><a href="installation.html">Install EchoTime</a></div>
+  <div class="et-sphere">
+    <canvas id="hero-canvas" role="img" aria-label="Animated rotating 3D EchoTime wireframe cube with warm amber particles"></canvas>
+    <button id="pause" type="button" aria-label="Pause cube animation" title="Pause cube animation">
+      <svg width="15" height="15" aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3v10m6-10v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+    </button>
+    <span class="et-sphere-cap"><a href="#explore-3d">Unfold this cube into 6 layers ↓</a></span>
+  </div>
 </div>
-<!--lab-->
+
+<section id="start" class="et-section">
+  <div class="et-band">
+    <h2>Start Here</h2>
+    <p>New to EchoTime? It opens a single mystery score into readable parts before you commit to a model.</p>
+    <a href="guide.html">Read the user guide →</a>
+  </div>
+  <div class="et-concepts">
+    <details name="intro">
+      <summary>Why One Score Can Mislead<small>Cumulative trap · Pearson r vs. daily changes</small></summary>
+      <div>
+        <svg viewBox="0 0 310 74" role="img" aria-label="Two rising cumulative curves whose correlation is high even though local jumps differ">
+          <path d="M8 58L44 48L82 40L122 29L162 22L204 16L252 12L300 9" fill="none" stroke="#d49200" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M8 60L32 34L66 26L110 21L168 18L228 16L300 15" fill="none" stroke="#2554cc" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <text x="8" y="71">Both climb → r ≈ 0.94</text>
+          <text x="204" y="71">Daily Δt ≈ 0.20</text>
+        </svg>
+        <p>Two cumulative curves (such as total pageviews or stars) both move upward, so Pearson correlation can look close to 1.00 even when their day-to-day spikes disagree.</p>
+        <p>EchoTime puts familiar statistics beside five time-series-specific components so you see <b>what</b> actually agrees — and what does not.</p>
+      </div>
+    </details>
+    <details name="intro">
+      <summary>How EchoTime Works<small>Profile → Decompose → Explain &amp; Search</small></summary>
+      <div>
+        <b>1. Profile structure first</b>
+        <p>Score 12 structural axes — trend, rhythm, noise, drift, burstiness, and sampling irregularity — before picking a metric.</p>
+        <b>2. Decompose into 5+ lenses</b>
+        <p>Inspect Raw Shape, Slow Trend, Rhythm &amp; Spectrum, Local Changes (Δt), Elastic DTW alignment, and rolling stability over time.</p>
+        <b>3. Share, automate, or index</b>
+        <p>Emit plain-English Markdown, shareable HTML reports, compact agent JSON, or query large collections with <code>SearchIndex</code>.</p>
+      </div>
+    </details>
+    <details name="intro">
+      <summary>What’s New in 0.18.0<small>Indexed search · Portable wheel · pandas 3 fix</small></summary>
+      <div>
+        <b>Reusable search &amp; 139 public names</b>
+        <p>Use <code>SearchIndex</code> and <code>PreparedCollection</code> for certified (or opt-in approximate) retrieval, plus optional C++17 native kernels and an experimental CUDA DTW prototype.</p>
+        <b>Portable wheel &amp; clock accuracy</b>
+        <p>0.18.0 bundles tutorial data lazily in the universal wheel and reads pandas 3 datetime resolution directly so 1 Hz data is never misread as 1,000 Hz.</p>
+        <a href="releases.html">Read 0.18.0 release notes →</a>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="explore-3d" class="et-section">
+  <div class="et-band">
+    <h2 id="decomposition-3d">Inside EchoTime · Interactive 3D Decomposition</h2>
+    <p>Pick a real-data case, drag to rotate smoothly, or click any slice to see how EchoTime splits two curves apart.</p>
+    <a href="guide/similarity-lab.html">Compare 11 rules in mechanism lab →</a>
+  </div>
+  <!--explorer3d-->
+</section>
+
+<section id="method-families" class="et-section">
+  <div class="et-band">
+    <h2 id="families">Explore by Similarity Family</h2>
+    <p>137 methods grouped by what they compare — click any family to filter the interactive atlas.</p>
+    <a href="atlas.html">Open full method atlas (137) →</a>
+  </div>
+  <div class="et-task-grid">
+    <!--method-families-->
+  </div>
+</section>
+
+<section id="applications" class="et-section">
+  <div class="et-band">
+    <h2 id="cases">Explore by Real-World Case</h2>
+    <p>Bundled real snapshots and starter curves with reproducible HTML reports and Python scripts.</p>
+    <a href="library.html#cases">All six case studies →</a>
+  </div>
+  <div class="et-app-grid">
+    <article class="et-path-card" style="--tone:#a16207">
+      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 29C22 28 36 24 48 15C60 7 76 5 94 4"/><path opacity=".5" stroke-dasharray="3 4" d="M3 29C14 27 22 12 36 10C54 8 72 9 94 9"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="blog/github_breakout_analogs.html" class="et-title-link">AI &amp; Web Breakouts</a></h3>
+      <p>Compare DeepSeek vs Threads cumulative pageviews and OpenClaw-style analogs without cumulative traps.</p>
+      <small>Wikimedia · r 0.94 vs Δt 0.20</small>
+      <div class="et-card-foot"><a href="blog/github_breakout_analogs.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="ai_attention">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-path-card" style="--tone:#b45628">
+      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 25L16 19L29 22L44 10L58 13L72 8L84 17L95 14"/><path opacity=".45" d="M3 28Q46 4 95 19"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="blog/heatwave_vs_grid_load.html" class="et-title-link">Climate &amp; Heatwaves</a></h3>
+      <p>Profile Phoenix vs Las Vegas daily max temperatures during the 2024 summer heatwave window.</p>
+      <small>Open-Meteo · 62 days · Trend 0.92</small>
+      <div class="et-card-foot"><a href="blog/heatwave_vs_grid_load.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="heatwave">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-path-card" style="--tone:#236a8c">
+      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 27L15 21L26 24L35 12L46 17L58 23L71 9L82 16L95 4"/><path opacity=".35" d="M15 14V29M35 6V18M58 14V28M71 4V17"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="blog/btc_vs_gold_under_shocks.html" class="et-title-link">Markets &amp; Macro</a></h3>
+      <p>Inspect whole-window and rolling similarity between BTC price and VIX across 2024 shocks.</p>
+      <small>FRED · 254 days · Rolling regimes</small>
+      <div class="et-card-foot"><a href="blog/btc_vs_gold_under_shocks.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="btc_vix">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-path-card" style="--tone:#097969">
+      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24L11 9L19 24L27 9L35 24L43 9L51 24L59 9L67 24L75 9L83 24L91 9"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="reports/weekly_website_traffic_report.html" class="et-title-link">Weekly Traffic</a></h3>
+      <p>Separate shared 7-day weekday–weekend rhythm from slow drift in Python vs JavaScript pageviews.</p>
+      <small>Wikimedia · Spectral 0.96 vs Trend 0.00</small>
+      <div class="et-card-foot"><a href="reports/weekly_website_traffic_report.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="py_js">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-path-card" style="--tone:#8051a1">
+      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25H16L21 7L26 25H44L48 12L52 25H69L75 5L81 25H94"/><circle cx="21" cy="7" r="2.5" fill="white"/><circle cx="75" cy="5" r="2.5" fill="white"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="reports/irregular_patient_vitals_report.html" class="et-title-link">Irregular &amp; Events</a></h3>
+      <p>Profile uneven timestamps, gaps, and burstiness in California &amp; Alaska earthquake streams.</p>
+      <small>USGS · Event streams · 12 axes</small>
+      <div class="et-card-foot"><a href="reports/irregular_patient_vitals_report.html">Report →</a><a href="guide/example-irregular-patient-similarity.html">Tutorial →</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="sandbox" class="et-section">
+  <div class="et-band">
+    <h2 id="signal-sandbox">Live 2D Signal Sandbox</h2>
+    <p>Adjust signal B directly — amplitude, time shift, frequency, trend, and noise — to see how each distance responds.</p>
+    <a href="examples.html">Explore 147 controlled states →</a>
+  </div>
+  <!--lab-->
+</section>
+
 <section class="home-sub">
   <div class="section-head"><h2>What counts as a match?</h2><a href="examples.html">Explore examples <span aria-hidden="true">→</span></a></div>
   <div class="questions">
@@ -29,10 +165,11 @@
     </a>
   </div>
 </section>
+
 <section class="recipe">
   <div><h2>Compare signals in Python</h2>
     <p>Delay a daily signal by six hours. Inspect the shape and spectral components separately to see why they disagree.</p>
-    <a class="textlink" href="getting-started.html#timing">Read the example →</a><a class="textlink" href="api.html#export-compare_series">API reference →</a>
+    <a class="textlink" href="getting-started.html#timing">Read the example →</a><a class="textlink" href="api.html#export-compare_series">API reference →</a><a class="textlink" href="installation.html">Install 0.18.0 wheel →</a>
   </div>
   <pre><code class="language-python">import numpy as np
 from echotime import compare_series
@@ -44,8 +181,115 @@ b = np.roll(a, 6)
 report = compare_series(a, b)
 print(report.component_scores)</code></pre>
 </section>
+
+<div class="et-intuition et-section">
+  <div class="et-timeline-stage" aria-label="Animated EchoTime rolling similarity timeline">
+    <div class="et-timeline-label">rolling similarity timeline</div>
+    <svg viewBox="0 0 680 330" role="img" aria-label="Two time-series curves being compared over a drifting rolling window">
+      <defs>
+        <linearGradient id="et-ref-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFC83D" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#FFC83D" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="et-cand-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2554cc" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#2554cc" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect class="et-win-band" x="88" y="48" width="118" height="214" rx="16" fill="#FFC83D" opacity="0.28"/>
+      <path class="et-series-fill" fill="url(#et-ref-fill)" d="M40 242 C90 220 110 140 165 152 C224 165 242 70 306 84 C360 96 374 192 430 176 C486 160 504 76 560 92 C610 106 632 166 650 136 L650 280 L40 280 Z"/>
+      <path class="et-series-fill" fill="url(#et-cand-fill)" d="M40 256 C100 232 116 176 165 184 C228 194 252 112 306 120 C370 128 382 214 430 202 C500 186 510 110 560 124 C608 136 632 196 650 160 L650 280 L40 280 Z"/>
+      <path class="et-series-line ref" d="M40 242 C90 220 110 140 165 152 C224 165 242 70 306 84 C360 96 374 192 430 176 C486 160 504 76 560 92 C610 106 632 166 650 136"/>
+      <path class="et-series-line cand" d="M40 256 C100 232 116 176 165 184 C228 194 252 112 306 120 C370 128 382 214 430 202 C500 186 510 110 560 124 C608 136 632 196 650 160"/>
+      <line x1="40" y1="280" x2="650" y2="280" stroke="#cfd6e8"/>
+      <line x1="40" y1="52" x2="40" y2="280" stroke="#cfd6e8"/>
+      <circle class="et-pulse" cx="306" cy="84" r="5" fill="#d49200"/>
+      <circle class="et-pulse d1" cx="430" cy="202" r="5" fill="#2554cc"/>
+      <circle class="et-pulse d2" cx="560" cy="92" r="5" fill="#d49200"/>
+      <text x="48" y="308">raw signal</text>
+      <text x="304" y="308">rolling profile</text>
+      <text x="550" y="308">agent context</text>
+    </svg>
+    <div class="et-metric-strip">
+      <div class="et-metric-tile"><strong>Profile</strong><span>12 structural axes</span></div>
+      <div class="et-metric-tile"><strong>Compare</strong><span>shape, trend, rhythm</span></div>
+      <div class="et-metric-tile"><strong>Explain</strong><span>JSON plus narrative</span></div>
+    </div>
+  </div>
+  <div class="et-points">
+    <div class="et-point">
+      <span class="et-pdot"></span>
+      <div>
+        <h3>Explainable by default</h3>
+        <p>Similarity is broken into components a person can inspect and challenge, never hidden behind one opaque scalar.</p>
+      </div>
+    </div>
+    <div class="et-point">
+      <span class="et-pdot"></span>
+      <div>
+        <h3>Domain agnostic</h3>
+        <p>The same workflow fits climate, wearables, finance, healthcare, web traffic, logs, and irregular event streams.</p>
+      </div>
+    </div>
+    <div class="et-point">
+      <span class="et-pdot"></span>
+      <div>
+        <h3>Agent &amp; scale ready</h3>
+        <p>Compact JSON envelopes hand tool-calling agents reliable verdicts; 0.18.0 adds reusable <code>SearchIndex</code> for fast retrieval.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="tools" class="et-section">
+  <div class="et-band">
+    <h2>Practical Tools &amp; 0.18.0 Guides</h2>
+    <p>Jump straight to installation, full API signatures, measured CPU timings, or agent schemas.</p>
+    <a href="releases.html">All release notes →</a>
+  </div>
+  <div class="et-practical">
+    <a href="installation.html">
+      <h3>Install 0.18.0 ↗</h3>
+      <p><strong>Portable wheel or source.</strong>Use the tested 0.18.0 GitHub release wheel while package indexes update, or opt into C++17 native kernels.</p>
+    </a>
+    <a href="api.html">
+      <h3>API Reference ↗</h3>
+      <p><strong>139 documented names.</strong>Browse Python signatures and source links for <code>compare_series</code>, <code>SearchIndex</code>, and <code>PreparedCollection</code>.</p>
+    </a>
+    <a href="performance.html">
+      <h3>Performance &amp; Search ↗</h3>
+      <p><strong>Certified &amp; fast batching.</strong>Pick a batch interface, budget memory, and inspect measured single- and multi-thread CPU timings.</p>
+    </a>
+    <a href="guide/agents.html">
+      <h3>Agent Tools &amp; Local Demo ↗</h3>
+      <p><strong>MCP &amp; OpenAI schemas.</strong>Carry compact JSON envelopes across agents, or compare pasted CSV curves with <code>echotime-demo</code>.</p>
+    </a>
+  </div>
+</section>
+
+<div class="et-about">
+  <details id="people">
+    <summary>Contributors &amp; Affiliation</summary>
+    <ul>
+      <li><a href="https://zipengwu.me/">Zipeng Wu</a> (The University of Birmingham) — leads EchoTime and develops the library.</li>
+      <li><a href="https://github.com/Jackson-jjc">Jiajun Chen</a> (The University of Southampton) — designs the interface and interactive experience.</li>
+      <li>See <a href="about.html#maintainers">About &amp; maintainers</a> or the <a href="classic.html#maintainers">original project page</a> for contact details · MIT License.</li>
+    </ul>
+  </details>
+  <details id="affiliated">
+    <summary>Affiliated TimeInfra Projects</summary>
+    <ul>
+      <li><a href="https://timeinfra.tech/">TimeInfra Portal ↗</a></li>
+      <li><a href="https://zipengwu.me/detime/">DeTime ↗</a><a class="et-gh-star" href="https://github.com/systems-mechanobiology/DeTime">Star on GitHub ↗</a></li>
+      <li><a href="https://zipengwu.me/ziptime/">ZipTime ↗</a><a class="et-gh-star" href="https://github.com/ZipengWu365/ZipTime">Star on GitHub ↗</a></li>
+      <li><a href="https://quantlive.timeinfra.tech/">Industry Quant Live ↗</a></li>
+      <li><a href="https://github.com/ZipengWu365/TSDecompose-Benchmark">TSDecompose Benchmark ↗</a></li>
+    </ul>
+  </details>
+</div>
+
 <section class="case-links">
   <div class="section-head"><h2>From observations to reports</h2><a href="library.html#cases">All six case studies <span aria-hidden="true">→</span></a></div>
   <p>Compare <a href="guide/example-weekly-traffic-signals.html">weekly pageviews</a>, inspect <a href="guide/example-heatwave-grid-load.html">heatwave temperatures in two cities</a> or profile <a href="guide/example-irregular-patient-similarity.html">earthquake events</a> with uneven gaps between observations.</p>
-  <nav aria-label="More ways to explore"><a href="playground.html">Playground</a><a href="articles/index.html">Articles</a><a lang="zh-CN" href="articles/time-series-similarity-guide.zh-CN.html">中文方法指南</a><a href="guide/agents.html">Agent tools</a><a id="hero-canvas" href="classic.html#hero-canvas">Original homepage</a></nav>
+  <nav aria-label="More ways to explore"><a href="local_demo.html">Local demo</a><a href="playground.html">Playground</a><a href="datasets.html">Dataset comparison</a><a href="articles/index.html">Articles</a><a lang="zh-CN" href="articles/time-series-similarity-guide.zh-CN.html">中文方法指南</a><a href="guide/agents.html">Agent tools</a><a href="classic.html#hero-canvas">Original homepage</a></nav>
 </section>
