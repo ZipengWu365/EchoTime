@@ -9,29 +9,43 @@
   menu.onclick = () => setMenu(mobile.hidden);
   matchMedia('(max-width:930px)').addEventListener('change',()=>setMenu(false));
 
-  const icon = $('.brand source'), motion = $('.motion');
+  const icon = $('.brand source'), heroCanvas = $('#hero-canvas'), motion = $('.motion');
   const preference = matchMedia('(prefers-reduced-motion:reduce)');
-  function setMotion(active) {
-    icon.media = active ? '(prefers-reduced-motion:no-preference)' : 'not all';
-    motion.textContent = active ? 'Pause logo' : 'Play logo';
-    motion.hidden = preference.matches;
+  let motionActive = !preference.matches;
+  function setMotion(active, broadcast = false) {
+    motionActive = active;
+    if (icon) icon.media = active ? '(prefers-reduced-motion:no-preference)' : 'not all';
+    if (motion) {
+      motion.textContent = active ? 'Pause motion' : 'Play motion';
+      motion.hidden = preference.matches || (!icon && !heroCanvas);
+    }
+    if (broadcast) {
+      window.dispatchEvent(new CustomEvent('echotime-motion', { detail: { active, source: 'footer' } }));
+    }
   }
   function loadMotion() {
     let paused = false;
     try { paused = localStorage.getItem('echo-pause') === '1'; } catch {}
     setMotion(!preference.matches && !paused);
   }
-  motion.onclick = () => {
-    const active = icon.media === 'not all';
-    setMotion(active);
-    try { localStorage.setItem('echo-pause', active?'0':'1'); } catch {}
-  };
-  preference.addEventListener('change',loadMotion);
+  if (motion) {
+    motion.onclick = () => {
+      const active = !motionActive;
+      setMotion(active, true);
+      try { localStorage.setItem('echo-pause', active ? '0' : '1'); } catch {}
+    };
+  }
+  window.addEventListener('echotime-motion', (e) => {
+    if (e.detail && e.detail.source === 'footer') return;
+    setMotion(Boolean(e.detail && e.detail.active), false);
+  });
+  preference.addEventListener('change', loadMotion);
   loadMotion();
 
   const dlg = $('#finder'), input = $('.query input'), matches = $('#matches');
   const clean = value => value.toLowerCase().replace(/[_-]/g,' ');
   const index = [...window.echoIndex,
+     ['3D decomposition explorer','Interactive','index.html#explore-3d','3d shape trend spectral derivative dtw rolling heatwave deepseek btc'],
      ['Compare signals','Interactive','index.html#lab','gain amplitude delay noise'],
      ['Structural features','Interactive','index.html#structure','radar'],
      ['Dataset similarity matrix','Interactive','index.html#datasets','profile heatmap'],
