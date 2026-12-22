@@ -66,13 +66,7 @@
       const link=el('a',src.label);link.href=src.url;
       const item=el('li');item.append(link);sources.append(item);
     }
-    const zh=el('details'), body=el('div'), zhSteps=el('ol');
-    body.lang='zh';zhSteps.lang='zh';
-    m.steps_zh.forEach(s=>zhSteps.append(el('li',s)));
-    const zhTitle=el('summary','中文说明');zhTitle.lang='zh';
-    body.append(el('p',m.intro_zh),zhSteps,el('p',m.caveats_zh.join('')));
-    zh.append(zhTitle,body);
-    panel.append(params,zh,el('h3','Sources'),sources);
+    panel.append(params,el('h3','Sources'),sources);
   }
   function update(route=false) {
     const term=query.value.trim().toLowerCase().replaceAll('_',' ');

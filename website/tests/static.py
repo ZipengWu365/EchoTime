@@ -1,5 +1,6 @@
 """Validate publication routes, search, legacy assets, static links and fragments."""
 from collections import defaultdict
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -53,10 +54,24 @@ assert not any(f.is_symlink() or f.suffix in ('.log','.tar','.gz','.patch','.whl
 assert not (site/'CNAME').exists()
 old = set(locations(root/'data/old-map.xml'))
 urls = locations(site/'sitemap.xml')
-assert len(old) == 31 and old <= set(urls)
+moved = 'articles/time-series-similarity-guide.zh-CN.html'
+destination = 'articles/time-series-similarity-guide.en.html'
+assert len(old) == 31 and old - set(urls) == {base + moved}
+assert (site/moved).with_suffix('.md').read_bytes() == (site/destination).with_suffix('.md').read_bytes()
+catalog = json.loads((site/'articles/catalog.json').read_text())['articles']
+assert catalog and all(a['language'].lower().split('-')[0] == 'en' for a in catalog)
+assert all(base + a['path'] in urls for a in catalog)
+for item in files:
+    if item.suffix in ('.html', '.js', '.md', '.json', '.xml'):
+        text = item.read_text()
+        if item.suffix == '.json':
+            text = str(json.loads(text))
+        if item.suffix == '.html':
+            text = unescape(text)
+        assert not re.search(r'[\u3400-\u9fff]|\.zh-CN\.html', text), item
 assert len(urls) == len(set(urls))
 assert all(u.startswith(base) and (site/filename(u)).is_file() for u in urls)
-assert {filename(u) for u in urls} == {f.relative_to(site).as_posix() for f in site.rglob('*.html')} - {'classic.html','404.html'}
+assert {filename(u) for u in urls} == {f.relative_to(site).as_posix() for f in site.rglob('*.html')} - {'classic.html','404.html',moved}
 for f in site.rglob('*.html'):
     name = f.relative_to(site).as_posix()
     source = f.read_text()
@@ -66,7 +81,10 @@ for f in site.rglob('*.html'):
         assert 'class="mast"' in source and '{{revision}}' not in source
         assert ('noindex' in source) == (site.resolve() == (root/'site').resolve())
         assert not re.search(r'(/rds/|/Users/|/Volumes/|https?://localhost|https?://127\.0\.0\.1)', source, re.I), name
-    if name in ('404.html', 'classic.html'):
+    if name == moved:
+        assert 'noindex' in source and f'rel="canonical" href="{base}{destination}"' in source
+        assert f'http-equiv="refresh" content="0; url={Path(destination).name}"' in source
+    elif name in ('404.html', 'classic.html'):
         assert 'noindex' in source
     else:
         canonical = base + name.removesuffix('index.html')
@@ -76,6 +94,9 @@ for f in site.rglob('*.html'):
 assets = site/'assets'
 methods = json.loads((assets/'method-animations/catalog.json').read_text())['methods']
 assert len(methods) == 137
+gallery = (site/'guide/methods.html').read_text()
+assert gallery.count("data-animation-lang='en'") == len(methods)
+assert 'data-set-language' not in gallery and 'animation-language-controls' not in gallery
 for m in methods:
     ids['atlas.html'].add('method-'+m['id'])
     assert 'animation-'+m['id'] in ids['guide/methods.html']

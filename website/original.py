@@ -6,6 +6,7 @@ import re
 import shutil
 from xml.etree import ElementTree as ET
 
+from english import ARTICLE_MOVES, method_pages, reading_pages
 from echotime import write_pages_bundle
 from echotime.seo import SITE_URL as BASE
 
@@ -26,6 +27,8 @@ def article_list(site):
 
 def export_original(site, public):
     write_pages_bundle(site)
+    routes = {n.text for n in ET.parse(site/'sitemap.xml').iterfind('.//{*}loc')}
+    reading_pages(site, routes)
     # Preserve raw downloads without copying unlisted drafts into the site.
     docs = ROOT.parent/'docs'
     articles = json.loads((site/'articles/catalog.json').read_text())['articles']
@@ -42,6 +45,11 @@ def export_original(site, public):
         dst = site/relative
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
+    for md in (site/'articles').glob('*.md'):
+        md.write_text(re.sub(r' \[中文版\]\([^)]+\)', '', md.read_text()))
+    for old, new in ARTICLE_MOVES.items():
+        shutil.copyfile((site/new).with_suffix('.md'), (site/old).with_suffix('.md'))
+    method_pages(site)
     manifest = site/'manifest/demo_manifest.json'
     info = json.loads(manifest.read_text())
     info['public_demo_url_hint'] = BASE + 'playground.html'
@@ -57,10 +65,10 @@ def export_original(site, public):
         if public and page == '404.html':
             text = text.replace('<head>', f'<head><base href="{BASE}">', 1)
         file.write_text(text)
-    routes = {n.text for n in ET.parse(site/'sitemap.xml').iterfind('.//{*}loc')}
     original = {n.text for n in ET.parse(ROOT/'data/old-map.xml').iterfind('.//{*}loc')}
-    if not original <= routes:
-        raise ValueError(f'Missing original URLs {original - routes}')
+    missing = original - routes - {BASE + old for old in ARTICLE_MOVES}
+    if missing:
+        raise ValueError(f'Missing original URLs {missing}')
     home = (site/'index.html').read_text()
     home = home.replace("<footer class='shell footer'>", "<footer class='shell footer' id='maintainers'>")
     home = home.replace('<meta name="robots" content="index, follow, max-image-preview:large">',

@@ -75,8 +75,8 @@ with sync_playwright() as pw:
             counts['api']=page.locator('.symbols details:visible').count()
             assert counts['api']==139
             page.click('.find')
-            page.fill('#finder input','时序相似性')
-            assert page.locator('#matches a').first.get_attribute('href').endswith('.zh-CN.html')
+            page.fill('#finder input','choosing between DTW')
+            assert page.locator('#matches a').first.get_attribute('href').endswith('time-series-similarity-guide.en.html')
             page.keyboard.press('Escape')
         if name=='atlas.html':
             page.fill('#method-search','sbd')

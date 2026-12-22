@@ -36,7 +36,7 @@ PAGES = {
  'tutorials': ('Tutorials', 'Find analogs, follow local changes and pass a compact report to an analysis tool.'),
  'examples': ('Interactive examples', 'Compare eleven definitions on the same pair of signals. Change one property at a time and inspect the alignment.'),
  'atlas': ('Method atlas', 'Explore 137 visual explanations of similarity methods, their definitions and the limits of each comparison.'),
- 'library': ('Articles and case studies', 'Read the English and Chinese method guides, inspect six worked examples and explore the original EchoTime playground.'),
+ 'library': ('Articles and case studies', 'Read the method guides, inspect six worked examples and explore the original EchoTime playground.'),
  'api': ('API reference', 'Browse Python signatures and source links for the EchoTime 0.18.0 release.'),
  'performance': ('Performance', 'Select a batch interface, budget memory and interpret measured CPU timings for EchoTime.'),
  'research': ('Research and citation', 'Cite EchoTime, read the method papers and download the bibliography.'),
@@ -200,7 +200,7 @@ def build(site, public_base):
     shutil.copyfile(REPO/'CITATION.cff',assets/'CITATION.cff')
     shutil.copyfile(REPO/'LICENSE',assets/'LICENSE.txt')
     copy=json.loads((CONTENT/'atlas-copy.json').read_text())
-    catalog=json.loads((ANIMATIONS/'catalog.json').read_text())
+    catalog=json.loads((assets/'method-animations/catalog.json').read_text())
     assert set(copy)=={m['id'] for m in ATLAS}
     for m in catalog['methods']:
         edit=copy[m['id']]
