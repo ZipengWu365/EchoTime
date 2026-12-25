@@ -7,6 +7,7 @@ package API and return a consistent success/error envelope.
 
 from __future__ import annotations
 
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -111,6 +112,14 @@ def _infer_ref_kind(value: Any) -> str:
 
 
 def _materialize_ref(value: Any) -> Any:
+    if isinstance(value, dict) and "values" in value:
+        raw = value["values"]
+        if isinstance(raw, (list, tuple, np.ndarray)):
+            try:
+                return np.asarray(raw, dtype=float)
+            except Exception:
+                return np.asarray(raw)
+        return raw
     if isinstance(value, (list, tuple)):
         try:
             return np.asarray(value, dtype=float)
@@ -119,13 +128,171 @@ def _materialize_ref(value: Any) -> Any:
     return value
 
 
+def _extract_embedded_timestamps(value: Any, explicit: Any | None) -> Any | None:
+    if explicit is not None:
+        return explicit
+    if isinstance(value, dict):
+        if "timestamps" in value and value["timestamps"] is not None:
+            return value["timestamps"]
+        if "t" in value and value["t"] is not None:
+            return value["t"]
+    return None
+
+
+def _coerce_numeric_timestamps(timestamps: Any | None) -> Any | None:
+    """Convert ISO-8601 string timestamps into numeric seconds while preserving numeric inputs."""
+    if timestamps is None:
+        return None
+    try:
+        arr = np.asarray(timestamps)
+        if arr.size == 0:
+            return timestamps
+        if np.issubdtype(arr.dtype, np.number):
+            return arr.astype(float, copy=False)
+        parsed = []
+        for item in arr.reshape(-1):
+            text = str(item).strip()
+            if text.endswith(("Z", "z")):
+                text = text[:-1] + "+00:00"
+            parsed.append(datetime.fromisoformat(text).timestamp())
+        return np.asarray(parsed, dtype=float)
+    except Exception:
+        return timestamps
+
+
+def _safe_timestamp_label(timestamps: Any | None, index: int) -> Any:
+    if timestamps is None:
+        return None
+    try:
+        seq = list(timestamps) if not isinstance(timestamps, np.ndarray) else timestamps.tolist()
+        if not seq:
+            return None
+        clamped = max(0, min(len(seq) - 1, int(index)))
+        val = seq[clamped]
+        if isinstance(val, (int, float, str, bool)) or val is None:
+            return val
+        return str(val)
+    except Exception:
+        return None
+
+
+def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str, Any]:
+    summary: dict[str, Any] = {
+        "n_samples": None,
+        "missing_count": 0,
+        "missing_fraction": 0.0,
+        "irregular_timestamps": False,
+    }
+    try:
+        arr = np.asarray(value, dtype=float)
+        if arr.size:
+            n_total = int(arr.size)
+            n_missing = int(np.count_nonzero(~np.isfinite(arr)))
+            summary["n_samples"] = int(arr.shape[0]) if arr.ndim >= 1 else n_total
+            summary["missing_count"] = n_missing
+            summary["missing_fraction"] = round(n_missing / max(n_total, 1), 4)
+    except Exception:
+        pass
+    if timestamps is not None:
+        try:
+            ts_arr = np.asarray(timestamps, dtype=float).reshape(-1)
+            if ts_arr.size >= 4 and np.all(np.isfinite(ts_arr)):
+                diffs = np.diff(ts_arr)
+                med = float(np.median(diffs))
+                if np.any(diffs <= 0) or (med > 0 and float(np.std(diffs)) / med > 0.25):
+                    summary["irregular_timestamps"] = True
+        except Exception:
+            pass
+    return summary
+
+
+def _classify_divergence_pattern(
+    component_scores: dict[str, float],
+    reference_metrics: dict[str, float],
+    overall_similarity: float,
+) -> str:
+    finite = {k: float(v) for k, v in component_scores.items() if np.isfinite(v)}
+    if not finite:
+        return "insufficient_signal"
+    shape = finite.get("shape_similarity", float("nan"))
+    trend = finite.get("trend_similarity", float("nan"))
+    spectral = finite.get("spectral_similarity", float("nan"))
+    deriv = finite.get("derivative_similarity", float("nan"))
+    dtw = finite.get("dtw_similarity", float("nan"))
+    pearson = float(reference_metrics.get("pearson_r", float("nan")))
+    best_lag = float(reference_metrics.get("best_lag_pearson_r", float("nan")))
+
+    min_score = min(finite.values())
+    max_score = max(finite.values())
+    if min_score >= 0.72 or (overall_similarity >= 0.78 and min_score >= 0.60):
+        return "consistent_match"
+    if (
+        (np.isfinite(dtw) and np.isfinite(shape) and (dtw - shape) >= 0.20 and dtw >= 0.55)
+        or (np.isfinite(best_lag) and np.isfinite(pearson) and (best_lag - pearson) >= 0.25 and best_lag >= 0.70)
+    ):
+        return "timing_lag"
+    if np.isfinite(spectral) and np.isfinite(trend) and spectral >= 0.70 and trend <= 0.45:
+        return "trend_drift_with_shared_rhythm"
+    if np.isfinite(trend) and np.isfinite(deriv) and trend >= 0.65 and deriv <= 0.40:
+        return "local_shock_or_cumulative_trap"
+    if np.isfinite(shape) and np.isfinite(spectral) and shape >= 0.60 and spectral <= 0.45:
+        return "rhythm_shift"
+    if max_score < 0.45:
+        return "broad_structural_divergence"
+    return "mixed_divergence"
+
+
+def _summarize_rolling_windows(
+    windows: list[dict[str, float]],
+    timestamps: Any | None = None,
+) -> dict[str, Any] | None:
+    valid = [item for item in windows if np.isfinite(item.get("similarity_score", float("nan")))]
+    if not valid:
+        return None
+    scores = [float(item["similarity_score"]) for item in valid]
+    worst = min(valid, key=lambda item: float(item["similarity_score"]))
+    best = max(valid, key=lambda item: float(item["similarity_score"]))
+
+    def _window_view(item: dict[str, float]) -> dict[str, Any]:
+        start_idx = int(item.get("start", 0))
+        stop_idx = int(item.get("stop", 0))
+        view: dict[str, Any] = {
+            "start_index": start_idx,
+            "stop_index": stop_idx,
+            "similarity_score": round(float(item["similarity_score"]), 4),
+        }
+        for key in ("shape_similarity", "trend_similarity", "spectral_similarity", "first_difference_r"):
+            val = item.get(key, float("nan"))
+            if np.isfinite(val):
+                view[key] = round(float(val), 4)
+        start_ts = _safe_timestamp_label(timestamps, start_idx)
+        stop_ts = _safe_timestamp_label(timestamps, max(start_idx, stop_idx - 1))
+        if start_ts is not None:
+            view["start_timestamp"] = start_ts
+        if stop_ts is not None:
+            view["stop_timestamp"] = stop_ts
+        return view
+
+    min_score = float(np.min(scores))
+    max_score = float(np.max(scores))
+    return {
+        "mean": round(float(np.mean(scores)), 4),
+        "min": round(min_score, 4),
+        "max": round(max_score, 4),
+        "windows": len(scores),
+        "regime_shift_detected": bool((max_score - min_score) >= 0.25 or (min_score < 0.45 and max_score >= 0.70)),
+        "worst_window": _window_view(worst),
+        "best_window": _window_view(best),
+    }
+
+
 def _stable_digest(value: Any) -> str:
     try:
         if value is None:
             payload = b'none'
         elif isinstance(value, (str, Path, os.PathLike)):
             payload = f'path:{Path(value)}'.encode('utf-8', errors='ignore')
-        elif isinstance(value, np.ndarray) or hasattr(value, '__array__'):
+        elif isinstance(value, (np.ndarray, list, tuple)) or hasattr(value, '__array__'):
             arr = np.asarray(value)
             flat = arr.reshape(-1) if arr.size else arr
             head = flat[:64].astype(float, copy=False).tolist() if flat.size else []
@@ -139,6 +306,8 @@ def _stable_digest(value: Any) -> str:
                 'std': float(np.nanstd(arr)) if arr.size else 0.0,
             }
             payload = json.dumps(summary, sort_keys=True).encode('utf-8')
+        elif isinstance(value, dict):
+            payload = json.dumps(value, sort_keys=True, default=str).encode('utf-8')
         elif hasattr(value, 'to_dict'):
             payload = json.dumps(value.to_dict(), sort_keys=True, default=str).encode('utf-8')
         elif hasattr(value, 'columns'):
@@ -263,20 +432,39 @@ def ts_profile(
     safe: bool = True,
     **kwargs: Any,
 ) -> dict[str, Any]:
+    input_timestamps = _extract_embedded_timestamps(data_ref, timestamps_ref)
     input_contract = _input_contract(
         primary=data_ref,
-        timestamps=timestamps_ref,
+        timestamps=input_timestamps,
         input_kind=input_kind,
         budget=budget,
         domain=domain,
         audience=audience,
     )
     input_digest = _stable_digest(data_ref)
-    cache_key = _cache_key("ts_profile", input_digest, _stable_digest(timestamps_ref), str(domain or "generic"), budget)
+    cache_key = _cache_key("ts_profile", input_digest, _stable_digest(input_timestamps), str(domain or "generic"), budget)
     try:
-        profile = profile_dataset(_materialize_ref(data_ref), domain=domain, timestamps=timestamps_ref, **kwargs)
+        materialized = _materialize_ref(data_ref)
+        numeric_timestamps = _coerce_numeric_timestamps(input_timestamps)
+        quality = _data_quality_summary(materialized, numeric_timestamps)
+        profile = profile_dataset(materialized, domain=domain, timestamps=numeric_timestamps, **kwargs)
         card = summary_card_dict(profile, audience=audience)
         next_actions = card["recommended_next_actions"][: (3 if budget == "lean" else 5)]
+        limitations = _profile_limitations(profile)
+        confidence = _confidence_from_reliability(float(profile.reliability.get("overall_score", 0.0)))
+        if quality["missing_fraction"] > 0.05:
+            limitations.insert(
+                0,
+                f"Input telemetry has {quality['missing_fraction'] * 100:.1f}% missing/non-finite observations; verify sensor health before relying on downstream conclusions.",
+            )
+            if quality["missing_fraction"] >= 0.20:
+                confidence = "low"
+        if quality["irregular_timestamps"]:
+            limitations.insert(
+                0,
+                "Irregular sampling intervals detected; preserve timestamps and avoid pointwise assumptions.",
+            )
+        limitations = limitations[:5]
         evidence = {
             "domain": str(profile.metadata.get("domain", domain or "generic")),
             "observation_mode": str(profile.metadata.get("observation_mode", "dense")),
@@ -292,12 +480,13 @@ def ts_profile(
                 }
                 for item in card["top_structure_axes"][: (3 if budget == "lean" else 5)]
             ],
+            "data_quality": quality,
         }
         return _success_envelope(
             "ts_profile",
             input_contract=input_contract,
             artifact_uri=_artifact_uri("ts_profile", cache_key),
-            cost_hint=_cost_hint(budget=budget, primary=data_ref),
+            cost_hint=_cost_hint(budget=budget, primary=materialized),
             input_digest=input_digest,
             cache_key=cache_key,
             headline=card["executive_summary"],
@@ -308,8 +497,8 @@ def ts_profile(
                 "level": str(profile.reliability.get("overall_level", "unknown")),
                 "method": str(profile.reliability.get("method", "heuristic")),
             },
-            confidence=_confidence_from_reliability(float(profile.reliability.get("overall_score", 0.0))),
-            limitations=_profile_limitations(profile),
+            confidence=confidence,
+            limitations=limitations,
             evidence=evidence,
             recommended_next_step=next_actions[0] if next_actions else "Review the summary card and inspect the strongest axes.",
             next_actions=next_actions,
@@ -341,57 +530,151 @@ def ts_compare(
     safe: bool = True,
     **kwargs: Any,
 ) -> dict[str, Any]:
+    include_rolling = bool(kwargs.pop("include_rolling", False))
+    rolling_window = kwargs.pop("rolling_window", None)
+    rolling_step = kwargs.pop("rolling_step", None)
+    left_ts = _extract_embedded_timestamps(left_ref, left_timestamps_ref)
+    right_ts = _extract_embedded_timestamps(right_ref, right_timestamps_ref)
     input_contract = _input_contract(
         primary=left_ref,
         secondary=right_ref,
-        timestamps=left_timestamps_ref,
-        reference_timestamps=right_timestamps_ref,
+        timestamps=left_ts,
+        reference_timestamps=right_ts,
         mode=mode,
         budget=budget,
     )
     left_digest = _stable_digest(left_ref)
     right_digest = _stable_digest(right_ref)
     input_digest = f"{left_digest}:{right_digest}"
-    cache_key = _cache_key("ts_compare", input_digest, _stable_digest(left_timestamps_ref), _stable_digest(right_timestamps_ref), mode, budget)
+    cache_key = _cache_key(
+        "ts_compare",
+        input_digest,
+        _stable_digest(left_ts),
+        _stable_digest(right_ts),
+        mode,
+        budget,
+        "rolling" if (include_rolling or budget == "deep") else "static",
+    )
     try:
+        left_mat = _materialize_ref(left_ref)
+        right_mat = _materialize_ref(right_ref)
+        left_ts_num = _coerce_numeric_timestamps(left_ts)
+        right_ts_num = _coerce_numeric_timestamps(right_ts)
+        left_quality = _data_quality_summary(left_mat, left_ts_num)
+        right_quality = _data_quality_summary(right_mat, right_ts_num)
         series_report = compare_series(
-            _materialize_ref(left_ref),
-            _materialize_ref(right_ref),
-            left_timestamps=left_timestamps_ref,
-            right_timestamps=right_timestamps_ref,
+            left_mat,
+            right_mat,
+            left_timestamps=left_ts_num,
+            right_timestamps=right_ts_num,
             **kwargs,
         )
         profile_report = None
         stop_here = False
         if mode == "profile":
-            profile_report = compare_profiles(_materialize_ref(left_ref), _materialize_ref(right_ref), **kwargs)
+            profile_report = compare_profiles(left_mat, right_mat, **kwargs)
         elif mode == "auto":
             ambiguous = _similarity_ambiguous(series_report)
-            stop_here = budget == "lean" and not ambiguous and (
+            stop_here = budget == "lean" and not ambiguous and not include_rolling and (
                 series_report.similarity_score >= 0.72 or series_report.similarity_score <= 0.32
             )
             if not stop_here and budget != "lean":
-                profile_report = compare_profiles(_materialize_ref(left_ref), _materialize_ref(right_ref), **kwargs)
+                profile_report = compare_profiles(left_mat, right_mat, **kwargs)
         verdict = str(series_report.interpretation)
         next_actions = list(series_report.suggestions[: (2 if budget == "lean" else 4)])
         if profile_report is not None:
             next_actions.append("Inspect profile-level differences when raw shape alone is not enough.")
         confidence = "high" if stop_here or series_report.similarity_score >= 0.75 or series_report.similarity_score <= 0.25 else "moderate"
+
+        ranked_components = [
+            {"name": key, "score": round(float(value), 4), "level": _level(float(value))}
+            for key, value in sorted(series_report.component_scores.items(), key=lambda kv: kv[1], reverse=True)
+            if np.isfinite(value)
+        ]
+        all_components = {item["name"]: item["score"] for item in ranked_components}
+        strongest_agreement = ranked_components[0] if ranked_components else None
+        strongest_divergence = ranked_components[-1] if ranked_components else None
+        ref_metrics = {
+            key: round(float(series_report.reference_metrics[key]), 4)
+            for key in ("pearson_r", "first_difference_r", "best_lag_pearson_r")
+            if key in series_report.reference_metrics and np.isfinite(series_report.reference_metrics[key])
+        }
+        divergence_pattern = _classify_divergence_pattern(
+            series_report.component_scores,
+            series_report.reference_metrics,
+            float(series_report.similarity_score),
+        )
+
+        limitations = list(series_report.notes[:3]) or ["Similarity is a summary and can hide local mismatches."]
+        max_missing = max(left_quality["missing_fraction"], right_quality["missing_fraction"])
+        if max_missing > 0.05:
+            limitations.insert(
+                0,
+                f"Sensor telemetry contains missing/non-finite observations (up to {max_missing * 100:.1f}%); verify sensor health before triggering downstream maintenance actions.",
+            )
+            next_actions.insert(0, "Inspect missing/degraded telemetry segments and sensor health before acting on divergence.")
+            if max_missing >= 0.20:
+                confidence = "low"
+        if left_quality["irregular_timestamps"] or right_quality["irregular_timestamps"]:
+            limitations.insert(
+                0,
+                "Irregular sampling intervals detected; rely on timestamp-aligned or elastic metrics rather than lock-step point differences.",
+            )
+        limitations = limitations[:5]
+
         evidence = {
             "series_similarity": float(series_report.similarity_score),
             "qualitative_label": str(series_report.qualitative_label),
-            "top_component_scores": [
-                {"name": key, "score": float(value), "level": _level(float(value))}
-                for key, value in sorted(series_report.component_scores.items(), key=lambda kv: kv[1], reverse=True)[: (3 if budget == "lean" else 5)]
-            ],
-            "left_length": int(np.asarray(left_ref).reshape(-1).size) if hasattr(np.asarray(left_ref), "reshape") else None,
-            "right_length": int(np.asarray(right_ref).reshape(-1).size) if hasattr(np.asarray(right_ref), "reshape") else None,
+            "top_component_scores": ranked_components[: (3 if budget == "lean" else 5)],
+            "component_scores": all_components,
+            "strongest_agreement": strongest_agreement,
+            "strongest_divergence": strongest_divergence,
+            "divergence_pattern": divergence_pattern,
+            "reference_metrics": ref_metrics,
+            "data_quality": {"left": left_quality, "right": right_quality},
+            "left_length": left_quality["n_samples"],
+            "right_length": right_quality["n_samples"],
         }
+
+        rolling_summary = None
+        if budget == "deep" or include_rolling:
+            left_arr = np.asarray(left_mat)
+            right_arr = np.asarray(right_mat)
+            left_len = int(left_arr.shape[0]) if left_arr.ndim >= 1 else 0
+            right_len = int(right_arr.shape[0]) if right_arr.ndim >= 1 else 0
+            min_len = min(left_len, right_len)
+            if min_len >= 12:
+                window = int(rolling_window) if rolling_window is not None else max(12, min_len // 4)
+                window = max(4, min(window, min_len))
+                step = int(rolling_step) if rolling_step is not None else max(1, (min_len - window) // 24)
+                windows = rolling_similarity(
+                    left_mat,
+                    right_mat,
+                    left_timestamps=left_ts_num,
+                    right_timestamps=right_ts_num,
+                    window=window,
+                    step=max(1, step),
+                )
+                rolling_summary = _summarize_rolling_windows(windows, timestamps=left_ts)
+                if rolling_summary is not None:
+                    evidence["rolling_summary"] = rolling_summary
+                    if rolling_summary["regime_shift_detected"]:
+                        ww = rolling_summary["worst_window"]
+                        span = (
+                            f"{ww['start_timestamp']}..{ww['stop_timestamp']}"
+                            if "start_timestamp" in ww and "stop_timestamp" in ww
+                            else f"indices {ww['start_index']}..{ww['stop_index']}"
+                        )
+                        next_actions.insert(
+                            0,
+                            f"Inspect localized divergence window ({span}, rolling similarity {ww['similarity_score']:.2f}) before generalizing across the full horizon.",
+                        )
+
         payload = _success_envelope(
             "ts_compare",
             input_contract=input_contract,
             artifact_uri=_artifact_uri("ts_compare", cache_key),
-            cost_hint=_cost_hint(budget=budget, primary=left_ref, secondary=right_ref),
+            cost_hint=_cost_hint(budget=budget, primary=left_mat, secondary=right_mat),
             input_digest=input_digest,
             cache_key=cache_key,
             headline=verdict,
@@ -399,36 +682,23 @@ def ts_compare(
             overall_similarity=float(series_report.similarity_score),
             qualitative_label=str(series_report.qualitative_label),
             top_components=evidence["top_component_scores"],
+            component_scores=all_components,
+            strongest_agreement=strongest_agreement,
+            strongest_divergence=strongest_divergence,
+            divergence_pattern=divergence_pattern,
+            reference_metrics=ref_metrics,
             stop_here=stop_here,
             confidence=confidence,
-            limitations=list(series_report.notes[:3]) or ["Similarity is a summary and can hide local mismatches."],
+            limitations=limitations,
             evidence=evidence,
             recommended_next_step=next_actions[0] if next_actions else "Overlay the two series and inspect the component scores.",
-            next_actions=next_actions,
+            next_actions=next_actions[:5],
             compact_context=agent_context(series_report, budget=budget, format="dict"),
         )
         if profile_report is not None:
             payload["profile_similarity"] = float(profile_report.similarity_score)
-        if budget == "deep":
-            left_arr = np.asarray(left_ref).reshape(-1)
-            right_arr = np.asarray(right_ref).reshape(-1)
-            window = max(12, min(len(left_arr), len(right_arr)) // 4)
-            windows = rolling_similarity(
-                left_ref,
-                right_ref,
-                left_timestamps=left_timestamps_ref,
-                right_timestamps=right_timestamps_ref,
-                window=window,
-                step=2,
-            )
-            scores = [float(item.get("similarity_score", np.nan)) for item in windows if np.isfinite(item.get("similarity_score", np.nan))]
-            if scores:
-                payload["rolling_similarity"] = {
-                    "mean": float(np.mean(scores)),
-                    "min": float(np.min(scores)),
-                    "max": float(np.max(scores)),
-                    "windows": len(scores),
-                }
+        if rolling_summary is not None:
+            payload["rolling_similarity"] = rolling_summary
         return payload
     except Exception as exc:  # pragma: no cover - safety path only
         if not safe:
@@ -532,7 +802,7 @@ def _data_ref_schema(description: str) -> dict[str, Any]:
         "oneOf": [
             {"type": "string", "description": "Path, URI, or caller-managed handle."},
             {"type": "array", "description": "Inline array-like numeric values."},
-            {"type": "object", "description": "Typed wrapper, mapping, DataFrame-like object, or caller-side structured payload."},
+            {"type": "object", "description": "Typed wrapper, mapping (e.g. {'values': [...], 'timestamps': [...]}), DataFrame-like object, or caller-side structured payload."},
         ],
     }
 
@@ -600,7 +870,7 @@ def tool_schemas(*, format: ToolFormat = "dict") -> dict[str, Any] | str:
             },
             {
                 "name": "ts_compare",
-                "description": "Compare two time-series inputs and stop early if the signal is already clear.",
+                "description": "Compare two time-series inputs across 5 interpretable lenses, classify divergence patterns, optionally localize rolling change windows, and surface telemetry quality caveats.",
                 "input_schema": {
                     "type": "object",
                     "properties": {
@@ -610,6 +880,9 @@ def tool_schemas(*, format: ToolFormat = "dict") -> dict[str, Any] | str:
                         "right_timestamps_ref": _data_ref_schema("Optional timestamps for right_ref."),
                         "mode": {"type": "string", "enum": ["auto", "series", "profile"]},
                         "budget": {"type": "string", "enum": ["lean", "balanced", "deep"]},
+                        "include_rolling": {"type": "boolean", "description": "Force rolling-window change localization even when budget is not 'deep'."},
+                        "rolling_window": {"type": "integer", "description": "Optional rolling window length in samples."},
+                        "rolling_step": {"type": "integer", "description": "Optional rolling window stride in samples."},
                         "safe": {"type": "boolean"},
                     },
                     "required": ["left_ref", "right_ref"],
