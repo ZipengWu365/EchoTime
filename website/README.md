@@ -32,7 +32,11 @@ signals use `echotime-demo --open-browser` separately.
   It retains direct URLs and preserves the two maintainers' contact links on
   `classic.html`. The old sitemap in `data/old-map.xml` is a regression fixture.
   [Article publishing](../PAGES_DEPLOYMENT.md) uses Markdown under
-  `docs/articles/`. New entries join the library, search and sitemap on build.
+  `docs/articles/`. English articles join the library, search and sitemap on
+  build. The hosted edition uses `english.py` to select English content from
+  the multilingual offline bundle. Keep published aliases in `ARTICLE_MOVES`
+  and verify the English destination in the static tests. The previous guide
+  URL redirects to the English article, and its Markdown URL serves English.
 - `assets/lab.js` implements the homepage. `website/tests/lab.py --print-data`
   computes the reference dataset matrix. Inspect numerical differences
   before changing the browser constants. The examples read the packaged
