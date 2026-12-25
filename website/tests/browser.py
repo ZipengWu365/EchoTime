@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             layout(name+str(w))
             if w in [390,1440]:
                 check(name+str(w))
-        assert page.locator('.brand img').evaluate('x=>x.currentSrc.endsWith("Sphere.svg")')
+        assert page.locator('.brand img').evaluate('x=>x.currentSrc.endsWith("logo.png")')
         if name=='index.html':
             for tab in ['structure','datasets','analogs','signals']:
                 page.click('#'+tab)
