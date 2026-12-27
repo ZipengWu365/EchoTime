@@ -183,6 +183,15 @@ def _make_case(
 
     l_disp_raw = _resample_1d(l_arr, n_disp)
     r_disp_raw = _resample_1d(r_arr, n_disp)
+    obs_idx = np.linspace(0, max(n_orig - 1, 0), n_disp).round().astype(int)
+    labels_orig = list(labels)[:n_orig] if labels else []
+    sampled_labels = (
+        [str(labels_orig[int(k)]) for k in obs_idx]
+        if len(labels_orig) == n_orig
+        else _sample_labels(labels, n_disp)
+    )
+    raw_a_obs = l_arr[obs_idx]
+    raw_b_obs = r_arr[obs_idx]
     lz = _zscore(l_disp_raw)
     rz = _zscore(r_disp_raw)
 
@@ -244,9 +253,9 @@ def _make_case(
             "bestLag": refs.get("best_lag_pearson_r", 0.0),
             "nmi": refs.get("normalized_mutual_information", 0.0),
         },
-        "labels": _sample_labels(labels, n_disp),
-        "rawA": _round_list(l_disp_raw, 2),
-        "rawB": _round_list(r_disp_raw, 2),
+        "labels": sampled_labels,
+        "rawA": _round_list(raw_a_obs, 2),
+        "rawB": _round_list(raw_b_obs, 2),
         "shapeA": _round_list(shape_a, 3),
         "shapeB": _round_list(shape_b, 3),
         "trendA": _round_list(trend_a, 3),
@@ -1260,7 +1269,10 @@ def explorer_3d_js() -> str:
   const DATA = window.echoExplorerData || JSON.parse(dataNode.textContent);
   const CASES = DATA.cases;
   const LAYERS = DATA.layers;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedPref = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = reducedPref.matches;
+  let motionPaused = reducedMotion;
+  try {{ if (localStorage.getItem('echo-pause') === '1') motionPaused = true; }} catch {{}}
 
   const VIEWS = {{
     iso:   {{ yaw: -0.46, pitch: 0.34 }},
@@ -1533,8 +1545,32 @@ def explorer_3d_js() -> str:
 
   // Pointer orbit + click-picking
   function currentDrift() {{
-    return (!state.activeLayer && !state.dragging && !state.userMoved && !reducedMotion)
+    return (!state.activeLayer && !state.dragging && !state.userMoved && !motionPaused)
       ? Math.sin(state.idleTime * 0.42) * 0.028 : 0;
+  }}
+
+  function setMotionPaused(nextPaused) {{
+    if (nextPaused && !motionPaused) {{
+      const drift = currentDrift();
+      state.yaw += drift;
+      state.targetYaw += drift;
+      state.idleTime = 0;
+      stopPlay();
+      stopTour();
+    }}
+    motionPaused = Boolean(nextPaused);
+  }}
+  window.addEventListener('echotime-motion', (e) => {{
+    const active = Boolean(e.detail && e.detail.active);
+    setMotionPaused(reducedMotion || !active);
+  }});
+  if (reducedPref.addEventListener) {{
+    reducedPref.addEventListener('change', () => {{
+      reducedMotion = reducedPref.matches;
+      let savedPaused = false;
+      try {{ savedPaused = localStorage.getItem('echo-pause') === '1'; }} catch {{}}
+      setMotionPaused(reducedMotion || savedPaused);
+    }});
   }}
 
   function pointInQuad(px, py, quad) {{
@@ -2069,7 +2105,7 @@ def explorer_3d_js() -> str:
       }}
     }}
 
-    if (!state.dragging && !state.activeLayer && !state.userMoved && !reducedMotion) {{
+    if (!state.dragging && !state.activeLayer && !state.userMoved && !motionPaused) {{
       state.idleTime += dt;
     }}
     const driftYaw = currentDrift();

@@ -445,6 +445,11 @@
   0%, 100% { r: 5; opacity: 0.8; }
   50% { r: 7.5; opacity: 1; }
 }
+:root[data-motion="paused"] .et-series-line,
+:root[data-motion="paused"] .et-win-band,
+:root[data-motion="paused"] .et-pulse {
+  animation-play-state: paused !important;
+}
 
 /* 4-column pastel practical tools band */
 .et-practical { grid-template-columns: repeat(4, minmax(0, 1fr)); }

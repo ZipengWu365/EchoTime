@@ -14,6 +14,9 @@
   let motionActive = !preference.matches;
   function setMotion(active, broadcast = false) {
     motionActive = active;
+    if (document.documentElement) {
+      document.documentElement.dataset.motion = active ? 'running' : 'paused';
+    }
     if (icon) icon.media = active ? '(prefers-reduced-motion:no-preference)' : 'not all';
     if (motion) {
       motion.textContent = active ? 'Pause motion' : 'Play motion';
