@@ -234,6 +234,12 @@ def handle_jsonrpc_message(message: dict[str, Any]) -> dict[str, Any] | None:
             }
         tool_name = params.get("name")
         arguments = params.get("arguments") or {}
+        if not isinstance(tool_name, str) or not tool_name:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": "Invalid params: 'name' must be a non-empty string."},
+            }
         if tool_name not in REGISTRY:
             return {
                 "jsonrpc": "2.0",
@@ -326,7 +332,7 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None) -
     while True:
         try:
             msg, framing = _read_message(in_stream)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, ValueError) as exc:
             _write_message(
                 out_stream,
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},

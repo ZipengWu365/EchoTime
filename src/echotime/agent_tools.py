@@ -20,7 +20,13 @@ from .agent import agent_context
 from .communication import summary_card_dict
 from .positioning import tooling_router
 from .profile import profile_dataset
-from .similarity import compare_profiles, compare_series, rolling_similarity
+from .similarity import (
+    _as_matrix,
+    _normalize_channel_layout,
+    compare_profiles,
+    compare_series,
+    rolling_similarity,
+)
 
 TOOL_SCHEMA_VERSION = "2.4.0"
 ToolFormat = Literal["dict", "json"]
@@ -140,9 +146,16 @@ def _extract_embedded_timestamps(value: Any, explicit: Any | None) -> Any | None
 
 
 def _coerce_numeric_timestamps(timestamps: Any | None) -> Any | None:
-    """Convert ISO-8601 string timestamps into numeric seconds while preserving numeric inputs."""
+    """Convert ISO-8601 string timestamps into numeric seconds while preserving per-subject lists."""
     if timestamps is None:
         return None
+    if isinstance(timestamps, (list, tuple)) and timestamps:
+        if any(isinstance(item, (list, tuple, np.ndarray)) for item in timestamps):
+            coerced = [
+                None if item is None else _coerce_numeric_timestamps(item)
+                for item in timestamps
+            ]
+            return tuple(coerced) if isinstance(timestamps, tuple) else coerced
     try:
         arr = np.asarray(timestamps)
         if arr.size == 0:
@@ -158,6 +171,19 @@ def _coerce_numeric_timestamps(timestamps: Any | None) -> Any | None:
         return np.asarray(parsed, dtype=float)
     except Exception:
         return timestamps
+
+
+def _is_irregular_sequence(seq: Any) -> bool:
+    try:
+        ts_arr = np.asarray(seq, dtype=float).reshape(-1)
+        if ts_arr.size >= 4 and np.all(np.isfinite(ts_arr)):
+            diffs = np.diff(ts_arr)
+            med = float(np.median(diffs))
+            if np.any(diffs <= 0) or (med > 0 and float(np.std(diffs)) / med > 0.25):
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def _safe_timestamp_label(timestamps: Any | None, index: int) -> Any:
@@ -194,15 +220,14 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
     except Exception:
         pass
     if timestamps is not None:
-        try:
-            ts_arr = np.asarray(timestamps, dtype=float).reshape(-1)
-            if ts_arr.size >= 4 and np.all(np.isfinite(ts_arr)):
-                diffs = np.diff(ts_arr)
-                med = float(np.median(diffs))
-                if np.any(diffs <= 0) or (med > 0 and float(np.std(diffs)) / med > 0.25):
-                    summary["irregular_timestamps"] = True
-        except Exception:
-            pass
+        if isinstance(timestamps, (list, tuple)) and timestamps and any(
+            isinstance(item, (list, tuple, np.ndarray)) for item in timestamps
+        ):
+            summary["irregular_timestamps"] = any(
+                _is_irregular_sequence(item) for item in timestamps if item is not None
+            )
+        else:
+            summary["irregular_timestamps"] = _is_irregular_sequence(timestamps)
     return summary
 
 
@@ -546,6 +571,7 @@ def ts_compare(
     left_digest = _stable_digest(left_ref)
     right_digest = _stable_digest(right_ref)
     input_digest = f"{left_digest}:{right_digest}"
+    rolling_enabled = bool(include_rolling or budget == "deep")
     cache_key = _cache_key(
         "ts_compare",
         input_digest,
@@ -553,7 +579,7 @@ def ts_compare(
         _stable_digest(right_ts),
         mode,
         budget,
-        "rolling" if (include_rolling or budget == "deep") else "static",
+        f"rolling:{rolling_window}:{rolling_step}" if rolling_enabled else "static",
     )
     try:
         left_mat = _materialize_ref(left_ref)
@@ -637,23 +663,31 @@ def ts_compare(
         }
 
         rolling_summary = None
-        if budget == "deep" or include_rolling:
-            left_arr = np.asarray(left_mat)
-            right_arr = np.asarray(right_mat)
-            left_len = int(left_arr.shape[0]) if left_arr.ndim >= 1 else 0
-            right_len = int(right_arr.shape[0]) if right_arr.ndim >= 1 else 0
-            min_len = min(left_len, right_len)
+        if rolling_enabled:
+            left_norm = _normalize_channel_layout(_as_matrix(left_mat))
+            right_norm = _normalize_channel_layout(_as_matrix(right_mat))
+            min_len = min(int(left_norm.shape[0]), int(right_norm.shape[0]))
             if min_len >= 12:
-                window = int(rolling_window) if rolling_window is not None else max(12, min_len // 4)
-                window = max(4, min(window, min_len))
-                step = int(rolling_step) if rolling_step is not None else max(1, (min_len - window) // 24)
+                eff_window = int(rolling_window) if rolling_window is not None else max(12, min_len // 4)
+                eff_window = max(4, min(eff_window, min_len))
+                eff_step = int(rolling_step) if rolling_step is not None else max(1, (min_len - eff_window) // 24)
+                eff_step = max(1, eff_step)
+                cache_key = _cache_key(
+                    "ts_compare",
+                    input_digest,
+                    _stable_digest(left_ts),
+                    _stable_digest(right_ts),
+                    mode,
+                    budget,
+                    f"rolling:{eff_window}:{eff_step}",
+                )
                 windows = rolling_similarity(
                     left_mat,
                     right_mat,
                     left_timestamps=left_ts_num,
                     right_timestamps=right_ts_num,
-                    window=window,
-                    step=max(1, step),
+                    window=eff_window,
+                    step=eff_step,
                 )
                 rolling_summary = _summarize_rolling_windows(windows, timestamps=left_ts)
                 if rolling_summary is not None:
