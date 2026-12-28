@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import csv
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
+import threading
+import urllib.error
+import urllib.request
 
 import numpy as np
 
@@ -158,7 +163,7 @@ def test_mcp_server_jsonrpc_and_stdio_roundtrip() -> None:
     out_buf = io.BytesIO()
     mcp_mod.serve_stdio(io.BytesIO(req_lines), out_buf)
     replies = [json.loads(line) for line in out_buf.getvalue().decode("utf-8").splitlines() if line.strip()]
-    assert len(replies) == 2 and replies[0]["id"] == 1 and len(replies[1]["result"]["tools"]) == 4
+    assert len(replies) == 2 and replies[0]["id"] == 1 and len(replies[1]["result"]["tools"]) == 5
 
     # Content-Length framed stdio roundtrip
     body = json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}).encode("utf-8")
@@ -169,6 +174,149 @@ def test_mcp_server_jsonrpc_and_stdio_roundtrip() -> None:
     assert raw.startswith(b"Content-Length:")
     _, json_part = raw.split(b"\r\n\r\n", 1)
     assert json.loads(json_part.decode("utf-8"))["id"] == 7
+
+
+def test_agent_tools_ingest_iot_observations_csv_pointers_and_evidence_only_mode() -> None:
+    rng = np.random.default_rng(101)
+    n = 96
+    hours = np.arange(n, dtype=float)
+    timestamps = [f"2026-07-{1 + i // 24:02d}T{i % 24:02d}:00:00" for i in range(n)]
+    wave = 2.5 * np.sin(2.0 * np.pi * hours / 24.0)
+    base = 30.0 + wave + rng.normal(0.0, 0.1, size=n)
+    drifted = 30.0 + wave + np.linspace(0.0, 4.8, n) + rng.normal(0.0, 0.1, size=n)
+
+    left_obs = {
+        "site_name": "MAIN",
+        "asset_id": "Chiller 6",
+        "sensor": "Chiller 6 Condenser Water Return To Tower Temperature",
+        "observations": [
+            {
+                "asset_id": "Chiller 6",
+                "timestamp": timestamps[i],
+                "Chiller 6 Condenser Water Return To Tower Temperature": float(base[i]),
+            }
+            for i in range(n)
+        ],
+    }
+    right_obs = {
+        "site_name": "MAIN",
+        "asset_id": "Chiller 6",
+        "sensor": "Chiller 6 Condenser Water Return To Tower Temperature",
+        "observations": [
+            {
+                "asset_id": "Chiller 6",
+                "timestamp": timestamps[i],
+                "Chiller 6 Condenser Water Return To Tower Temperature": float(drifted[i]),
+            }
+            for i in range(n)
+        ],
+    }
+
+    std_res = ts_compare(left_obs, right_obs, budget="lean")
+    ev_res = ts_compare(left_obs, right_obs, budget="lean", evidence_only=True)
+    assert std_res["ok"] is True and ev_res["ok"] is True
+    assert ev_res["divergence_pattern"] == "trend_drift_with_shared_rhythm"
+    assert ev_res["evidence_only"] is True
+    assert ev_res["recommended_next_step"] == ""
+    assert ev_res["next_actions"] == []
+    assert ev_res["cache_key"] != std_res["cache_key"]
+    assert ev_res["evidence"]["provenance"]["left"]["asset_id"] == "Chiller 6"
+    assert "next_actions" not in ev_res["compact_context"]
+
+    # Missing sensor column raises a clean safe error envelope
+    bad_obs = {**left_obs, "sensor": "Nonexistent Sensor"}
+    err_res = ts_compare(bad_obs, right_obs, budget="lean", safe=True)
+    assert err_res["ok"] is False
+    assert "not found" in err_res["error"]["message"].lower()
+
+    # TSFM-style CSV file-pointer ingestion + evidence-only profile
+    with tempfile.TemporaryDirectory() as tmpdir:
+        csv_left = Path(tmpdir) / "left.csv"
+        csv_right = Path(tmpdir) / "right.csv"
+        for p, arr in ((csv_left, base), (csv_right, drifted)):
+            with p.open("w", encoding="utf-8", newline="") as handle:
+                w = csv.writer(handle)
+                w.writerow(["timestamp", "Chiller 6 Power Input"])
+                for ts, val in zip(timestamps, arr):
+                    w.writerow([ts, f"{val:.4f}"])
+
+        csv_comp = ts_compare(
+            {"dataset_path": str(csv_left), "timestamp_column": "timestamp", "sensor": "Chiller 6 Power Input"},
+            {"dataset_path": str(csv_right), "timestamp_column": "timestamp", "sensor": "Chiller 6 Power Input"},
+            evidence_only=True,
+        )
+        assert csv_comp["ok"] is True
+        assert csv_comp["divergence_pattern"] == "trend_drift_with_shared_rhythm"
+        assert csv_comp["evidence"]["provenance"]["left"]["source_format"] == "csv_pointer"
+
+        prof_ev = ts_profile(
+            {"dataset_path": str(csv_left), "timestamp_column": "timestamp", "sensor": "Chiller 6 Power Input"},
+            evidence_only=True,
+        )
+        assert prof_ev["ok"] is True
+        assert prof_ev["evidence_only"] is True
+        assert prof_ev["recommended_next_step"] == ""
+        assert prof_ev["next_actions"] == []
+
+
+def test_mcp_streamable_http_server_and_data_root_enforcement() -> None:
+    mcp_mod = _load_example_module("echotime_mcp_http_test", "examples/integrations/mcp_server_template.py")
+    server = mcp_mod.create_http_server("127.0.0.1", 0, evidence_only=True)
+    port = server.server_port
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as resp:
+            assert resp.status == 200
+            health = json.loads(resp.read().decode("utf-8"))
+            assert health["ok"] is True and health["evidence_only"] is True
+            assert "ts_compare_sensors" in health["tools"]
+
+        def _post_mcp(payload: dict):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/mcp",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                body = resp.read().decode("utf-8")
+                return resp.status, (json.loads(body) if body else None)
+
+        status, listed = _post_mcp({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        assert status == 200 and len(listed["result"]["tools"]) == 5
+
+        status_notif, body_notif = _post_mcp({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        assert status_notif == 202 and body_notif is None
+
+        # Verify ECHOTIME_DATA_ROOTS blocks CSV reads outside allowed directory
+        with tempfile.TemporaryDirectory() as allowed_dir, tempfile.TemporaryDirectory() as outside_dir:
+            outside_csv = Path(outside_dir) / "secret.csv"
+            outside_csv.write_text("timestamp,s\n2026-01-01T00:00:00,1.0\n2026-01-01T01:00:00,2.0\n", encoding="utf-8")
+            old_roots = os.environ.get("ECHOTIME_DATA_ROOTS")
+            os.environ["ECHOTIME_DATA_ROOTS"] = allowed_dir
+            try:
+                status_blk, blk = _post_mcp({
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "ts_profile",
+                        "arguments": {"data_ref": {"dataset_path": str(outside_csv), "sensor": "s"}},
+                    },
+                })
+                assert status_blk == 200
+                assert blk["result"]["isError"] is True
+                assert "outside configured data roots" in blk["result"]["structuredContent"]["error"]["message"]
+            finally:
+                if old_roots is None:
+                    os.environ.pop("ECHOTIME_DATA_ROOTS", None)
+                else:
+                    os.environ["ECHOTIME_DATA_ROOTS"] = old_roots
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_industrial_sensor_agent_eval_demo_end_to_end() -> None:
@@ -183,3 +331,24 @@ def test_industrial_sensor_agent_eval_demo_end_to_end() -> None:
             assert Path(item["html_report"]).is_file()
         assert result["analog_lookup"]["certified"] is True
         assert result["analog_lookup"]["ranked_fault_analogs"][0]["signature"] == "condenser_fouling_drift"
+        rc = result["multichannel_rubric_controls"]
+        assert rc["repeatable"] is True
+        assert rc["all_cases_passed"] is True
+        assert len(rc["cases"]) == 2
+        for case_rep in rc["cases"]:
+            assert case_rep["csv_roundtrip_ranking_match"] is True
+            assert len(case_rep["controls"]) == 5
+
+
+def test_industrial_eval_benchmark_beats_single_metric_baselines() -> None:
+    bench_mod = _load_example_module("echotime_industrial_bench_test", "examples/integrations/industrial_eval_benchmark.py")
+    summary = bench_mod.run_benchmark(trials_per_regime=6, seed=20261229)
+    assert summary["total_trials"] == 30
+    et_m = summary["methods"]["echotime_multilens"]
+    p_m = summary["methods"]["pearson_only"]
+    z_m = summary["methods"]["pointwise_zshape_only"]
+    assert et_m["overall_5class_accuracy"] > p_m["overall_5class_accuracy"] + 0.30
+    assert et_m["overall_5class_accuracy"] > z_m["overall_5class_accuracy"] + 0.20
+    assert et_m["timing_lag_false_alarm_rate"] <= 0.10
+    assert et_m["degraded_telemetry_abstention_f1"] >= 0.90
+    assert et_m["onset_window_localization_rate"] >= 0.85

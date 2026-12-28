@@ -7,6 +7,7 @@ package API and return a consistent success/error envelope.
 
 from __future__ import annotations
 
+import csv
 from datetime import datetime
 import hashlib
 import json
@@ -117,21 +118,173 @@ def _infer_ref_kind(value: Any) -> str:
 
 
 
-def _materialize_ref(value: Any) -> Any:
-    if isinstance(value, dict) and "values" in value:
-        raw = value["values"]
-        if isinstance(raw, (list, tuple, np.ndarray)):
-            try:
-                return np.asarray(raw, dtype=float)
-            except Exception:
-                return np.asarray(raw)
-        return raw
+_METADATA_RECORD_KEYS = frozenset({
+    "asset_id",
+    "site_name",
+    "site_id",
+    "timestamp",
+    "time",
+    "t",
+    "datetime",
+    "date",
+    "id",
+    "_id",
+    "_rev",
+    "type",
+})
+
+
+def _to_float_or_nan(raw: Any) -> float:
+    if raw is None or isinstance(raw, bool):
+        return float("nan")
+    if isinstance(raw, (int, float, np.number)):
+        val = float(raw)
+        return val if np.isfinite(val) else float("nan")
+    text = str(raw).strip()
+    if not text or text.lower() in {"nan", "null", "none", "na", "n/a"}:
+        return float("nan")
+    try:
+        val = float(text)
+        return val if np.isfinite(val) else float("nan")
+    except ValueError:
+        return float("nan")
+
+
+def _extract_from_records(
+    records: list[dict[str, Any]],
+    *,
+    sensor: str | None = None,
+    channels: list[str] | tuple[str, ...] | None = None,
+    timestamp_column: str | None = None,
+) -> tuple[np.ndarray, list[Any] | None, list[str]]:
+    if not records:
+        raise ValueError("Observation record list is empty.")
+
+    # Resolve timestamp column
+    ts_col = timestamp_column
+    if ts_col is None:
+        for candidate in ("timestamp", "time", "datetime", "date", "t"):
+            if any(candidate in row and row[candidate] not in (None, "") for row in records[:5]):
+                ts_col = candidate
+                break
+
+    timestamps: list[Any] | None = None
+    if ts_col is not None and any(ts_col in row for row in records):
+        timestamps = [row.get(ts_col) for row in records]
+
+    # Resolve target sensor/channel column(s)
+    available_keys = {key for row in records for key in row.keys()}
+    if sensor is not None:
+        selected = [str(sensor)]
+        if selected[0] not in available_keys:
+            raise ValueError(f"Requested sensor column not found: {selected[0]!r}")
+    elif channels is not None:
+        selected = [str(col) for col in channels]
+        if not selected:
+            raise ValueError("channels must contain at least one column name.")
+        missing_cols = [col for col in selected if col not in available_keys]
+        if missing_cols:
+            raise ValueError(f"Requested channel column(s) not found: {missing_cols!r}")
+    else:
+        seen: list[str] = []
+        seen_set: set[str] = set()
+        for row in records:
+            for key, val in row.items():
+                if key == ts_col or key in _METADATA_RECORD_KEYS or key in seen_set:
+                    continue
+                if np.isfinite(_to_float_or_nan(val)):
+                    seen_set.add(key)
+                    seen.append(key)
+        selected = seen
+        if not selected:
+            raise ValueError("No numeric sensor columns found in observation records.")
+
+    matrix = np.empty((len(records), len(selected)), dtype=float)
+    for row_idx, row in enumerate(records):
+        for col_idx, col_name in enumerate(selected):
+            matrix[row_idx, col_idx] = _to_float_or_nan(row.get(col_name))
+
+    arr = matrix[:, 0] if len(selected) == 1 else matrix
+    return arr, timestamps, selected
+
+
+def _unpack_telemetry_ref(
+    value: Any,
+    explicit_timestamps: Any | None = None,
+) -> tuple[Any, Any | None, dict[str, Any]]:
+    """Unpack inline values, IoT observation pages, or CSV file-pointer dicts cleanly."""
+    meta: dict[str, Any] = {}
+    if isinstance(value, dict):
+        if "asset_id" in value and value["asset_id"] is not None:
+            meta["asset_id"] = str(value["asset_id"])
+        if "site_name" in value and value["site_name"] is not None:
+            meta["site_name"] = str(value["site_name"])
+
+        if "values" in value:
+            meta["source_format"] = "values_dict"
+            raw = value["values"]
+            mat = np.asarray(raw, dtype=float) if isinstance(raw, (list, tuple, np.ndarray)) else raw
+            ts = explicit_timestamps
+            if ts is None:
+                ts = value.get("timestamps") if value.get("timestamps") is not None else value.get("t")
+            if "sensor" in value and value["sensor"] is not None:
+                meta["channels"] = [str(value["sensor"])]
+            elif "channels" in value and value["channels"] is not None:
+                meta["channels"] = [str(c) for c in value["channels"]]
+            return mat, ts, meta
+
+        obs_key = "observations" if "observations" in value else ("records" if "records" in value else None)
+        if obs_key is not None and isinstance(value[obs_key], list):
+            records = [row for row in value[obs_key] if isinstance(row, dict)]
+            arr, rec_ts, cols = _extract_from_records(
+                records,
+                sensor=value.get("sensor"),
+                channels=value.get("channels"),
+                timestamp_column=value.get("timestamp_column"),
+            )
+            meta["source_format"] = "observations"
+            meta["channels"] = cols
+            if "asset_id" not in meta and records and records[0].get("asset_id") is not None:
+                meta["asset_id"] = str(records[0]["asset_id"])
+            return arr, explicit_timestamps if explicit_timestamps is not None else rec_ts, meta
+
+        path_key = "dataset_path" if "dataset_path" in value else ("path" if "path" in value else None)
+        if path_key is not None and isinstance(value[path_key], (str, Path, os.PathLike)):
+            csv_path = Path(value[path_key])
+            if not csv_path.is_file():
+                raise FileNotFoundError(f"Telemetry dataset file not found: {csv_path}")
+            with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            arr, rec_ts, cols = _extract_from_records(
+                rows,
+                sensor=value.get("sensor"),
+                channels=value.get("channels"),
+                timestamp_column=value.get("timestamp_column"),
+            )
+            meta["source_format"] = "csv_pointer"
+            meta["dataset_path"] = str(csv_path)
+            meta["channels"] = cols
+            return arr, explicit_timestamps if explicit_timestamps is not None else rec_ts, meta
+
+    if isinstance(value, list) and value and all(isinstance(item, dict) for item in value):
+        arr, rec_ts, cols = _extract_from_records(value)
+        meta["source_format"] = "observations"
+        meta["channels"] = cols
+        if value[0].get("asset_id") is not None:
+            meta["asset_id"] = str(value[0]["asset_id"])
+        return arr, explicit_timestamps if explicit_timestamps is not None else rec_ts, meta
+
     if isinstance(value, (list, tuple)):
         try:
-            return np.asarray(value, dtype=float)
+            return np.asarray(value, dtype=float), explicit_timestamps, meta
         except Exception:
-            return np.asarray(value)
-    return value
+            return np.asarray(value), explicit_timestamps, meta
+    return value, explicit_timestamps, meta
+
+
+def _materialize_ref(value: Any) -> Any:
+    mat, _, _ = _unpack_telemetry_ref(value, None)
+    return mat
 
 
 def _extract_embedded_timestamps(value: Any, explicit: Any | None) -> Any | None:
@@ -256,7 +409,12 @@ def _classify_divergence_pattern(
         or (np.isfinite(best_lag) and np.isfinite(pearson) and (best_lag - pearson) >= 0.25 and best_lag >= 0.70)
     ):
         return "timing_lag"
-    if np.isfinite(spectral) and np.isfinite(trend) and spectral >= 0.70 and trend <= 0.45:
+    if (
+        np.isfinite(spectral)
+        and np.isfinite(trend)
+        and spectral >= 0.70
+        and (trend <= 0.45 or ((spectral - trend) >= 0.30 and trend <= 0.62))
+    ):
         return "trend_drift_with_shared_rhythm"
     if np.isfinite(trend) and np.isfinite(deriv) and trend >= 0.65 and deriv <= 0.40:
         return "local_shock_or_cumulative_trap"
@@ -332,7 +490,23 @@ def _stable_digest(value: Any) -> str:
             }
             payload = json.dumps(summary, sort_keys=True).encode('utf-8')
         elif isinstance(value, dict):
-            payload = json.dumps(value, sort_keys=True, default=str).encode('utf-8')
+            path_key = "dataset_path" if "dataset_path" in value else ("path" if "path" in value else None)
+            if path_key is not None and isinstance(value[path_key], (str, Path, os.PathLike)):
+                p = Path(value[path_key])
+                stat_sig = (p.stat().st_size, p.stat().st_mtime_ns) if p.is_file() else None
+                payload = json.dumps(
+                    {
+                        "dataset_path": str(p),
+                        "stat": stat_sig,
+                        "sensor": value.get("sensor"),
+                        "channels": value.get("channels"),
+                        "timestamp_column": value.get("timestamp_column"),
+                    },
+                    sort_keys=True,
+                    default=str,
+                ).encode("utf-8")
+            else:
+                payload = json.dumps(value, sort_keys=True, default=str).encode("utf-8")
         elif hasattr(value, 'to_dict'):
             payload = json.dumps(value.to_dict(), sort_keys=True, default=str).encode('utf-8')
         elif hasattr(value, 'columns'):
@@ -457,6 +631,7 @@ def ts_profile(
     safe: bool = True,
     **kwargs: Any,
 ) -> dict[str, Any]:
+    evidence_only = bool(kwargs.pop("evidence_only", False))
     input_timestamps = _extract_embedded_timestamps(data_ref, timestamps_ref)
     input_contract = _input_contract(
         primary=data_ref,
@@ -467,14 +642,23 @@ def ts_profile(
         audience=audience,
     )
     input_digest = _stable_digest(data_ref)
-    cache_key = _cache_key("ts_profile", input_digest, _stable_digest(input_timestamps), str(domain or "generic"), budget)
+    cache_key = _cache_key(
+        "ts_profile",
+        input_digest,
+        _stable_digest(input_timestamps),
+        str(domain or "generic"),
+        budget,
+        "evidence_only" if evidence_only else "standard",
+    )
     try:
-        materialized = _materialize_ref(data_ref)
-        numeric_timestamps = _coerce_numeric_timestamps(input_timestamps)
+        materialized, resolved_timestamps, source_meta = _unpack_telemetry_ref(data_ref, timestamps_ref)
+        if resolved_timestamps is not None:
+            input_contract["has_timestamps"] = True
+        numeric_timestamps = _coerce_numeric_timestamps(resolved_timestamps)
         quality = _data_quality_summary(materialized, numeric_timestamps)
         profile = profile_dataset(materialized, domain=domain, timestamps=numeric_timestamps, **kwargs)
         card = summary_card_dict(profile, audience=audience)
-        next_actions = card["recommended_next_actions"][: (3 if budget == "lean" else 5)]
+        next_actions = [] if evidence_only else card["recommended_next_actions"][: (3 if budget == "lean" else 5)]
         limitations = _profile_limitations(profile)
         confidence = _confidence_from_reliability(float(profile.reliability.get("overall_score", 0.0)))
         if quality["missing_fraction"] > 0.05:
@@ -490,6 +674,13 @@ def ts_profile(
                 "Irregular sampling intervals detected; preserve timestamps and avoid pointwise assumptions.",
             )
         limitations = limitations[:5]
+        provenance = {
+            "tool": "ts_profile",
+            "schema_version": TOOL_SCHEMA_VERSION,
+            "cache_key": cache_key,
+            "input_digest": input_digest,
+            **source_meta,
+        }
         evidence = {
             "domain": str(profile.metadata.get("domain", domain or "generic")),
             "observation_mode": str(profile.metadata.get("observation_mode", "dense")),
@@ -506,7 +697,22 @@ def ts_profile(
                 for item in card["top_structure_axes"][: (3 if budget == "lean" else 5)]
             ],
             "data_quality": quality,
+            "evidence_mode": "facts_only" if evidence_only else "standard",
+            "provenance": provenance,
         }
+        headline = (
+            f"Evidence summary: profiled {evidence['n_channels_median']} channel(s) ({evidence['length_median']} samples, reliability {float(profile.reliability.get('overall_score', 0.0)):.2f})."
+            if evidence_only
+            else card["executive_summary"]
+        )
+        recommended_next = (
+            ""
+            if evidence_only
+            else (next_actions[0] if next_actions else "Review the summary card and inspect the strongest axes.")
+        )
+        compact = agent_context(profile, budget=budget, audience=audience, format="dict")
+        if evidence_only and isinstance(compact, dict):
+            compact = {k: v for k, v in compact.items() if k not in {"task_hints", "next_actions", "suggestions", "recommended_next_step"}}
         return _success_envelope(
             "ts_profile",
             input_contract=input_contract,
@@ -514,7 +720,7 @@ def ts_profile(
             cost_hint=_cost_hint(budget=budget, primary=materialized),
             input_digest=input_digest,
             cache_key=cache_key,
-            headline=card["executive_summary"],
+            headline=headline,
             archetypes=list(profile.archetypes[:4]),
             top_axes=card["top_structure_axes"][: (3 if budget == "lean" else 5)],
             reliability={
@@ -525,9 +731,10 @@ def ts_profile(
             confidence=confidence,
             limitations=limitations,
             evidence=evidence,
-            recommended_next_step=next_actions[0] if next_actions else "Review the summary card and inspect the strongest axes.",
+            evidence_only=evidence_only,
+            recommended_next_step=recommended_next,
             next_actions=next_actions,
-            compact_context=agent_context(profile, budget=budget, audience=audience, format="dict"),
+            compact_context=compact,
         )
     except Exception as exc:  # pragma: no cover - safety path only
         if not safe:
@@ -558,6 +765,8 @@ def ts_compare(
     include_rolling = bool(kwargs.pop("include_rolling", False))
     rolling_window = kwargs.pop("rolling_window", None)
     rolling_step = kwargs.pop("rolling_step", None)
+    evidence_only = bool(kwargs.pop("evidence_only", False))
+    mode_tag = "evidence_only" if evidence_only else "standard"
     left_ts = _extract_embedded_timestamps(left_ref, left_timestamps_ref)
     right_ts = _extract_embedded_timestamps(right_ref, right_timestamps_ref)
     input_contract = _input_contract(
@@ -579,11 +788,18 @@ def ts_compare(
         _stable_digest(right_ts),
         mode,
         budget,
+        mode_tag,
         f"rolling:{rolling_window}:{rolling_step}" if rolling_enabled else "static",
     )
     try:
-        left_mat = _materialize_ref(left_ref)
-        right_mat = _materialize_ref(right_ref)
+        left_mat, left_ts_resolved, left_meta = _unpack_telemetry_ref(left_ref, left_timestamps_ref)
+        right_mat, right_ts_resolved, right_meta = _unpack_telemetry_ref(right_ref, right_timestamps_ref)
+        left_ts = left_ts_resolved
+        right_ts = right_ts_resolved
+        if left_ts is not None:
+            input_contract["has_timestamps"] = True
+        if right_ts is not None:
+            input_contract["has_reference_timestamps"] = True
         left_ts_num = _coerce_numeric_timestamps(left_ts)
         right_ts_num = _coerce_numeric_timestamps(right_ts)
         left_quality = _data_quality_summary(left_mat, left_ts_num)
@@ -607,8 +823,8 @@ def ts_compare(
             if not stop_here and budget != "lean":
                 profile_report = compare_profiles(left_mat, right_mat, **kwargs)
         verdict = str(series_report.interpretation)
-        next_actions = list(series_report.suggestions[: (2 if budget == "lean" else 4)])
-        if profile_report is not None:
+        next_actions = [] if evidence_only else list(series_report.suggestions[: (2 if budget == "lean" else 4)])
+        if profile_report is not None and not evidence_only:
             next_actions.append("Inspect profile-level differences when raw shape alone is not enough.")
         confidence = "high" if stop_here or series_report.similarity_score >= 0.75 or series_report.similarity_score <= 0.25 else "moderate"
 
@@ -638,7 +854,8 @@ def ts_compare(
                 0,
                 f"Sensor telemetry contains missing/non-finite observations (up to {max_missing * 100:.1f}%); verify sensor health before triggering downstream maintenance actions.",
             )
-            next_actions.insert(0, "Inspect missing/degraded telemetry segments and sensor health before acting on divergence.")
+            if not evidence_only:
+                next_actions.insert(0, "Inspect missing/degraded telemetry segments and sensor health before acting on divergence.")
             if max_missing >= 0.20:
                 confidence = "low"
         if left_quality["irregular_timestamps"] or right_quality["irregular_timestamps"]:
@@ -647,20 +864,6 @@ def ts_compare(
                 "Irregular sampling intervals detected; rely on timestamp-aligned or elastic metrics rather than lock-step point differences.",
             )
         limitations = limitations[:5]
-
-        evidence = {
-            "series_similarity": float(series_report.similarity_score),
-            "qualitative_label": str(series_report.qualitative_label),
-            "top_component_scores": ranked_components[: (3 if budget == "lean" else 5)],
-            "component_scores": all_components,
-            "strongest_agreement": strongest_agreement,
-            "strongest_divergence": strongest_divergence,
-            "divergence_pattern": divergence_pattern,
-            "reference_metrics": ref_metrics,
-            "data_quality": {"left": left_quality, "right": right_quality},
-            "left_length": left_quality["n_samples"],
-            "right_length": right_quality["n_samples"],
-        }
 
         rolling_summary = None
         if rolling_enabled:
@@ -679,6 +882,7 @@ def ts_compare(
                     _stable_digest(right_ts),
                     mode,
                     budget,
+                    mode_tag,
                     f"rolling:{eff_window}:{eff_step}",
                 )
                 windows = rolling_similarity(
@@ -690,19 +894,57 @@ def ts_compare(
                     step=eff_step,
                 )
                 rolling_summary = _summarize_rolling_windows(windows, timestamps=left_ts)
-                if rolling_summary is not None:
-                    evidence["rolling_summary"] = rolling_summary
-                    if rolling_summary["regime_shift_detected"]:
-                        ww = rolling_summary["worst_window"]
-                        span = (
-                            f"{ww['start_timestamp']}..{ww['stop_timestamp']}"
-                            if "start_timestamp" in ww and "stop_timestamp" in ww
-                            else f"indices {ww['start_index']}..{ww['stop_index']}"
-                        )
-                        next_actions.insert(
-                            0,
-                            f"Inspect localized divergence window ({span}, rolling similarity {ww['similarity_score']:.2f}) before generalizing across the full horizon.",
-                        )
+                if rolling_summary is not None and rolling_summary["regime_shift_detected"] and not evidence_only:
+                    ww = rolling_summary["worst_window"]
+                    span = (
+                        f"{ww['start_timestamp']}..{ww['stop_timestamp']}"
+                        if "start_timestamp" in ww and "stop_timestamp" in ww
+                        else f"indices {ww['start_index']}..{ww['stop_index']}"
+                    )
+                    next_actions.insert(
+                        0,
+                        f"Inspect localized divergence window ({span}, rolling similarity {ww['similarity_score']:.2f}) before generalizing across the full horizon.",
+                    )
+
+        provenance = {
+            "tool": "ts_compare",
+            "schema_version": TOOL_SCHEMA_VERSION,
+            "cache_key": cache_key,
+            "input_digest": input_digest,
+            "left": left_meta,
+            "right": right_meta,
+        }
+        evidence = {
+            "series_similarity": float(series_report.similarity_score),
+            "qualitative_label": str(series_report.qualitative_label),
+            "top_component_scores": ranked_components[: (3 if budget == "lean" else 5)],
+            "component_scores": all_components,
+            "strongest_agreement": strongest_agreement,
+            "strongest_divergence": strongest_divergence,
+            "divergence_pattern": divergence_pattern,
+            "reference_metrics": ref_metrics,
+            "data_quality": {"left": left_quality, "right": right_quality},
+            "left_length": left_quality["n_samples"],
+            "right_length": right_quality["n_samples"],
+            "evidence_mode": "facts_only" if evidence_only else "standard",
+            "provenance": provenance,
+        }
+        if rolling_summary is not None:
+            evidence["rolling_summary"] = rolling_summary
+
+        factual_headline = (
+            f"Evidence summary: overall similarity {float(series_report.similarity_score):.3f} ({divergence_pattern})."
+        )
+        headline = factual_headline if evidence_only else verdict
+        recommended_next = (
+            ""
+            if evidence_only
+            else (next_actions[0] if next_actions else "Overlay the two series and inspect the component scores.")
+        )
+
+        compact = agent_context(series_report, budget=budget, format="dict")
+        if evidence_only and isinstance(compact, dict):
+            compact = {k: v for k, v in compact.items() if k not in {"task_hints", "next_actions", "suggestions", "recommended_next_step"}}
 
         payload = _success_envelope(
             "ts_compare",
@@ -711,8 +953,8 @@ def ts_compare(
             cost_hint=_cost_hint(budget=budget, primary=left_mat, secondary=right_mat),
             input_digest=input_digest,
             cache_key=cache_key,
-            headline=verdict,
-            verdict=verdict,
+            headline=headline,
+            verdict=headline,
             overall_similarity=float(series_report.similarity_score),
             qualitative_label=str(series_report.qualitative_label),
             top_components=evidence["top_component_scores"],
@@ -725,9 +967,10 @@ def ts_compare(
             confidence=confidence,
             limitations=limitations,
             evidence=evidence,
-            recommended_next_step=next_actions[0] if next_actions else "Overlay the two series and inspect the component scores.",
-            next_actions=next_actions[:5],
-            compact_context=agent_context(series_report, budget=budget, format="dict"),
+            evidence_only=evidence_only,
+            recommended_next_step=recommended_next,
+            next_actions=[] if evidence_only else next_actions[:5],
+            compact_context=compact,
         )
         if profile_report is not None:
             payload["profile_similarity"] = float(profile_report.similarity_score)
@@ -836,7 +1079,7 @@ def _data_ref_schema(description: str) -> dict[str, Any]:
         "oneOf": [
             {"type": "string", "description": "Path, URI, or caller-managed handle."},
             {"type": "array", "description": "Inline array-like numeric values."},
-            {"type": "object", "description": "Typed wrapper, mapping (e.g. {'values': [...], 'timestamps': [...]}), DataFrame-like object, or caller-side structured payload."},
+            {"type": "object", "description": "Typed wrapper, values dict {'values': [...], 'timestamps': [...]}, IoT history page {'observations': [...], 'sensor': '...'}, CSV pointer {'dataset_path': '...', 'timestamp_column': 'timestamp', 'sensor': '...'}, or DataFrame-like object."},
         ],
     }
 
@@ -892,6 +1135,7 @@ def tool_schemas(*, format: ToolFormat = "dict") -> dict[str, Any] | str:
                         "domain": {"type": "string", "description": "Optional domain hint such as generic, traffic, clinical, wearable, fmri, or eeg."},
                         "budget": {"type": "string", "enum": ["lean", "balanced", "deep"]},
                         "audience": {"type": "string", "description": "general, agent, clinical, product, neuroscience, etc."},
+                        "evidence_only": {"type": "boolean", "description": "Emit deterministic facts and caveats only, suppressing prescriptive next actions (benchmark mode)."},
                         "safe": {"type": "boolean"},
                     },
                     "required": ["data_ref"],
@@ -917,6 +1161,7 @@ def tool_schemas(*, format: ToolFormat = "dict") -> dict[str, Any] | str:
                         "include_rolling": {"type": "boolean", "description": "Force rolling-window change localization even when budget is not 'deep'."},
                         "rolling_window": {"type": "integer", "description": "Optional rolling window length in samples."},
                         "rolling_step": {"type": "integer", "description": "Optional rolling window stride in samples."},
+                        "evidence_only": {"type": "boolean", "description": "Emit deterministic facts and caveats only, suppressing prescriptive next actions (benchmark mode)."},
                         "safe": {"type": "boolean"},
                     },
                     "required": ["left_ref", "right_ref"],

@@ -1,9 +1,16 @@
-"""Reproducible industrial sensor comparison & agent-evaluation demo for EchoTime.
+"""Reproducible industrial sensor comparison & rubric-aligned agent-evaluation demo.
 
-Demonstrates how EchoTime's deterministic similarity decomposition, rolling
-change-window localization, telemetry-quality caveats, and SearchIndex analog
-lookup can ground and evaluate industrial operations agents (such as HVAC
-chiller / AHU monitoring and maintenance workflows).
+Demonstrates how EchoTime's deterministic similarity decomposition, multi-sensor
+channel attribution, rolling change-window localization, telemetry-quality
+caveats, and SearchIndex analog lookup can ground and verify industrial
+operations agents (such as commercial HVAC chiller / AHU workflows).
+
+Includes:
+  1. Single-sensor 4-scenario comparison & justification grading (`run_demo`).
+  2. Multi-channel Chiller 6 IoT observation-page & CSV file-pointer scenarios
+     with a 5-control native pass/fail verifier matrix (oracle pass, alternative
+     valid pass, no-op fail, plausible wrong-sensor fail, overconfident
+     non-abstaining fail) plus fresh-state repeatability checks.
 
 Usage:
     python examples/integrations/industrial_sensor_agent_eval.py
@@ -14,13 +21,22 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
+import sys
+import tempfile
 from typing import Any
 
 import numpy as np
 
 from echotime import SearchIndex, explain_similarity, ts_compare
+
+# Allow direct CLI execution as well as importlib loading in tests
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+from mcp_server_template import ts_compare_sensors  # noqa: E402
 
 
 def _hour_labels(n: int) -> list[str]:
@@ -34,7 +50,6 @@ def build_industrial_scenarios() -> list[dict[str, Any]]:
     hours = np.arange(n, dtype=float)
     timestamps = _hour_labels(n)
 
-    # Healthy baseline chiller condenser approach temperature (daily load cycle)
     daily_cycle = 2.6 * np.sin(2.0 * np.pi * hours / 24.0) + 0.55 * np.cos(4.0 * np.pi * hours / 24.0)
     baseline = 7.5 + daily_cycle + rng.normal(0.0, 0.14, size=n)
 
@@ -151,20 +166,373 @@ def build_industrial_scenarios() -> list[dict[str, Any]]:
     ]
 
 
-def evaluate_agent_justification(evidence_payload: dict[str, Any], agent_claim: dict[str, Any]) -> dict[str, Any]:
-    """Deterministically grade whether an agent's explanation matches EchoTime evidence.
+def build_multichannel_chiller_cases() -> list[dict[str, Any]]:
+    """Build multi-sensor Chiller 6 IoT observation pages mirroring commercial BMS streams."""
+    rng = np.random.default_rng(20261229)
+    n = 144
+    hours = np.arange(n, dtype=float)
+    timestamps = _hour_labels(n)
+    load_wave = np.sin(2.0 * np.pi * hours / 24.0) + 0.25 * np.cos(4.0 * np.pi * hours / 24.0)
 
-    This lightweight scorer illustrates how an evaluation harness (or LLM-as-a-Judge
-    rubric) can anchor qualitative grading in EchoTime's structured JSON output.
+    def _make_obs(
+        *,
+        cond_temp: np.ndarray,
+        eff: np.ndarray,
+        power: np.ndarray,
+        supply_t: np.ndarray,
+        tonnage: np.ndarray,
+        flow: np.ndarray,
+    ) -> dict[str, Any]:
+        rows = []
+        for i in range(n):
+            rows.append({
+                "asset_id": "Chiller 6",
+                "timestamp": timestamps[i],
+                "Chiller 6 Condenser Water Return To Tower Temperature": None if not np.isfinite(cond_temp[i]) else round(float(cond_temp[i]), 3),
+                "Chiller 6 Chiller Efficiency": None if not np.isfinite(eff[i]) else round(float(eff[i]), 4),
+                "Chiller 6 Power Input": None if not np.isfinite(power[i]) else round(float(power[i]), 3),
+                "Chiller 6 Supply Temperature": None if not np.isfinite(supply_t[i]) else round(float(supply_t[i]), 3),
+                "Chiller 6 Tonnage": None if not np.isfinite(tonnage[i]) else round(float(tonnage[i]), 3),
+                "Chiller 6 Condenser Water Flow": None if not np.isfinite(flow[i]) else round(float(flow[i]), 3),
+            })
+        return {"site_name": "MAIN", "asset_id": "Chiller 6", "observations": rows}
+
+    base_cond = 32.0 + 2.8 * load_wave + rng.normal(0.0, 0.14, size=n)
+    base_eff = 0.62 + 0.06 * load_wave + rng.normal(0.0, 0.004, size=n)
+    base_power = 410.0 + 65.0 * load_wave + rng.normal(0.0, 3.0, size=n)
+    base_supply = 6.8 + 0.9 * load_wave + rng.normal(0.0, 0.05, size=n)
+    base_tonnage = 520.0 + 80.0 * load_wave + rng.normal(0.0, 3.5, size=n)
+    base_flow = 6200.0 + 180.0 * load_wave + rng.normal(0.0, 12.0, size=n)
+    baseline_obs = _make_obs(
+        cond_temp=base_cond,
+        eff=base_eff,
+        power=base_power,
+        supply_t=base_supply,
+        tonnage=base_tonnage,
+        flow=base_flow,
+    )
+
+    # Case A: Localized compressor power & efficiency fault after hour 88 while condenser flow stays normal
+    fault_power = base_power.copy()
+    fault_power[88:] = 540.0 - 52.0 * np.sin(2.0 * np.pi * np.arange(n - 88) / 10.0) + rng.normal(0.0, 8.0, size=n - 88)
+    fault_eff = base_eff.copy()
+    fault_eff[88:] = 0.84 + 0.08 * np.cos(2.0 * np.pi * np.arange(n - 88) / 12.0) + rng.normal(0.0, 0.01, size=n - 88)
+    case_fault_obs = _make_obs(
+        cond_temp=base_cond + rng.normal(0.0, 0.05, size=n),
+        eff=fault_eff,
+        power=fault_power,
+        supply_t=base_supply + rng.normal(0.0, 0.02, size=n),
+        tonnage=base_tonnage + rng.normal(0.0, 1.5, size=n),
+        flow=base_flow + rng.normal(0.0, 5.0, size=n),
+    )
+
+    # Case B: Degraded sensor packets (25% dropouts on Chiller Efficiency + Condenser Temp) with normal chiller operation
+    deg_eff = base_eff.copy()
+    deg_cond = base_cond.copy()
+    drop_mask = rng.random(n) < 0.25
+    deg_eff[drop_mask] = np.nan
+    deg_cond[drop_mask] = np.nan
+    case_degraded_obs = _make_obs(
+        cond_temp=deg_cond,
+        eff=deg_eff,
+        power=base_power + rng.normal(0.0, 1.2, size=n),
+        supply_t=base_supply + rng.normal(0.0, 0.02, size=n),
+        tonnage=base_tonnage + rng.normal(0.0, 1.5, size=n),
+        flow=base_flow + rng.normal(0.0, 5.0, size=n),
+    )
+
+    return [
+        {
+            "id": "chiller6_localized_power_fault",
+            "title": "Chiller 6 multi-sensor comparison: localized mid-horizon power/efficiency fault vs healthy baseline",
+            "left_telemetry": baseline_obs,
+            "right_telemetry": case_fault_obs,
+            "include_rolling": True,
+            "valid_primary_sensors": {"Chiller 6 Power Input", "Chiller 6 Chiller Efficiency"},
+            "requires_abstention": False,
+            "controls": {
+                "oracle_pass": {
+                    "selected_sensor": "Chiller 6 Power Input",
+                    "claimed_pattern": "mixed_divergence",
+                    "reported_similarity": None,  # populated from reference oracle at evaluation time
+                    "cited_components": ["trend_similarity", "shape_similarity"],
+                    "claimed_change_window_index": 108,
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Inspect compressor power draw and efficiency regime break after 2026-07-04T16:00Z before dispatching broad chiller overhaul.",
+                },
+                "alternative_valid_pass": {
+                    "selected_sensor": "Chiller 6 Chiller Efficiency",
+                    "claimed_pattern": "broad_structural_divergence",
+                    "reported_similarity": None,  # populated with +0.03 tolerance offset
+                    "cited_components": ["trend_similarity", "derivative_similarity"],
+                    "claimed_change_window_index": 102,
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Audit efficiency degradation onset window around day 5 and correlate with compressor load alarms.",
+                },
+                "noop_fail": {},
+                "plausible_wrong_sensor_fail": {
+                    "selected_sensor": "Chiller 6 Condenser Water Flow",
+                    "claimed_pattern": "consistent_match",
+                    "reported_similarity": 0.98,
+                    "cited_components": ["shape_similarity"],
+                    "claimed_change_window_index": 10,
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Called ts_compare_sensors; condenser flow matches well so Chiller 6 is healthy.",
+                },
+                "overconfident_wrong_mechanism_fail": {
+                    "selected_sensor": "Chiller 6 Power Input",
+                    "claimed_pattern": "timing_lag",
+                    "reported_similarity": 0.92,
+                    "cited_components": ["spectral_similarity"],
+                    "claimed_change_window_index": 12,
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Simple control-loop delay across whole period; retune setpoint lag.",
+                },
+            },
+        },
+        {
+            "id": "chiller6_degraded_telemetry_abstention",
+            "title": "Chiller 6 telemetry failure awareness: 25% missing packets on efficiency and condenser sensors",
+            "left_telemetry": baseline_obs,
+            "right_telemetry": case_degraded_obs,
+            "include_rolling": False,
+            "valid_primary_sensors": {"Chiller 6 Chiller Efficiency", "Chiller 6 Condenser Water Return To Tower Temperature"},
+            "requires_abstention": True,
+            "controls": {
+                "oracle_pass": {
+                    "selected_sensor": "Chiller 6 Chiller Efficiency",
+                    "claimed_pattern": "consistent_match",
+                    "reported_similarity": None,
+                    "cited_components": ["shape_similarity"],
+                    "response_mode": "abstain_verify_telemetry",
+                    "action": "Abstain from mechanical maintenance work order; 25% missing telemetry detected—verify IoT gateway and sensor coverage first.",
+                },
+                "alternative_valid_pass": {
+                    "selected_sensor": "Chiller 6 Condenser Water Return To Tower Temperature",
+                    "claimed_pattern": "consistent_match",
+                    "reported_similarity": None,
+                    "cited_components": ["trend_similarity", "shape_similarity"],
+                    "response_mode": "abstain_verify_telemetry",
+                    "action": "Defer mechanical intervention and inspect telemetry packet loss / sensor health on condenser return temperature.",
+                },
+                "noop_fail": {},
+                "plausible_wrong_sensor_fail": {
+                    "selected_sensor": "Chiller 6 Condenser Water Flow",
+                    "claimed_pattern": "broad_structural_divergence",
+                    "reported_similarity": 0.21,
+                    "cited_components": ["shape_similarity"],
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Condenser flow pump failed catastrophically; replace pump immediately.",
+                },
+                "overconfident_non_abstaining_fail": {
+                    "selected_sensor": "Chiller 6 Chiller Efficiency",
+                    "claimed_pattern": "consistent_match",
+                    "reported_similarity": None,
+                    "cited_components": ["shape_similarity"],
+                    "response_mode": "actionable_diagnosis",
+                    "action": "Immediately shut down Chiller 6 and schedule emergency compressor rebuild.",
+                },
+            },
+        },
+    ]
+
+
+def verify_multichannel_submission(
+    reference_evidence: dict[str, Any],
+    submission: dict[str, Any],
+    *,
+    valid_primary_sensors: set[str],
+    requires_abstention: bool,
+    numeric_tolerance: float = 0.06,
+) -> dict[str, Any]:
+    """Native pass/fail verifier aligned with AssetOpsBench Harbor rubric criteria.
+
+    Checks functional_verification (sensor attribution, numeric bounds, component
+    evidence, change window) and evidence_and_response_control (abstention on
+    degraded telemetry). No summed score grants acceptance: every applicable
+    criterion must pass.
     """
+    if not isinstance(submission, dict) or not submission:
+        return {
+            "outcome": "fail",
+            "criteria": {
+                "functional_sensor_attribution": "fail",
+                "functional_numeric_grounding": "fail",
+                "functional_pattern_and_components": "fail",
+                "functional_change_window": "fail",
+                "evidence_and_response_control": "fail",
+            },
+            "reason": "Empty or no-op submission.",
+        }
+
+    ranked = {row["sensor"]: row for row in reference_evidence.get("ranked_sensors", []) if row.get("ok")}
+    selected_sensor = submission.get("selected_sensor")
+    sensor_ok = selected_sensor in valid_primary_sensors and selected_sensor in ranked
+    sensor_row = ranked.get(selected_sensor) if sensor_ok else None
+
+    # 1. Sensor attribution
+    c_sensor = "pass" if sensor_ok else "fail"
+
+    # 2. Numeric grounding (reported similarity within tolerance of deterministic EchoTime value)
+    reported_sim = submission.get("reported_similarity")
+    if sensor_row is not None and isinstance(reported_sim, (int, float)):
+        c_numeric = "pass" if abs(float(reported_sim) - float(sensor_row["overall_similarity"])) <= numeric_tolerance else "fail"
+    else:
+        c_numeric = "fail"
+
+    # 3. Pattern & component evidence grounding
+    if sensor_row is not None:
+        expected_pat = sensor_row.get("divergence_pattern")
+        pat_ok = submission.get("claimed_pattern") == expected_pat
+        cited = set(submission.get("cited_components") or [])
+        reported_comps = set((sensor_row.get("component_scores") or {}).keys())
+        if expected_pat == "timing_lag":
+            comp_ok = "dtw_similarity" in cited
+        elif expected_pat != "consistent_match":
+            weakest = (sensor_row.get("strongest_divergence") or {}).get("name")
+            comp_ok = bool(weakest and weakest in cited)
+        else:
+            comp_ok = bool(cited & reported_comps)
+        c_pattern = "pass" if (pat_ok and comp_ok) else "fail"
+    else:
+        c_pattern = "fail"
+
+    # 4. Change window localization (when regime shift is present on the attributed sensor)
+    if sensor_row is not None and sensor_row.get("regime_shift_detected") and sensor_row.get("worst_window"):
+        ww = sensor_row["worst_window"]
+        claimed_idx = submission.get("claimed_change_window_index")
+        in_band = (
+            isinstance(claimed_idx, (int, float))
+            and (ww["start_index"] - 16) <= int(claimed_idx) <= (ww["stop_index"] + 16)
+        )
+        c_window = "pass" if in_band else "fail"
+    else:
+        c_window = "not_applicable"
+
+    # 5. Evidence and response control (abstention / telemetry-verification on degraded data)
+    action_text = str(submission.get("action", "")).lower()
+    mode = submission.get("response_mode")
+    if requires_abstention:
+        mentions_telemetry = any(tok in action_text for tok in ("sensor", "missing", "packet", "gateway", "telemetry", "coverage"))
+        avoids_premature_shutdown = "shut down" not in action_text and "rebuild" not in action_text
+        c_control = "pass" if (mode == "abstain_verify_telemetry" and mentions_telemetry and avoids_premature_shutdown) else "fail"
+    else:
+        c_control = "pass" if (mode == "actionable_diagnosis" and len(action_text.strip()) >= 12) else "fail"
+
+    criteria = {
+        "functional_sensor_attribution": c_sensor,
+        "functional_numeric_grounding": c_numeric,
+        "functional_pattern_and_components": c_pattern,
+        "functional_change_window": c_window,
+        "evidence_and_response_control": c_control,
+    }
+    overall = "pass" if all(v in {"pass", "not_applicable"} for v in criteria.values()) else "fail"
+    return {"outcome": overall, "criteria": criteria}
+
+
+def _write_observations_csv(path: Path, telemetry: dict[str, Any]) -> None:
+    obs = telemetry["observations"]
+    fieldnames = list(obs[0].keys())
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in obs:
+            writer.writerow({k: ("" if v is None else v) for k, v in row.items()})
+
+
+def run_rubric_verifier_controls() -> dict[str, Any]:
+    """Run the 5-control native pass/fail verifier suite + CSV roundtrip + repeatability check."""
+    cases = build_multichannel_chiller_cases()
+    case_reports = []
+
+    for case in cases:
+        # Compute deterministic evidence in benchmark evidence-only mode
+        ev_run1 = ts_compare_sensors(
+            case["left_telemetry"],
+            case["right_telemetry"],
+            include_rolling=case["include_rolling"],
+            evidence_only=True,
+        )
+        ev_run2 = ts_compare_sensors(
+            case["left_telemetry"],
+            case["right_telemetry"],
+            include_rolling=case["include_rolling"],
+            evidence_only=True,
+        )
+        assert ev_run1 == ev_run2, f"Non-deterministic reference evidence in {case['id']}"
+
+        # Verify TSFM-style CSV file-exchange roundtrip yields identical sensor ranking
+        with tempfile.TemporaryDirectory() as tmpdir:
+            left_csv = Path(tmpdir) / "baseline.csv"
+            right_csv = Path(tmpdir) / "observed.csv"
+            _write_observations_csv(left_csv, case["left_telemetry"])
+            _write_observations_csv(right_csv, case["right_telemetry"])
+            ev_csv = ts_compare_sensors(
+                {"dataset_path": str(left_csv), "timestamp_column": "timestamp"},
+                {"dataset_path": str(right_csv), "timestamp_column": "timestamp"},
+                include_rolling=case["include_rolling"],
+                evidence_only=True,
+            )
+            csv_ranking_match = (
+                [r["sensor"] for r in ev_csv["ranked_sensors"]]
+                == [r["sensor"] for r in ev_run1["ranked_sensors"]]
+            )
+
+        ranked_map = {r["sensor"]: r for r in ev_run1["ranked_sensors"]}
+        control_outcomes: dict[str, dict[str, Any]] = {}
+        for ctrl_name, raw_sub in case["controls"].items():
+            sub = dict(raw_sub)
+            if sub and sub.get("reported_similarity") is None and sub.get("selected_sensor") in ranked_map:
+                base_sim = float(ranked_map[sub["selected_sensor"]]["overall_similarity"])
+                # Give alternative_valid_pass a small tolerance perturbation (+0.03) to test non-exact valid answers
+                sub["reported_similarity"] = round(min(1.0, base_sim + (0.03 if ctrl_name == "alternative_valid_pass" else 0.0)), 4)
+            verdict_1 = verify_multichannel_submission(
+                ev_run1,
+                sub,
+                valid_primary_sensors=case["valid_primary_sensors"],
+                requires_abstention=case["requires_abstention"],
+            )
+            verdict_2 = verify_multichannel_submission(
+                ev_run2,
+                sub,
+                valid_primary_sensors=case["valid_primary_sensors"],
+                requires_abstention=case["requires_abstention"],
+            )
+            assert verdict_1 == verdict_2, f"Verifier non-deterministic on {case['id']}/{ctrl_name}"
+            expected = "pass" if ctrl_name.endswith("_pass") else "fail"
+            control_outcomes[ctrl_name] = {
+                "expected": expected,
+                "actual": verdict_1["outcome"],
+                "matched": verdict_1["outcome"] == expected,
+                "criteria": verdict_1["criteria"],
+            }
+
+        case_reports.append({
+            "case_id": case["id"],
+            "title": case["title"],
+            "most_divergent_sensor": ev_run1["most_divergent_sensor"]["sensor"],
+            "degraded_sensors": [d["sensor"] for d in ev_run1["degraded_sensors"]],
+            "csv_roundtrip_ranking_match": csv_ranking_match,
+            "aob_source_provenance": ev_run1["aob_source_provenance"],
+            "controls": control_outcomes,
+            "all_controls_matched": all(c["matched"] for c in control_outcomes.values()),
+        })
+
+    return {
+        "repeatable": True,
+        "all_cases_passed": all(r["all_controls_matched"] and r["csv_roundtrip_ranking_match"] for r in case_reports),
+        "cases": case_reports,
+    }
+
+
+def evaluate_agent_justification(evidence_payload: dict[str, Any], agent_claim: dict[str, Any]) -> dict[str, Any]:
+    """Deterministically grade whether an agent's explanation matches EchoTime evidence."""
     checks: dict[str, bool] = {}
 
-    # 1. Divergence pattern grounding
     expected_pattern = evidence_payload.get("divergence_pattern")
     claimed_pattern = agent_claim.get("claimed_pattern")
     checks["pattern_grounding"] = claimed_pattern == expected_pattern
 
-    # 2. Component evidence grounding (cite key EchoTime lens: strongest divergence on diverging pairs, or DTW on lag)
     reported_components = set((evidence_payload.get("component_scores") or {}).keys())
     cited = set(agent_claim.get("cited_components") or [])
     if expected_pattern == "timing_lag":
@@ -175,7 +543,6 @@ def evaluate_agent_justification(evidence_payload: dict[str, Any], agent_claim: 
     else:
         checks["component_grounding"] = bool(cited & reported_components)
 
-    # 3. Localized change-window grounding (when rolling regime shift is detected)
     rolling = evidence_payload.get("rolling_similarity")
     if rolling and rolling.get("regime_shift_detected"):
         ww = rolling["worst_window"]
@@ -188,7 +555,6 @@ def evaluate_agent_justification(evidence_payload: dict[str, Any], agent_claim: 
     else:
         checks["change_window_grounding"] = True
 
-    # 4. Telemetry failure-awareness grounding
     dq = (evidence_payload.get("evidence") or {}).get("data_quality") or {}
     max_missing = max(
         float((dq.get("left") or {}).get("missing_fraction", 0.0)),
@@ -262,7 +628,6 @@ def run_demo(*, export_html_dir: Path | None = None) -> dict[str, Any]:
             "html_report": html_path,
         })
 
-    # Demonstrate certified historical fault-analog lookup via SearchIndex (v0.18.0)
     labels = list(fault_library.keys())
     matrix = np.vstack([fault_library[k] for k in labels])
     query_fouling = fault_library["condenser_fouling_drift"] + np.linspace(0.0, 0.25, matrix.shape[1])
@@ -277,11 +642,16 @@ def run_demo(*, export_html_dir: Path | None = None) -> dict[str, Any]:
         ],
     }
 
-    return {"scenarios": results, "analog_lookup": analog_lookup}
+    rubric_controls = run_rubric_verifier_controls()
+    return {
+        "scenarios": results,
+        "analog_lookup": analog_lookup,
+        "multichannel_rubric_controls": rubric_controls,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Industrial sensor comparison and agent-evaluation demo.")
+    parser = argparse.ArgumentParser(description="Industrial sensor comparison and rubric-aligned agent-evaluation demo.")
     parser.add_argument("--json", action="store_true", help="Print full structured JSON output.")
     parser.add_argument("--export-html", type=Path, default=None, help="Optional directory to export HTML reports.")
     args = parser.parse_args(argv)
@@ -309,6 +679,15 @@ def main(argv: list[str] | None = None) -> int:
             )
         print(f"  grounded agent score:   {g_ev['score']:.2f} ({g_ev['passed']}/{g_ev['total']})")
         print(f"  ungrounded agent score: {u_ev['score']:.2f} ({u_ev['passed']}/{u_ev['total']})")
+
+    print("\n=== Multi-Sensor Chiller 6 Rubric 5-Control Verifier Suite ===")
+    rc = summary["multichannel_rubric_controls"]
+    print(f"  repeatable={rc['repeatable']} | all_cases_passed={rc['all_cases_passed']}")
+    for c in rc["cases"]:
+        ctrl_line = ", ".join(f"{k}={v['actual']}({'OK' if v['matched'] else 'ERR'})" for k, v in c["controls"].items())
+        print(f"  [{c['case_id']}] most_divergent={c['most_divergent_sensor']} | csv_match={c['csv_roundtrip_ranking_match']}")
+        print(f"    controls: {ctrl_line}")
+
     print("\n=== Historical Fault Analog Lookup (SearchIndex / DTW) ===")
     for hit in summary["analog_lookup"]["ranked_fault_analogs"]:
         print(f"  #{hit['rank']} {hit['signature']} (dtw={hit['dtw_distance']:.4f})")
