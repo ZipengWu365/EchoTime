@@ -352,17 +352,19 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin-bottom: 12px;
 }
-.et-ind-card .et-wave { width: 112px; height: 42px; color: var(--blue); }
+.et-ind-card .et-wave { width: 104px; height: 40px; color: var(--blue); }
 .et-ind-tag {
-  font: 600 11.5px/1.2 var(--mono);
+  font: 600 11.5px/1.25 var(--mono);
   color: var(--dim);
   background: var(--ice);
   padding: 4px 8px;
   border-radius: 999px;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .et-ind-card h3 {
   font-size: 17.5px;
