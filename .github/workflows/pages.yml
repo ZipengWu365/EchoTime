@@ -8,10 +8,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 jobs:
   deploy:
+    env:
+      # A rerun shares the run ID and can still see the previous attempt's upload.
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -56,9 +60,28 @@ jobs:
         run: |
           python -m echotime.cli --guide asset-audit --guide-format markdown
       - name: Upload pages artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: ${{ env.PAGES_ARTIFACT }}
+      - name: Wait for this upload to appear in the run's artifact list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOAD_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          set -eu
+          test -n "$UPLOAD_ID"
+          for delay in 1 2 4 8 16 30; do
+            if id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq '.artifacts[].id') && [ "$id" = "$UPLOAD_ID" ]; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::Could not locate the uploaded Pages artifact $UPLOAD_ID"
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}

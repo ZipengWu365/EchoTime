@@ -204,7 +204,7 @@
 .et-sphere-cap a { color: var(--blue); }
 
 /* TimeInfra latest editorial section rhythm */
-.et-section { margin: 0 0 46px; scroll-margin-top: 86px; }
+.et-section { margin: 0 0 46px; }
 .et-band {
   display: flex;
   align-items: baseline;

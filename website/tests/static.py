@@ -3,6 +3,7 @@ from collections import defaultdict
 from html import unescape
 from html.parser import HTMLParser
 import json
+import hashlib
 from pathlib import Path
 import re
 import sys
@@ -80,6 +81,12 @@ for f in site.rglob('*.html'):
         assert source.count('<h1>') == 1 and 'name="description"' in source
         assert 'class="mast"' in source and '{{revision}}' not in source
         assert ('noindex' in source) == (site.resolve() == (root/'site').resolve())
+        if 'noindex' not in source:
+            references = re.findall(r'(?:href|src)="(assets/[^"?]+\.(?:css|js))(\?[^"]*)?"', source)
+            assert references, name
+            for path, query in references:
+                digest = hashlib.sha256((site / path).read_bytes()).hexdigest()[:12]
+                assert query == '?v=' + digest, (name, path, query)
         assert not re.search(r'(/rds/|/Users/|/Volumes/|https?://localhost|https?://127\.0\.0\.1)', source, re.I), name
     if name == moved:
         assert 'noindex' in source and f'rel="canonical" href="{base}{destination}"' in source

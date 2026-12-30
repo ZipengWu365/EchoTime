@@ -4,6 +4,7 @@ from html import escape as esc
 from pathlib import Path
 import argparse
 import csv
+import hashlib
 import json
 import re
 import shutil
@@ -107,14 +108,17 @@ def cover(text, key):
         return f'<main id="main" class="wrap wide {key}">{body}</main>'
     return f'<main id="main" class="wrap doc"><nav class="rail" aria-label="Documentation">{sidebar(key)}</nav>{body}</main>'
 
-def html_page(key, text, base, public):
+def html_page(key, text, base, public, urls):
     title, description = PAGES[key]
     title = 'EchoTime · Time series similarity in Python' if key=='index' else f'{title} · EchoTime'
     url = base + ('' if key=='index' else key+'.html')
     robots = 'index, follow, max-image-preview:large' if public else 'noindex,nofollow'
     scripts = {'index':['lab','hero-cube','explorer3d-data','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
-    scripts = ''.join(f'<script defer src="assets/{i}.js"></script>' for i in ['search','site']+scripts)
-    extra = '<link rel="stylesheet" href="assets/lab.css"><link rel="stylesheet" href="assets/home-echo.css"><link rel="stylesheet" href="assets/explorer3d.css">' if key=='index' else ''
+    scripts = ''.join(f'<script defer src="{urls[i + ".js"]}"></script>' for i in ['search','site']+scripts)
+    styles = ['site.css']
+    if key == 'index':
+        styles.extend(['lab.css', 'home-echo.css', 'explorer3d.css'])
+    styles = ''.join(f'<link rel="stylesheet" href="{urls[name]}">' for name in styles)
     page = {'@type':'WebPage','name':title,'url':url,'description':description,
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
     graph = [page, {'@type':'WebSite','@id':base+'#website','url':base,'name':'EchoTime'},
@@ -140,7 +144,7 @@ def html_page(key, text, base, public):
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css">{extra}{schema}{scripts}
+{styles}{schema}{scripts}
 </head><body>{header(key)}{cover(text,key)}{footer()}</body></html>'''
 
 def api_table(search):
@@ -245,6 +249,7 @@ def build(site, public_base):
     (assets/'explorer3d.css').write_text(explorer_3d_css())
     (assets/'explorer3d-data.js').write_text('window.echoExplorerData = '+explorer_3d_data_json()+';\n')
     (assets/'explorer3d.js').write_text(explorer_3d_js()+'\n')
+    bodies = {}
     for key,(title,description) in PAGES.items():
         body=(CONTENT/(key+'.html')).read_text()
         if key=='library':
@@ -267,8 +272,18 @@ def build(site, public_base):
         search.append((title,'Guide' if key!='index' else 'Home',key+'.html',description))
         for h in re.finditer(r'<h[23] id="([^"]+)">(.+?)</h[23]>',body):
             search.append((strip(h[2]),title,key+'.html#'+h[1],''))
-        (site/(key+'.html')).write_text(html_page(key, body, base, bool(public_base)))
+        bodies[key] = body
     (assets/'search.js').write_text('window.echoIndex = '+json.dumps(search,ensure_ascii=False)+';\n')
+    # Invalidate cached styles and scripts only when their contents change.
+    urls = {}
+    for asset in assets.iterdir():
+        if asset.suffix in {'.js', '.css'}:
+            url = 'assets/' + asset.name
+            if public_base:
+                url += '?v=' + hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+            urls[asset.name] = url
+    for key, body in bodies.items():
+        (site/(key+'.html')).write_text(html_page(key, body, base, bool(public_base), urls))
     (site/'.nojekyll').touch()
     routes.update(base+('' if k=='index' else k+'.html') for k in PAGES)
     root=ET.Element('urlset',{'xmlns':'http://www.sitemaps.org/schemas/sitemap/0.9'})
