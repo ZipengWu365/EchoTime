@@ -376,6 +376,15 @@ def _longest_flatline_fraction(arr_1d: np.ndarray, tol: float = 1e-12) -> float:
     return round(float(max_run) / float(n_fin), 4)
 
 
+def _min_nonzero_step(arr_1d: np.ndarray, tol: float = 1e-12) -> float:
+    finite = arr_1d[np.isfinite(arr_1d)]
+    if finite.size < 2:
+        return 0.0
+    diffs = np.abs(np.diff(finite))
+    nonzero = diffs[diffs > tol]
+    return round(float(np.min(nonzero)), 6) if nonzero.size else 0.0
+
+
 def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "n_samples": None,
@@ -383,6 +392,7 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
         "missing_fraction": 0.0,
         "flatline_fraction": 0.0,
         "stuck_or_flatline": False,
+        "min_nonzero_step": 0.0,
         "irregular_timestamps": False,
     }
     try:
@@ -397,6 +407,7 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
 
             if arr.ndim == 1:
                 max_flat = _longest_flatline_fraction(arr)
+                min_step = _min_nonzero_step(arr)
                 time_len = int(arr.size)
             elif arr.ndim == 2:
                 norm_mat = _normalize_channel_layout(_as_matrix(arr))
@@ -406,6 +417,9 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
                     (_longest_flatline_fraction(norm_mat[:, col]) for col in range(norm_mat.shape[1])),
                     default=0.0,
                 )
+                steps = [_min_nonzero_step(norm_mat[:, col]) for col in range(norm_mat.shape[1])]
+                pos_steps = [s for s in steps if s > 0.0]
+                min_step = min(pos_steps) if pos_steps else 0.0
             else:
                 time_len = int(arr.shape[1]) if arr.ndim >= 3 else n_samples
                 flat_view = arr.reshape(-1, time_len) if time_len > 1 and arr.size % time_len == 0 else arr.reshape(1, -1)
@@ -413,8 +427,12 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
                     (_longest_flatline_fraction(flat_view[row]) for row in range(min(flat_view.shape[0], 32))),
                     default=0.0,
                 )
+                steps = [_min_nonzero_step(flat_view[row]) for row in range(min(flat_view.shape[0], 32))]
+                pos_steps = [s for s in steps if s > 0.0]
+                min_step = min(pos_steps) if pos_steps else 0.0
             summary["flatline_fraction"] = round(float(max_flat), 4)
             summary["stuck_or_flatline"] = bool(time_len >= 16 and max_flat >= 0.35)
+            summary["min_nonzero_step"] = round(float(min_step), 6)
     except Exception:
         pass
     if timestamps is not None:
@@ -564,15 +582,29 @@ def _summarize_rolling_windows(
 
     min_score = float(np.min(scores))
     max_score = float(np.max(scores))
-    return {
+    shift_detected = bool((max_score - min_score) >= 0.25 or (min_score < 0.45 and max_score >= 0.70))
+    first_divergent: dict[str, Any] | None = None
+    if shift_detected:
+        # Earliest overlapping window dropping below the pre-shift baseline envelope
+        drop_threshold = min(0.58, max(0.38, max_score - 0.22))
+        for item in valid:
+            if float(item["similarity_score"]) <= drop_threshold:
+                first_divergent = _window_view(item)
+                break
+        if first_divergent is None:
+            first_divergent = _window_view(worst)
+    out = {
         "mean": round(float(np.mean(scores)), 4),
         "min": round(min_score, 4),
         "max": round(max_score, 4),
         "windows": len(scores),
-        "regime_shift_detected": bool((max_score - min_score) >= 0.25 or (min_score < 0.45 and max_score >= 0.70)),
+        "regime_shift_detected": shift_detected,
         "worst_window": _window_view(worst),
         "best_window": _window_view(best),
     }
+    if first_divergent is not None:
+        out["first_divergent_window"] = first_divergent
+    return out
 
 
 def _stable_digest(value: Any) -> str:

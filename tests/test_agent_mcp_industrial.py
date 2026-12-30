@@ -59,6 +59,8 @@ def test_ts_compare_exposes_all_components_divergence_pattern_and_iso_rolling() 
     assert roll_res["ok"] is True
     rs = roll_res["rolling_similarity"]
     assert rs["regime_shift_detected"] is True
+    assert "first_divergent_window" in rs
+    assert rs["first_divergent_window"]["start_index"] <= rs["worst_window"]["start_index"]
     ww = rs["worst_window"]
     assert ww["start_index"] >= 55
     assert ww["start_timestamp"].startswith("2026-08-")
@@ -369,10 +371,32 @@ def test_industrial_sensor_agent_eval_demo_end_to_end() -> None:
             assert case_rep["csv_roundtrip_ranking_match"] is True
             assert len(case_rep["controls"]) == 5
 
+    # Verify cross-channel physical confounder context (scale masking & isolated flatline vs idle)
+    mcp_mod = _load_example_module("echotime_mcp_ctx_test", "examples/integrations/mcp_server_template.py")
+    cases = {c["id"]: c for c in demo_mod.build_multichannel_chiller_cases()}
+    hyd_ev = mcp_mod.ts_compare_sensors(
+        cases["hyd1_multirate_cooler_degradation"]["left_telemetry"],
+        cases["hyd1_multirate_cooler_degradation"]["right_telemetry"],
+        evidence_only=True,
+    )
+    assert hyd_ev["cross_channel_context"]["scale_masking_detected"] is True
+    assert hyd_ev["cross_channel_context"]["raw_rmse_dominant_sensor"] == "P1_MotorPower_W"
+    assert hyd_ev["cross_channel_context"]["normalized_most_divergent_sensor"] == "TS1_OilTemp_C"
+
+    froz_ev = mcp_mod.ts_compare_sensors(
+        cases["chiller6_frozen_register_abstention"]["left_telemetry"],
+        cases["chiller6_frozen_register_abstention"]["right_telemetry"],
+        evidence_only=True,
+    )
+    assert froz_ev["cross_channel_context"]["flatline_interpretation"] == "isolated_flatline_while_peers_vary"
+
 
 def test_industrial_eval_benchmark_beats_single_metric_baselines() -> None:
     bench_mod = _load_example_module("echotime_industrial_bench_test", "examples/integrations/industrial_eval_benchmark.py")
-    summary = bench_mod.run_benchmark(trials_per_regime=6, seed=20261229)
+    summary = bench_mod.run_benchmark(trials_per_regime=6, seed=20261229, include_calibration_split=True)
+    assert summary["dataset_kind"] == "synthetic_controlled_perturbation_protocol"
+    assert summary["protocol"]["asset_separation"] == "calib_group_A vs eval_group_B"
+    assert summary["calibration_methods"] is not None
     assert summary["total_trials"] == 42
     et_m = summary["methods"]["echotime_multilens"]
     r_m = summary["methods"]["raw_rmse_and_stats"]
@@ -381,7 +405,9 @@ def test_industrial_eval_benchmark_beats_single_metric_baselines() -> None:
     assert et_m["overall_7class_accuracy"] > r_m["overall_7class_accuracy"] + 0.35
     assert et_m["overall_7class_accuracy"] > p_m["overall_7class_accuracy"] + 0.35
     assert et_m["overall_7class_accuracy"] > z_m["overall_7class_accuracy"] + 0.25
+    assert et_m["healthy_controls_false_alarm_rate"] <= 0.05
     assert et_m["timing_lag_false_alarm_rate"] <= 0.10
     assert et_m["peer_load_false_alarm_rate"] == 0.0
     assert et_m["degraded_telemetry_abstention_f1"] >= 0.90
     assert et_m["onset_window_localization_rate"] >= 0.85
+    assert et_m["onset_within_tolerance_rate"] >= 0.80

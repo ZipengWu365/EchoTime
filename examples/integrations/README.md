@@ -73,18 +73,20 @@ python examples/integrations/industrial_sensor_agent_eval.py
 python examples/integrations/industrial_sensor_agent_eval.py --json
 ```
 
-## 3. Quantitative 7-Regime Multi-Trial Benchmark (`industrial_eval_benchmark.py`)
+## 3. Controlled 7-Regime Synthetic Perturbation Benchmark (`industrial_eval_benchmark.py`)
 
-Reproducible CPU benchmark (default: 168 trials across 7 industrial telemetry
-regimes, `seed=20261229`) comparing raw RMSE + stats (`0.363` accuracy),
-single-scalar Pearson `r` (`0.327`), charitable z-scored pointwise shape (`0.589`),
-and EchoTime multi-lens + rolling + scale/quality-aware evaluation (**`0.929`**
-7-class accuracy, `0.000` timing-lag and peer-load false-alarm rate, `1.000`
-localized onset-window hit rate, and `1.000` degraded/frozen-register abstention F1):
+Follows the four-step evaluation protocol in `website/content/industrial.html#benchmark`:
+asset-separated calibration (`calib_group_A`, `seed=20261201`) and held-out
+evaluation (`eval_group_B`, `seed=20261229`) disjoint from the homepage 3D
+demonstration (`20261225`), frozen window and threshold parameters (`W=24, S=4`),
+explicit healthy-control false-alarm reporting, separate abstention precision/recall/F1,
+change-onset estimation within a `±12`-sample tolerance via `first_divergent_window`,
+and optional `--export-predictions` output:
 
 ```bash
 python examples/integrations/industrial_eval_benchmark.py
 python examples/integrations/industrial_eval_benchmark.py --trials-per-regime 24 --json
+python examples/integrations/industrial_eval_benchmark.py --export-predictions predictions.json
 ```
 
 ## 4. OpenAI Tool Calling & Pandas Templates

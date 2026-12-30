@@ -494,10 +494,32 @@ def ts_compare_sensors(
             "stuck_or_flatline": stuck,
             "irregular_timestamps": irreg,
             "regime_shift_detected": bool(rolling.get("regime_shift_detected")) if isinstance(rolling, dict) else False,
+            "first_divergent_window": rolling.get("first_divergent_window") if isinstance(rolling, dict) else None,
             "worst_window": rolling.get("worst_window") if isinstance(rolling, dict) else None,
             "limitations": comp.get("limitations"),
             "cache_key": comp.get("cache_key"),
         })
+
+    # Cross-channel physical context:
+    # 1. Distinguish isolated frozen register (peer channels still vary) from an idle/off machine.
+    valid_rows = [row for row in per_sensor if row.get("ok")]
+    varying_peers = [row["sensor"] for row in valid_rows if not row.get("stuck_or_flatline")]
+    flatline_sensors = [row["sensor"] for row in valid_rows if row.get("stuck_or_flatline")]
+    for deg in degraded_sensors:
+        if deg.get("stuck_or_flatline"):
+            deg["active_peer_sensor_count"] = len(varying_peers)
+            deg["flatline_context"] = (
+                "isolated_flatline_while_peers_vary"
+                if varying_peers
+                else "all_channels_constant_check_idle_state"
+            )
+
+    # 2. Detect raw-unit scale masking (e.g., high-wattage motor ripple dominating raw RMSE while another sensor diverges).
+    rows_with_rmse = [
+        row for row in valid_rows
+        if isinstance((row.get("scale_context") or {}).get("raw_rmse"), (int, float))
+    ]
+    raw_dominant = max(rows_with_rmse, key=lambda r: float(r["scale_context"]["raw_rmse"])) if rows_with_rmse else None
 
     # Rank most-divergent valid sensors first (lowest overall_similarity first)
     per_sensor.sort(
@@ -508,6 +530,26 @@ def ts_compare_sensors(
         )
     )
     most_divergent = per_sensor[0] if per_sensor and per_sensor[0].get("ok") else None
+
+    scale_masking_detected = bool(
+        raw_dominant is not None
+        and most_divergent is not None
+        and raw_dominant["sensor"] != most_divergent["sensor"]
+        and float(raw_dominant["overall_similarity"]) >= 0.80
+        and float(most_divergent["overall_similarity"]) <= 0.65
+    )
+    cross_channel_context = {
+        "varying_sensor_count": len(varying_peers),
+        "flatline_sensors": flatline_sensors,
+        "flatline_interpretation": (
+            "isolated_flatline_while_peers_vary"
+            if (flatline_sensors and varying_peers)
+            else ("all_channels_constant_check_idle_state" if flatline_sensors else "none")
+        ),
+        "raw_rmse_dominant_sensor": raw_dominant["sensor"] if raw_dominant is not None else None,
+        "normalized_most_divergent_sensor": most_divergent["sensor"] if most_divergent is not None else None,
+        "scale_masking_detected": scale_masking_detected,
+    }
 
     provenance = {
         "source": "echotime-mcp",
@@ -531,6 +573,7 @@ def ts_compare_sensors(
         "most_divergent_sensor": most_divergent,
         "ranked_sensors": per_sensor,
         "degraded_sensors": degraded_sensors,
+        "cross_channel_context": cross_channel_context,
         "aob_source_provenance": provenance,
         "error": None,
     })
