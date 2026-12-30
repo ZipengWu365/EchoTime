@@ -35,7 +35,7 @@ FAMILIES = {'native':'Report components', 'lock-step':'Pointwise', 'sliding':'Sh
 PAGES = {
  'index': ('EchoTime', 'Compare time series and datasets in Python with EchoTime. Explore shape, trend, rhythm and alignment in 3D, then reproduce the comparison in code.'),
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
- 'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
+ 'installation': ('Installation', 'Install EchoTime from PyPI with pip, upgrade an existing environment and check that the tutorial data and optional CPU kernels are available.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
  'industrial': ('Industrial diagnostics', 'Analyze real IBM AssetOpsBench sensor telemetry with EchoTime across hydraulic rigs, air compressors, 4 kHz motor vibration and commercial chillers.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),

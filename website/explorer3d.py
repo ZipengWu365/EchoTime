@@ -364,20 +364,19 @@ def build_explorer_payload() -> dict[str, Any]:
             badge=f"Pearson r {hyd_r['pearson_r']:.2f} vs Δt {hyd_c['derivative_similarity']:.2f} & Spectrum {hyd_c['spectral_similarity']:.2f}",
             badge_tone="warn",
             hook=(
-                f"Plain Pearson r is only {hyd_r['pearson_r']:.2f} across Cycles 1–120 as oil heats from 35.6 °C to 54.2 °C. "
-                f"EchoTime reveals cycle-to-cycle pulses still lock together (Δt = {hyd_c['derivative_similarity']:.2f}, Spectrum = {hyd_c['spectral_similarity']:.2f}) "
-                f"while thermal drift pulls Slow Trend down to {hyd_c['trend_similarity']:.2f}."
+                f"Across 120 cycles, Pearson r = {hyd_r['pearson_r']:.2f}. Compare the local changes "
+                f"({hyd_c['derivative_similarity']:.2f}) with the slower trends ({hyd_c['trend_similarity']:.2f}) as the oil warms."
             ),
             layer_notes={
-                "shape": "Normalized cycle shapes stay moderately aligned (0.68) despite opposite baseline drift as the oil heats up.",
-                "trend": "Slow Trend drops to 0.55: cooling efficiency decays from 39.6% to 20.1% while thermal gradient power climbs.",
-                "spectral": "Spectrum scores 0.97 — both sensors still obey the exact same pump duty-cycle harmonics.",
-                "derivative": "Cycle-to-cycle local steps score 0.98, proving instant heat-transfer response is intact during early cooler degradation.",
-                "dtw": "Elastic alignment reaches 0.72 (best-lag r = 0.87) across thermal lag as oil temperature rises.",
-                "rolling": "24-cycle windows hold near 0.95 once thermal equilibrium settles, dipping during the steepest initial warm-up.",
+                "shape": "Normalized shape similarity is 0.67 over the 120 cycles.",
+                "trend": "Trend similarity is 0.55. Cooling efficiency falls sharply in the first few cycles.",
+                "spectral": "Spectrum similarity is 0.97. Compare the frequency profiles with the original traces.",
+                "derivative": "First differences score 0.98. Inspect the steep initial changes in both series.",
+                "dtw": "DTW similarity is 0.72. The highest lagged correlation is 0.87.",
+                "rolling": "The lowest 24-cycle score is 0.39 over cycles 5–28.",
             },
             python_snippet=(
-                "# Measured every-5th-cycle snapshot from IBM AssetOpsBench hydraulic_pump_1 (cycles 1-120)\n"
+                "# Rounded subset only: every fifth cycle from IBM AssetOpsBench hydraulic_pump_1 (cycles 1-120)\n"
                 "import numpy as np\n"
                 "from echotime import compare_series\n"
                 "ce = np.array([39.6, 19.15, 18.11, 17.69, 17.73, 18.29, 18.58, 18.91, 19.66, 19.31, 19.81, 19.57,\n"
@@ -390,7 +389,7 @@ def build_explorer_payload() -> dict[str, Any]:
         _make_case(
             case_id="aob_metro",
             short_title="IBM AOB · Compressor",
-            title="IBM AssetOpsBench metro_pump_1: oil temperature vs motor current (April 2020 leak week)",
+            title="IBM AssetOpsBench metro_pump_1: oil temperature vs motor current (April 2020)",
             left_name="Oil temperature",
             right_name="Motor current",
             left_raw=aob_met["oil_temperature_c"],
@@ -398,28 +397,28 @@ def build_explorer_payload() -> dict[str, Any]:
             labels=list(aob_met["labels"]),
             unit_a="°C",
             unit_b="A",
-            source_label="IBM AssetOpsBench shared IoT (UCI MetroPT-3, CC BY 4.0) · 2020-04-14 to 2020-04-21",
+            source_label="IBM AssetOpsBench shared IoT (UCI MetroPT-3, CC BY 4.0) · 2020-04-14 to 2020-04-19",
             report_href="industrial.html#case-metro",
             playground_href="industrial.html#role",
             window=24,
             step=4,
             n_disp=72,
-            badge=f"Whole-week r {met_r['pearson_r']:.2f} hides mid-week drop · Rolling 0.98 → 0.20",
+            badge=f"Overall r {met_r['pearson_r']:.2f} · Rolling 0.98 → 0.20",
             badge_tone="warn",
             hook=(
-                f"Whole-week Pearson r ({met_r['pearson_r']:.2f}) and five-score mean ({met_rep.component_mean:.2f}) look healthy across April 14–21. "
-                f"Scrub Layer 6 (Rolling Stability) to see coupling plunge from 0.98 to 0.20 across the April 18 air-leak regime shift."
+                f"Across April 14–19, Pearson r = {met_r['pearson_r']:.2f} and the five-score mean is {met_rep.component_mean:.2f}. "
+                "Compare 24-observation windows. Two timestamp gaps mean that the windows can span different durations."
             ),
             layer_notes={
-                "shape": "Whole-window normalized shape scores 0.80 because multi-day thermal and current envelopes rise together.",
-                "trend": "Smoothed 8-day trend scores 0.89 — concealing the sudden mid-week compressor air-leak transition.",
-                "spectral": "Spectral overlap is 0.70 as duty-cycle charging frequency shifts once air leakage forces continuous running.",
-                "derivative": "Step-to-step changes score 0.69 across the full week, masking brief decoupling intervals.",
-                "dtw": "Constrained DTW scores 0.68 across thermal inertia between motor current draw and oil heating.",
-                "rolling": "Key EchoTime discovery: 24-sample rolling windows drop from 0.98 down to 0.20, localizing the exact fault window for work-order triage.",
+                "shape": "Normalized shape similarity is 0.80 across all 120 readings.",
+                "trend": "The smoothed trends score 0.89 despite intervals of weaker agreement.",
+                "spectral": "Spectrum similarity is 0.70. Gaps make the frequency axis approximate in clock time.",
+                "derivative": "Successive changes score 0.69. Two steps span several hours.",
+                "dtw": "DTW similarity is 0.68 when local timing can vary.",
+                "rolling": "The lowest score (0.20) spans April 18 at 01:00 to April 19 at 00:00. Check equipment logs for possible causes.",
             },
             python_snippet=(
-                "# Measured trend + regime-break check via EchoTime rolling_similarity\n"
+                "# Synthetic example of a change in coupling. The plotted data are measured.\n"
                 "import numpy as np\n"
                 "from echotime import compare_series, rolling_similarity\n"
                 "t = np.arange(120, dtype=float)\n"
@@ -432,7 +431,7 @@ def build_explorer_payload() -> dict[str, Any]:
         _make_case(
             case_id="aob_motor",
             short_title="IBM AOB · Motor 4 kHz",
-            title="IBM AssetOpsBench motor_01: 4,096 Hz accelerometer windows under trigger phase offset",
+            title="IBM AssetOpsBench motor_01: 4,096 Hz accelerometer windows",
             left_name="Window A (0–39 ms)",
             right_name="Window B (500–539 ms)",
             left_raw=aob_mot["window_a_g"],
@@ -446,22 +445,22 @@ def build_explorer_payload() -> dict[str, Any]:
             window=32,
             step=4,
             n_disp=80,
-            badge=f"Lock-step Shape {mot_c['shape_similarity']:.2f} vs Intact Spectrum {mot_c['spectral_similarity']:.2f}",
+            badge=f"Lock-step Shape {mot_c['shape_similarity']:.2f} vs Spectrum {mot_c['spectral_similarity']:.2f}",
             badge_tone="good",
             hook=(
-                f"Unsynchronized 4,096 Hz capture windows collapse pointwise Raw Shape to {mot_c['shape_similarity']:.2f} (Pearson r = {mot_r['pearson_r']:.2f}). "
-                f"Layer 3 (Rhythm & Spectrum = {mot_c['spectral_similarity']:.2f}) confirms the motor's harmonic signature is intact — preventing a false teardown."
+                f"Shape similarity is {mot_c['shape_similarity']:.2f} across two short vibration windows. "
+                f"Their spectra are much closer ({mot_c['spectral_similarity']:.2f}). Check trigger timing and shaft speed before interpreting this difference."
             ),
             layer_notes={
-                "shape": "Pointwise Shape collapses to 0.02 because the two 39 ms accelerometer captures start at different shaft angles.",
-                "trend": "Zero-mean vibration envelope baseline remains stable across both windows (Slow Trend = 0.72).",
-                "spectral": "Diagnostic anchor: Spectrum scores 0.96, proving rotational frequency energy has not shifted into bearing fault sidebands.",
-                "derivative": "Sample-by-sample 4 kHz differences score 0.00 under phase offset, illustrating why raw waveform subtraction false-alarms.",
-                "dtw": "Banded DTW recovers to 0.56 across local oscillation peaks within the Sakoe-Chiba alignment band.",
-                "rolling": "Short 32-sample (7.8 ms) windows stay uniformly low in lock-step phase while spectral power stays steady.",
+                "shape": "Shape similarity is 0.02. A phase offset is one possible explanation.",
+                "trend": "The smoothed traces score 0.72 across these two windows.",
+                "spectral": "The spectra score 0.96. These short windows alone cannot establish bearing condition.",
+                "derivative": "First differences score 0.00 when rounded to two decimal places.",
+                "dtw": "DTW similarity is 0.55 when local shifts are allowed.",
+                "rolling": "Scores range from 0.15 to 0.35 across 32-sample windows.",
             },
             python_snippet=(
-                "# 4,096 Hz vibration phase-offset check: lock-step shape collapses while spectrum holds\n"
+                "# Synthetic example of a phase offset at 4,096 Hz\n"
                 "import numpy as np\n"
                 "from echotime import compare_series\n"
                 "t = np.arange(160, dtype=float) / 4096.0\n"
@@ -487,22 +486,22 @@ def build_explorer_payload() -> dict[str, Any]:
             window=24,
             step=4,
             n_disp=64,
-            badge=f"BMS jitter Shape {c6_c['shape_similarity']:.2f} vs Macro Trend {c6_c['trend_similarity']:.2f}",
+            badge=f"BMS Shape {c6_c['shape_similarity']:.2f} vs Macro Trend {c6_c['trend_similarity']:.2f}",
             badge_tone="cool",
             hook=(
-                f"Real 15-minute BMS polling jitter and switching spikes crush pointwise Shape to {c6_c['shape_similarity']:.2f} (r = {c6_r['pearson_r']:.2f}). "
-                f"EchoTime verifies shared shutdown Trend ({c6_c['trend_similarity']:.2f}) and Spectrum ({c6_c['spectral_similarity']:.2f}) while flagging missing packets."
+                f"Cooling tonnage and condenser flow have low pointwise similarity ({c6_c['shape_similarity']:.2f}). "
+                f"Compare the slower trends ({c6_c['trend_similarity']:.2f}) and spectra ({c6_c['spectral_similarity']:.2f}) over the same 96 readings."
             ),
             layer_notes={
-                "shape": "Pointwise Shape drops to 0.00 because sharp 15-minute BMS staging spikes and polling jitter (07:30:02) misalign single samples.",
-                "trend": "Slow Trend scores 0.82 — confirming Tonnage and Condenser Water Flow ramp down together into June 10 standby.",
-                "spectral": "Spectrum scores 0.70 across shared multi-hour building cooling cycles prior to standby transition.",
-                "derivative": "First differences score 0.00 due to quantized flow bursts and asynchronous sensor register updates.",
-                "dtw": "Elastic DTW lifts alignment from 0.00 to 0.59 by absorbing 15-to-30 minute BMS register polling offsets.",
-                "rolling": "Rolling similarity drops from 0.85 during active load tracking down to 0.14 once the chiller enters standby.",
+                "shape": "Shape similarity is 0.00. Compare the sharp peaks in the two channels.",
+                "trend": "Slow trend similarity is 0.82 across June 9–10.",
+                "spectral": "The frequency profiles score 0.70 over the full record.",
+                "derivative": "First differences score 0.00. Compare successive changes at 15-minute intervals.",
+                "dtw": "DTW similarity reaches 0.59. A flexible alignment alone cannot determine sensor clock offsets.",
+                "rolling": "The lowest 24-reading score is 0.14 from June 9 at 20:30 to June 10 at 02:15.",
             },
             python_snippet=(
-                "# BMS staging & polling-jitter check with EchoTime compare_series\n"
+                "# Synthetic example with a two-sample shift\n"
                 "import numpy as np\n"
                 "from echotime import compare_series\n"
                 "t = np.linspace(0, 1, 96)\n"

@@ -42,7 +42,8 @@ signals use `echotime-demo --open-browser` separately.
   before changing the browser constants. The examples read the packaged
   similarity lab states. Method illustrations come from the package and use
   English annotations from `content/atlas-copy.json`.
-- `explorer3d.py` calculates the five examples and generates the 3D lab markup.
+- `explorer3d.py` calculates the nine examples and generates the 3D lab markup.
+  Four use the public sensor excerpts in `assetops_data.py`.
   `assets/signal-scene.js` projects the curves, linked alignments and pick targets.
   `assets/explorer3d.js` controls the camera, scan, tour and themes, shared with
   `assets/hero-cube.js`. Append `?theme=light#explore-3d` or

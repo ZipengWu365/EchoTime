@@ -53,6 +53,12 @@ class Page(HTMLParser):
 files = list(site.rglob('*'))
 assert not any(f.is_symlink() or f.suffix in ('.log','.tar','.gz','.patch','.whl','.py','.env') for f in files)
 assert not (site/'CNAME').exists()
+# Keep the PyPI installation path visible, including when the legacy bundle is rebuilt.
+for filename_to_check in ('index.html', 'installation.html', 'releases.html'):
+    html = (site/filename_to_check).read_text()
+    assert 'pip install echotime' in html, filename_to_check
+    assert 'pip install https://github.com/' not in html, filename_to_check
+assert 'pip install --upgrade echotime' in (site/'installation.html').read_text()
 legacy = 'https://zipengwu.me/EchoTime/'
 original = locations(root/'data/old-map.xml')
 assert all(url.startswith(legacy) for url in original)

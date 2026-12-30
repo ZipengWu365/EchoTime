@@ -81,19 +81,17 @@ connects these experiments to the original papers.
 
 ## 60-second quickstart
 
-Use Python 3.10 or newer. The [0.18.0 wheel](https://github.com/ZipengWu365/EchoTime/releases/tag/v0.18.0)
-includes the tutorial data and runs without a C++ compiler. If
-[PyPI](https://pypi.org/project/echotime/) still lists 0.17.1, use the
-command below for a fresh install or an upgrade. Version 0.17.1 can fail
-at import. Once your index lists 0.18.0, `pip install echotime` also works
-in a new environment.
+Use Python 3.10 or newer. The [PyPI wheel](https://pypi.org/project/echotime/0.18.0/)
+includes the tutorial data and works without a C++ compiler. If you already
+have EchoTime installed, run `python -m pip install --upgrade echotime`
+and restart Python. This fixes the missing tutorial file in 0.17.1.
 
 See the [installation guide](INSTALLATION.md) for pandas, Parquet and
 native acceleration, and [release notes](CHANGELOG.md) for changes to
 time units and numerical conventions.
 
 ```bash
-python -m pip install --upgrade https://github.com/ZipengWu365/EchoTime/releases/download/v0.18.0/echotime-0.18.0-py3-none-any.whl
+pip install echotime
 python -c "import numpy as np; from echotime import compare_series; x=np.sin(np.linspace(0,8*np.pi,128)); y=np.sin(np.linspace(0,8*np.pi,128)+0.2); print(compare_series(x,y).to_summary_card_markdown())"
 ```
 

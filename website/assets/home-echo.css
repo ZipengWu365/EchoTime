@@ -221,6 +221,7 @@
   color: var(--ink);
 }
 .et-band p { font-size: 15px; color: var(--dim); margin: 0; }
+.et-band p a { text-decoration: underline; text-underline-offset: 0.18em; }
 .et-band > a {
   margin-left: auto;
   color: var(--blue);
