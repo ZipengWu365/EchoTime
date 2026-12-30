@@ -10,7 +10,8 @@ from playwright.sync_api import expect, sync_playwright
 def check_value(locator, expected, precision=0.0051):
     """Allow display rounding and compact units, but compare to the bundled observation."""
     text = locator.inner_text().replace(",", "").replace("−", "-")
-    match = re.search(r"(-?\d+(?:\.\d+)?)\s*([kKM])?", text)
+    # A standalone suffix abbreviates a number. The k in kW belongs to the unit.
+    match = re.search(r"(-?\d+(?:\.\d+)?)(?:\s*([kKM])\b)?", text)
     assert match, text
     value, suffix = match.groups()
     factor = {"k": 1e3, "K": 1e3, "M": 1e6}.get(suffix, 1)
