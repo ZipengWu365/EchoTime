@@ -42,6 +42,13 @@ signals use `echotime-demo --open-browser` separately.
   before changing the browser constants. The examples read the packaged
   similarity lab states. Method illustrations come from the package and use
   English annotations from `content/atlas-copy.json`.
+- `explorer3d.py` calculates the five examples and generates the 3D lab markup.
+  `assets/signal-scene.js` projects the curves, linked alignments and pick targets.
+  `assets/explorer3d.js` controls the camera, scan, tour and themes, shared with
+  `assets/hero-cube.js`. Append `?theme=light#explore-3d` or
+  `?theme=dark#explore-3d` to the homepage URL to preview either palette.
+  The spectrum has a separate bin cursor. The rolling mean is reported
+  separately from the five global similarity scores.
 - The local TimeInfra sphere marks share a motion control. The tab icon comes
   from EchoTime. The Inter license is included alongside the font.
 
@@ -61,6 +68,7 @@ Set `AXE` to a local axe-core script for the optional accessibility checks.
 python website/tests/browser.py chromium
 python website/tests/browser.py webkit
 python website/tests/browser.py firefox
+python website/tests/explorer3d.py chromium
 python website/tests/lab_browser.py "file://$PWD/website/site/index.html"
 ```
 

@@ -14,10 +14,8 @@ ROOT = Path(__file__).resolve().parent
 from original import BASE, export_original, article_list
 from explorer3d import (
     METHOD_FAMILIES,
-    explorer_3d_css,
     explorer_3d_data_json,
     explorer_3d_html,
-    explorer_3d_js,
 )
 
 REPO = ROOT.parent
@@ -113,11 +111,11 @@ def html_page(key, text, base, public, urls):
     title = 'EchoTime · Time series similarity in Python' if key=='index' else f'{title} · EchoTime'
     url = base + ('' if key=='index' else key+'.html')
     robots = 'index, follow, max-image-preview:large' if public else 'noindex,nofollow'
-    scripts = {'index':['lab','hero-cube','explorer3d-data','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
+    scripts = {'index':['lab','explorer3d-data','hero-cube','signal-scene','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
     scripts = ''.join(f'<script defer src="{urls[i + ".js"]}"></script>' for i in ['search','site']+scripts)
     styles = ['site.css']
     if key == 'index':
-        styles.extend(['lab.css', 'home-echo.css', 'explorer3d.css'])
+        styles.extend(['lab.css', 'home-echo.css', 'hero-instrument.css', 'explorer3d.css'])
     styles = ''.join(f'<link rel="stylesheet" href="{urls[name]}">' for name in styles)
     page = {'@type':'WebPage','name':title,'url':url,'description':description,
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
@@ -246,9 +244,7 @@ def build(site, public_base):
             src['url']=src['url'].replace(GIT+'/blob/main/',GIT+'/blob/'+PIN+'/')
     (assets/'catalog.js').write_text('window.echoCatalog = '+json.dumps(catalog,ensure_ascii=False)+';\n')
     (assets/'states.js').write_text('window.echoStates = '+(STATES).read_text()+';\n')
-    (assets/'explorer3d.css').write_text(explorer_3d_css())
     (assets/'explorer3d-data.js').write_text('window.echoExplorerData = '+explorer_3d_data_json()+';\n')
-    (assets/'explorer3d.js').write_text(explorer_3d_js()+'\n')
     bodies = {}
     for key,(title,description) in PAGES.items():
         body=(CONTENT/(key+'.html')).read_text()
