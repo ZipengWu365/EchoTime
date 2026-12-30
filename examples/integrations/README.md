@@ -1,9 +1,10 @@
 # EchoTime Agent & Workflow Integrations
 
 Lightweight, zero-extra-dependency integration examples showing how to connect
-EchoTime's explainable time-series comparison, multi-sensor attribution, rolling
-change-window localization, telemetry-quality caveats, and `SearchIndex` analog
-retrieval to external agent frameworks and industrial evaluation harnesses.
+EchoTime's explainable time-series comparison, scale/load-offset context,
+multi-sensor channel attribution, rolling change-window localization,
+missing/flatline telemetry guards, and `SearchIndex` analog retrieval to
+external agent frameworks and industrial evaluation harnesses.
 
 ## 1. Runnable MCP Server (`mcp_server_template.py`)
 
@@ -47,26 +48,39 @@ Example MCP stdio client configuration:
 }
 ```
 
-## 2. Industrial Sensor & Rubric-Aligned Verifier Demo (`industrial_sensor_agent_eval.py`)
+## 2. Industrial Diagnostic Catalog & 20-Control Verifier Suite (`industrial_sensor_agent_eval.py`)
 
-Demonstrates single-sensor and multi-sensor Chiller 6 telemetry evaluation
-(IoT observation pages and CSV file-pointer roundtrips), native pass/fail
-5-control verification (oracle pass, alternative valid pass, no-op fail,
-plausible wrong-sensor fail, and overconfident non-abstaining fail), and
-certified `SearchIndex` fault-analog lookup:
+Demonstrates an extensible catalog of single-sensor and multi-sensor industrial
+inspection angles across **HVAC chillers/AHUs**, **multi-rate hydraulic pumps**,
+and **high-frequency rotating machinery**:
+
+1. **Diurnal load masking slow condenser fouling** (`trend_drift_with_shared_rhythm`)
+2. **Control-loop / actuator lag vs. mechanical failure** (`timing_lag`)
+3. **Localized mid-horizon fault onset & maintenance window pinpointing** (`rolling_similarity.worst_window`)
+4. **Rotating-machinery bearing harmonic chatter vs. zero-mean baseline** (`rhythm_shift`)
+5. **Rotating-machinery trigger/phase jitter** (preventing false motor teardown)
+6. **Peer-unit load setpoint offset (60% vs. 90% load)** (`consistent_match` + `scale_context.proportional_load_offset`)
+7. **Multi-rate hydraulic pump cooler degradation masked in raw error by 2.5 kW motor power** (`ts_compare_sensors` channel attribution)
+8. **Silent BMS telemetry pathologies: packet dropouts & frozen Modbus registers** (`missing_fraction` + `stuck_or_flatline` failure-aware abstention)
+
+Includes a deterministic **4-case × 5-control = 20-control native `pass/fail` verifier**
+(oracle pass, alternative valid pass, no-op fail, plausible wrong-sensor fail,
+and overconfident wrong-mechanism / non-abstaining fail) with CSV file-pointer
+roundtrips and certified `SearchIndex` fault-analog retrieval:
 
 ```bash
 python examples/integrations/industrial_sensor_agent_eval.py
 python examples/integrations/industrial_sensor_agent_eval.py --json
 ```
 
-## 3. Quantitative Multi-Trial Benchmark (`industrial_eval_benchmark.py`)
+## 3. Quantitative 7-Regime Multi-Trial Benchmark (`industrial_eval_benchmark.py`)
 
-Reproducible CPU benchmark (default: 120 trials across 5 industrial telemetry
-regimes) comparing single-scalar Pearson `r`, pointwise z-shape, and EchoTime
-multi-lens + rolling + quality-aware evaluation across accuracy, timing-lag
-false-alarm rate, localized onset-window hit rate, failure-awareness abstention
-F1, latency, and JSON token footprint:
+Reproducible CPU benchmark (default: 168 trials across 7 industrial telemetry
+regimes, `seed=20261229`) comparing raw RMSE + stats (`0.363` accuracy),
+single-scalar Pearson `r` (`0.327`), charitable z-scored pointwise shape (`0.589`),
+and EchoTime multi-lens + rolling + scale/quality-aware evaluation (**`0.929`**
+7-class accuracy, `0.000` timing-lag and peer-load false-alarm rate, `1.000`
+localized onset-window hit rate, and `1.000` degraded/frozen-register abstention F1):
 
 ```bash
 python examples/integrations/industrial_eval_benchmark.py

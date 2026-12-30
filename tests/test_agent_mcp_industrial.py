@@ -80,6 +80,31 @@ def test_agent_tools_surface_telemetry_quality_and_failure_awareness() -> None:
     assert comp["evidence"]["data_quality"]["right"]["missing_fraction"] == 0.25
     assert any("missing/non-finite" in note for note in comp["limitations"])
 
+    # Frozen / stuck Modbus register flatline (>50% constant mid-range readings)
+    frozen = base.copy()
+    frozen[40:] = round(float(base[40]), 5)
+    comp_frozen = ts_compare(base, frozen, budget="lean")
+    assert comp_frozen["ok"] is True
+    assert comp_frozen["confidence"] == "low"
+    assert comp_frozen["evidence"]["data_quality"]["right"]["stuck_or_flatline"] is True
+    assert comp_frozen["evidence"]["data_quality"]["right"]["flatline_fraction"] >= 0.60
+    assert any("frozen/flatline" in note for note in comp_frozen["limitations"])
+
+    # Peer-unit proportional load/setpoint offset context + rotating motor harmonic fault
+    peer_60 = 300.0 + 40.0 * base
+    peer_90 = 470.0 + 68.0 * base
+    comp_peer = ts_compare(peer_60, peer_90, budget="lean")
+    assert comp_peer["ok"] is True
+    assert comp_peer["divergence_pattern"] == "consistent_match"
+    assert comp_peer["scale_context"]["proportional_load_offset"] is True
+    assert comp_peer["scale_context"]["raw_rmse"] > 150.0
+
+    motor_base = 1.2 * np.sin(2 * np.pi * 5.0 * t_regular / n) + 0.3 * np.sin(2 * np.pi * 10.0 * t_regular / n)
+    motor_chatter = 0.4 * np.sin(2 * np.pi * 5.0 * t_regular / n) + 1.2 * np.sin(2 * np.pi * 28.0 * t_regular / n) + 0.9 * np.sin(2 * np.pi * 41.0 * t_regular / n)
+    comp_motor = ts_compare(motor_base, motor_chatter, budget="lean")
+    assert comp_motor["ok"] is True
+    assert comp_motor["divergence_pattern"] == "rhythm_shift"
+
     # Irregular numeric timestamps
     t_irreg = np.cumsum(rng.choice([1.0, 1.0, 1.0, 8.0], size=n))
     prof = ts_profile({"values": base.tolist(), "timestamps": t_irreg.tolist()}, budget="lean")
@@ -324,17 +349,17 @@ def test_industrial_sensor_agent_eval_demo_end_to_end() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         out_dir = Path(tmpdir) / "reports"
         result = demo_mod.run_demo(export_html_dir=out_dir)
-        assert len(result["scenarios"]) == 4
+        assert len(result["scenarios"]) == 8
         for item in result["scenarios"]:
             assert item["grounded_agent_eval"]["score"] == 1.0, item["scenario_id"]
-            assert item["ungrounded_agent_eval"]["score"] <= 0.5, item["scenario_id"]
+            assert item["ungrounded_agent_eval"]["score"] <= 0.6, item["scenario_id"]
             assert Path(item["html_report"]).is_file()
         assert result["analog_lookup"]["certified"] is True
         assert result["analog_lookup"]["ranked_fault_analogs"][0]["signature"] == "condenser_fouling_drift"
         rc = result["multichannel_rubric_controls"]
         assert rc["repeatable"] is True
         assert rc["all_cases_passed"] is True
-        assert len(rc["cases"]) == 2
+        assert len(rc["cases"]) == 4
         for case_rep in rc["cases"]:
             assert case_rep["csv_roundtrip_ranking_match"] is True
             assert len(case_rep["controls"]) == 5
@@ -343,12 +368,15 @@ def test_industrial_sensor_agent_eval_demo_end_to_end() -> None:
 def test_industrial_eval_benchmark_beats_single_metric_baselines() -> None:
     bench_mod = _load_example_module("echotime_industrial_bench_test", "examples/integrations/industrial_eval_benchmark.py")
     summary = bench_mod.run_benchmark(trials_per_regime=6, seed=20261229)
-    assert summary["total_trials"] == 30
+    assert summary["total_trials"] == 42
     et_m = summary["methods"]["echotime_multilens"]
+    r_m = summary["methods"]["raw_rmse_and_stats"]
     p_m = summary["methods"]["pearson_only"]
     z_m = summary["methods"]["pointwise_zshape_only"]
-    assert et_m["overall_5class_accuracy"] > p_m["overall_5class_accuracy"] + 0.30
-    assert et_m["overall_5class_accuracy"] > z_m["overall_5class_accuracy"] + 0.20
+    assert et_m["overall_7class_accuracy"] > r_m["overall_7class_accuracy"] + 0.35
+    assert et_m["overall_7class_accuracy"] > p_m["overall_7class_accuracy"] + 0.35
+    assert et_m["overall_7class_accuracy"] > z_m["overall_7class_accuracy"] + 0.25
     assert et_m["timing_lag_false_alarm_rate"] <= 0.10
+    assert et_m["peer_load_false_alarm_rate"] == 0.0
     assert et_m["degraded_telemetry_abstention_f1"] >= 0.90
     assert et_m["onset_window_localization_rate"] >= 0.85

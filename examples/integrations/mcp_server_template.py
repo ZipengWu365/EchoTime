@@ -460,11 +460,17 @@ def ts_compare_sensors(
         left_miss = float((dq.get("left") or {}).get("missing_fraction", 0.0))
         right_miss = float((dq.get("right") or {}).get("missing_fraction", 0.0))
         max_miss = max(left_miss, right_miss)
+        left_flat = float((dq.get("left") or {}).get("flatline_fraction", 0.0))
+        right_flat = float((dq.get("right") or {}).get("flatline_fraction", 0.0))
+        max_flat = max(left_flat, right_flat)
+        stuck = bool((dq.get("left") or {}).get("stuck_or_flatline") or (dq.get("right") or {}).get("stuck_or_flatline"))
         irreg = bool((dq.get("left") or {}).get("irregular_timestamps") or (dq.get("right") or {}).get("irregular_timestamps"))
-        if max_miss > 0.05 or irreg:
+        if max_miss > 0.05 or irreg or stuck:
             degraded_sensors.append({
                 "sensor": name,
                 "missing_fraction": round(max_miss, 4),
+                "flatline_fraction": round(max_flat, 4),
+                "stuck_or_flatline": stuck,
                 "irregular_timestamps": irreg,
                 "confidence": comp.get("confidence"),
             })
@@ -481,8 +487,11 @@ def ts_compare_sensors(
             "strongest_divergence": comp.get("strongest_divergence"),
             "component_scores": comp.get("component_scores"),
             "reference_metrics": comp.get("reference_metrics"),
+            "scale_context": comp.get("scale_context"),
             "confidence": comp.get("confidence"),
             "missing_fraction": round(max_miss, 4),
+            "flatline_fraction": round(max_flat, 4),
+            "stuck_or_flatline": stuck,
             "irregular_timestamps": irreg,
             "regime_shift_detected": bool(rolling.get("regime_shift_detected")) if isinstance(rolling, dict) else False,
             "worst_window": rolling.get("worst_window") if isinstance(rolling, dict) else None,

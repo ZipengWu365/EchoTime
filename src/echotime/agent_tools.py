@@ -355,11 +355,31 @@ def _safe_timestamp_label(timestamps: Any | None, index: int) -> Any:
         return None
 
 
+def _longest_flatline_fraction(arr_1d: np.ndarray, tol: float = 1e-12) -> float:
+    finite = arr_1d[np.isfinite(arr_1d)]
+    n_fin = int(finite.size)
+    if n_fin < 2:
+        return 0.0
+    if n_fin >= 8 and float(np.std(finite)) <= tol:
+        return 1.0
+    same = np.abs(np.diff(finite)) <= tol
+    if not np.any(same):
+        return round(1.0 / n_fin, 4)
+    # Longest run of consecutive True entries in `same` (+1 sample for run length)
+    padded = np.concatenate(([False], same, [False]))
+    starts = np.flatnonzero(padded[1:] & ~padded[:-1])
+    stops = np.flatnonzero(~padded[1:] & padded[:-1])
+    max_run = int(np.max(stops - starts)) + 1 if starts.size else 1
+    return round(float(max_run) / float(n_fin), 4)
+
+
 def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "n_samples": None,
         "missing_count": 0,
         "missing_fraction": 0.0,
+        "flatline_fraction": 0.0,
+        "stuck_or_flatline": False,
         "irregular_timestamps": False,
     }
     try:
@@ -367,9 +387,31 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
         if arr.size:
             n_total = int(arr.size)
             n_missing = int(np.count_nonzero(~np.isfinite(arr)))
-            summary["n_samples"] = int(arr.shape[0]) if arr.ndim >= 1 else n_total
+            n_samples = int(arr.shape[0]) if arr.ndim >= 1 else n_total
+            summary["n_samples"] = n_samples
             summary["missing_count"] = n_missing
             summary["missing_fraction"] = round(n_missing / max(n_total, 1), 4)
+
+            if arr.ndim == 1:
+                max_flat = _longest_flatline_fraction(arr)
+                time_len = int(arr.size)
+            elif arr.ndim == 2:
+                norm_mat = _normalize_channel_layout(_as_matrix(arr))
+                time_len = int(norm_mat.shape[0])
+                summary["n_samples"] = time_len
+                max_flat = max(
+                    (_longest_flatline_fraction(norm_mat[:, col]) for col in range(norm_mat.shape[1])),
+                    default=0.0,
+                )
+            else:
+                time_len = int(arr.shape[1]) if arr.ndim >= 3 else n_samples
+                flat_view = arr.reshape(-1, time_len) if time_len > 1 and arr.size % time_len == 0 else arr.reshape(1, -1)
+                max_flat = max(
+                    (_longest_flatline_fraction(flat_view[row]) for row in range(min(flat_view.shape[0], 32))),
+                    default=0.0,
+                )
+            summary["flatline_fraction"] = round(float(max_flat), 4)
+            summary["stuck_or_flatline"] = bool(time_len >= 16 and max_flat >= 0.35)
     except Exception:
         pass
     if timestamps is not None:
@@ -382,6 +424,54 @@ def _data_quality_summary(value: Any, timestamps: Any | None = None) -> dict[str
         else:
             summary["irregular_timestamps"] = _is_irregular_sequence(timestamps)
     return summary
+
+
+def _compute_scale_context(
+    left_value: Any,
+    right_value: Any,
+    divergence_pattern: str,
+) -> dict[str, Any] | None:
+    try:
+        l_arr = np.asarray(left_value, dtype=float)
+        r_arr = np.asarray(right_value, dtype=float)
+        if l_arr.size == 0 or r_arr.size == 0:
+            return None
+        l_fin = l_arr[np.isfinite(l_arr)]
+        r_fin = r_arr[np.isfinite(r_arr)]
+        if l_fin.size < 2 or r_fin.size < 2:
+            return None
+        l_mean = float(np.mean(l_fin))
+        r_mean = float(np.mean(r_fin))
+        l_std = float(np.std(l_fin))
+        r_std = float(np.std(r_fin))
+        mean_offset = r_mean - l_mean
+        std_ratio = round(r_std / l_std, 4) if l_std > 1e-9 else None
+
+        raw_rmse: float | None = None
+        if l_arr.shape == r_arr.shape:
+            both = np.isfinite(l_arr) & np.isfinite(r_arr)
+            if int(np.count_nonzero(both)) >= 2:
+                raw_rmse = round(float(np.sqrt(np.mean((l_arr[both] - r_arr[both]) ** 2))), 4)
+
+        ref_scale = max(l_std, r_std, 1e-9)
+        level_shift_sigma = abs(mean_offset) / ref_scale
+        gain_shifted = std_ratio is not None and (std_ratio >= 1.30 or std_ratio <= (1.0 / 1.30))
+        proportional_load_offset = bool(
+            divergence_pattern == "consistent_match"
+            and (level_shift_sigma >= 1.25 or gain_shifted)
+        )
+        return {
+            "left_mean": round(l_mean, 4),
+            "right_mean": round(r_mean, 4),
+            "mean_offset": round(mean_offset, 4),
+            "left_std": round(l_std, 4),
+            "right_std": round(r_std, 4),
+            "std_ratio": std_ratio,
+            "raw_rmse": raw_rmse,
+            "proportional_load_offset": proportional_load_offset,
+        }
+    except Exception:
+        return None
 
 
 def _classify_divergence_pattern(
@@ -416,10 +506,23 @@ def _classify_divergence_pattern(
         and (trend <= 0.45 or ((spectral - trend) >= 0.30 and trend <= 0.62))
     ):
         return "trend_drift_with_shared_rhythm"
+    if (
+        np.isfinite(spectral)
+        and spectral <= 0.45
+        and (
+            (np.isfinite(shape) and shape >= 0.60)
+            or (
+                np.isfinite(trend)
+                and trend >= 0.55
+                and np.isfinite(deriv)
+                and deriv <= 0.38
+                and (not np.isfinite(best_lag) or best_lag < 0.68)
+            )
+        )
+    ):
+        return "rhythm_shift"
     if np.isfinite(trend) and np.isfinite(deriv) and trend >= 0.65 and deriv <= 0.40:
         return "local_shock_or_cumulative_trap"
-    if np.isfinite(shape) and np.isfinite(spectral) and shape >= 0.60 and spectral <= 0.45:
-        return "rhythm_shift"
     if max_score < 0.45:
         return "broad_structural_divergence"
     return "mixed_divergence"
@@ -661,6 +764,13 @@ def ts_profile(
         next_actions = [] if evidence_only else card["recommended_next_actions"][: (3 if budget == "lean" else 5)]
         limitations = _profile_limitations(profile)
         confidence = _confidence_from_reliability(float(profile.reliability.get("overall_score", 0.0)))
+        if quality["stuck_or_flatline"]:
+            limitations.insert(
+                0,
+                f"Input telemetry exhibits frozen/flatline segments ({quality['flatline_fraction'] * 100:.1f}% constant readings); verify stuck register or dead transducer before interpreting flat output as healthy stability.",
+            )
+            if quality["flatline_fraction"] >= 0.40:
+                confidence = "low"
         if quality["missing_fraction"] > 0.05:
             limitations.insert(
                 0,
@@ -846,8 +956,24 @@ def ts_compare(
             series_report.reference_metrics,
             float(series_report.similarity_score),
         )
+        scale_context = _compute_scale_context(left_mat, right_mat, divergence_pattern)
 
         limitations = list(series_report.notes[:3]) or ["Similarity is a summary and can hide local mismatches."]
+        if scale_context is not None and scale_context["proportional_load_offset"]:
+            limitations.insert(
+                0,
+                f"Normalized structural dynamics match closely under a raw level/gain offset (mean offset {scale_context['mean_offset']:+.3g}, std ratio {scale_context['std_ratio']}); verify operating load setpoint before flagging amplitude differences as faults.",
+            )
+        if left_quality["stuck_or_flatline"] or right_quality["stuck_or_flatline"]:
+            max_flat = max(left_quality["flatline_fraction"], right_quality["flatline_fraction"])
+            limitations.insert(
+                0,
+                f"Sensor telemetry exhibits frozen/flatline segments (up to {max_flat * 100:.1f}% constant readings); verify stuck register or dead transducer before interpreting divergence or flat stability.",
+            )
+            if not evidence_only:
+                next_actions.insert(0, "Verify sensor register freeze or dead transducer before acting on flatline telemetry.")
+            if max_flat >= 0.40:
+                confidence = "low"
         max_missing = max(left_quality["missing_fraction"], right_quality["missing_fraction"])
         if max_missing > 0.05:
             limitations.insert(
@@ -931,6 +1057,8 @@ def ts_compare(
         }
         if rolling_summary is not None:
             evidence["rolling_summary"] = rolling_summary
+        if scale_context is not None:
+            evidence["scale_context"] = scale_context
 
         factual_headline = (
             f"Evidence summary: overall similarity {float(series_report.similarity_score):.3f} ({divergence_pattern})."
@@ -976,6 +1104,8 @@ def ts_compare(
             payload["profile_similarity"] = float(profile_report.similarity_score)
         if rolling_summary is not None:
             payload["rolling_similarity"] = rolling_summary
+        if scale_context is not None:
+            payload["scale_context"] = scale_context
         return payload
     except Exception as exc:  # pragma: no cover - safety path only
         if not safe:
