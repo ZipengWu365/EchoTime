@@ -29,7 +29,7 @@
 <section id="explore-3d" class="et-section">
   <div class="et-band">
     <h2 id="decomposition-3d">Interactive 3D decomposition</h2>
-    <p>Inspect three industrial AssetOps sensor diagnostics and five public datasets across six structural views.</p>
+    <p>Inspect three simulated industrial signals and five examples from public datasets. Switch between six views of each comparison.</p>
     <a href="industrial.html">Industrial AssetOps catalog →</a>
   </div>
   <!--explorer3d-->
@@ -37,16 +37,16 @@
 
 <section id="industrial" class="et-section">
   <div class="et-band">
-    <h2 id="assetops">Industrial Asset Operations &amp; Agent Evaluation</h2>
-    <p>Seven recurring sensor-comparison blind spots where single-scalar tools mislead maintenance agents — paired with deterministic verification checks.</p>
-    <a href="industrial.html">Explore all 7 angles &amp; benchmark →</a>
+    <h2 id="assetops">Industrial sensor comparisons</h2>
+    <p>Two chillers can follow the same daily cycle while one gradually runs warmer. Which parts of a similarity report reveal the difference?</p>
+    <a href="industrial.html">Explore seven sensor checks →</a>
   </div>
-  <div class="et-ind-bench" aria-label="Industrial telemetry benchmark highlights">
-    <div><strong>92.9%</strong><span>7-regime diagnostic accuracy<small>vs 36.3% raw RMSE · 32.7% Pearson r</small></span></div>
-    <div><strong>0.0%</strong><span>Lag &amp; peer-load false alarms<small>vs 100% false alarms on lock-step rules</small></span></div>
-    <div><strong>100%</strong><span>Fault-onset window hit rate<small>rolling slices pinpoint log timestamps</small></span></div>
-    <div><strong>1.00 F1</strong><span>Missing &amp; flatline abstention<small>catches packet loss &amp; frozen Modbus registers</small></span></div>
-    <div><strong>20 / 20</strong><span>Native pass/fail rubric controls<small>continuously expanding AssetOps suite</small></span></div>
+  <div class="et-ind-bench" role="group" aria-label="How to read the simulated sensor comparisons">
+    <div><strong>24 h</strong><span>Load cycle<small>Compare the daily rhythm</small></span></div>
+    <div><strong>4 h</strong><span>Valve delay<small>Check the lag estimate</small></span></div>
+    <div><strong>88 h</strong><span>Pump change<small>Known onset in the simulation</small></span></div>
+    <div><strong>24 h</strong><span>Rolling window<small>Inspect the local response</small></span></div>
+    <div><strong>4 h</strong><span>Window step<small>Compare successive intervals</small></span></div>
   </div>
   <div class="et-ind-grid">
     <article class="et-ind-card">
@@ -55,7 +55,7 @@
         <span class="et-ind-tag">HVAC Chiller</span>
       </div>
       <h3><a href="industrial.html#angle-fouling" class="et-title-link">Condenser Fouling Under Daily Load</a></h3>
-      <p>24-hour occupancy cycles keep single-metric correlation high while heat-exchanger resistance creeps upward. EchoTime separates locked diurnal rhythm (<code>Spectral 0.99</code>) from upward thermal drift (<code>Trend 0.39</code>).</p>
+      <p>In this simulation, both chillers follow the daily load. One runs progressively warmer. The spectral score stays high while the trend score falls.</p>
       <div class="et-card-foot"><a href="industrial.html#angle-fouling">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="chiller_fouling">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
@@ -64,7 +64,7 @@
         <span class="et-ind-tag">AHU &amp; PID Loop</span>
       </div>
       <h3><a href="industrial.html#angle-lag" class="et-title-link">Actuator Lag vs. Hardware Failure</a></h3>
-      <p>A 4-hour damper or valve delay collapses pointwise agreement (<code>Shape 0.37</code>) and triggers false part replacement. Elastic alignment (<code>DTW 0.79</code>, <code>Best-lag r 0.99</code>) isolates retunable loop timing.</p>
+      <p>Delay a simulated valve response by four hours. Compare the pointwise shape score with the correlation after shifting the signals. Check the timestamps before interpreting a lag.</p>
       <div class="et-card-foot"><a href="industrial.html#angle-lag">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="ahu_valve_lag">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
@@ -72,8 +72,8 @@
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 23L15 21L27 23L39 21L51 22L57 9L66 17L75 7L85 16L95 8"/><rect x="53" y="4" width="42" height="26" rx="4" fill="#c98600" opacity=".16" stroke="none"/></svg>
         <span class="et-ind-tag">Compressor &amp; Pump</span>
       </div>
-      <h3><a href="industrial.html#angle-onset" class="et-title-link">Mid-Run Fault Onset Localization</a></h3>
-      <p>Whole-window averages smear a sudden step-fault across days of healthy runtime. Rolling similarity plunges from <code>0.92</code> to <code>0.10</code> to pinpoint the exact timestamp span for work-order audit.</p>
+      <h3><a href="industrial.html#angle-onset" class="et-title-link">When Did the Pump Signal Change?</a></h3>
+      <p>A full week of readings can hide a sudden change. Move the window along the pump traces. The lowest score can occur hours after the change begins.</p>
       <div class="et-card-foot"><a href="industrial.html#angle-onset">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="pump_onset">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
@@ -82,8 +82,8 @@
         <span class="et-ind-tag">Multi-Rate Hydraulic</span>
       </div>
       <h3><a href="industrial.html#angle-multirate" class="et-title-link">High-Wattage Scale Masking</a></h3>
-      <p>Normal ripple on a <code>2,480 W</code> drive motor contributes over <code>56%</code> of raw multivariate residual, hiding oil-cooler collapse (<code>40% → 17%</code>). Per-channel normalized lenses rank thermal and cooling drift first.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-multirate">Multi-sensor check →</a><a href="industrial.html#verifier">20-control matrix →</a></div>
+      <p>A motor measured in watts can dominate a distance that also includes temperatures. Compare each channel in its own units before deciding how to scale or combine the readings.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-multirate">Multi-sensor check →</a><a href="industrial.html#verifier">Review checklist →</a></div>
     </article>
     <article class="et-ind-card">
       <div class="et-ind-top">
@@ -91,7 +91,7 @@
         <span class="et-ind-tag">4 kHz Rotating Motor</span>
       </div>
       <h3><a href="industrial.html#angle-vibration" class="et-title-link">Bearing Harmonics vs. Phase Jitter</a></h3>
-      <p>Inner-race bearing chatter preserves a zero-mean envelope (<code>Trend 0.83</code>), whereas harmless tachometer phase offset drops pointwise <code>Shape</code> to <code>0.00</code>. Spectral and derivative lenses separate true sidebands from trigger lag.</p>
+      <p>A shifted trigger can displace every peak without changing the operating frequency. Inspect the spectrum for additional harmonics and compare the traces at a common shaft speed.</p>
       <div class="et-card-foot"><a href="industrial.html#angle-vibration">Vibration check →</a><a href="industrial.html#recipes">Python recipe →</a></div>
     </article>
     <article class="et-ind-card">
@@ -100,8 +100,8 @@
         <span class="et-ind-tag">Peer Units &amp; BMS</span>
       </div>
       <h3><a href="industrial.html#angle-telemetry" class="et-title-link">Load Setpoints &amp; Frozen Registers</a></h3>
-      <p>Peer chillers at 60% vs. 90% load inflate raw RMSE (<code>165+ tons</code>) despite <code>0.94+</code> structural match, while stuck mid-range Modbus registers pass <code>min/max</code> stats. EchoTime flags load offsets, dropouts, and flatlines automatically.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-load-offset">Load-offset check →</a><a href="industrial.html#angle-telemetry">Flatline guard →</a></div>
+      <p>Check the load settings before comparing chiller output. For an unusually flat temperature trace, inspect missing samples and repeated values alongside the controller log.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-load-offset">Load-offset check →</a><a href="industrial.html#angle-telemetry">Check for flatlines →</a></div>
     </article>
   </div>
 </section>

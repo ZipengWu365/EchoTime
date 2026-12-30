@@ -333,7 +333,7 @@ def build_explorer_payload() -> dict[str, Any]:
         _make_case(
             case_id="chiller_fouling",
             short_title="Chiller fouling",
-            title="Chiller 6 condenser approach temp: baseline vs slow tube fouling",
+            title="Condenser approach temperature with simulated drift",
             left_name="Healthy baseline",
             right_name="Fouling chiller",
             left_raw=chiller_base,
@@ -341,7 +341,7 @@ def build_explorer_payload() -> dict[str, Any]:
             labels=ind_labels,
             unit_a="°C",
             unit_b="°C",
-            source_label="Industrial AssetOps suite · 6-day hourly BMS telemetry (144 h)",
+            source_label="Synthetic chiller temperatures · 144 hourly samples",
             report_href="industrial.html#angle-fouling",
             playground_href="industrial.html#benchmark",
             window=24,
@@ -358,10 +358,11 @@ def build_explorer_payload() -> dict[str, Any]:
                 "trend": "Smoothed condenser approach temperature climbs steadily across all six days as tubes foul.",
                 "spectral": "Both curves share the same 24-hour and 12-hour building occupancy harmonics.",
                 "derivative": "Hour-to-hour load ramps remain aligned because cooling demand still drives short-term steps.",
-                "dtw": "Time warping cannot remove a steady vertical climb, ruling out a simple clock delay.",
+                "dtw": "Compare the aligned curves to see how much of the temperature difference remains.",
                 "rolling": "Each 24-hour window remains locally coherent while baseline temperature drifts higher.",
             },
             python_snippet=(
+                "# Simplified synthetic signals. The plotted cases include noise.\n"
                 "import numpy as np\n"
                 "from echotime import compare_series\n"
                 "h = np.arange(144, dtype=float)\n"
@@ -382,27 +383,28 @@ def build_explorer_payload() -> dict[str, Any]:
             labels=ind_labels,
             unit_a="°C",
             unit_b="°C",
-            source_label="Industrial AssetOps suite · Control-loop vs mechanical fault check",
+            source_label="Synthetic air-handler response · 144 hourly samples",
             report_href="industrial.html#angle-lag",
             playground_href="industrial.html#benchmark",
             window=24,
             step=4,
             n_disp=72,
-            badge=f"False shape alarm ({lag_c['shape_similarity']:.2f}) · Elastic DTW ({lag_c['dtw_similarity']:.2f})",
+            badge=f"Pointwise shape ({lag_c['shape_similarity']:.2f}) · Elastic DTW ({lag_c['dtw_similarity']:.2f})",
             badge_tone="good",
             hook=(
                 f"A 4-hour valve delay drops pointwise Shape to {lag_c['shape_similarity']:.2f} (Pearson r = {lag_r['pearson_r']:.2f}), "
-                f"while Elastic DTW ({lag_c['dtw_similarity']:.2f}) and Best-lag r ({lag_r['best_lag_pearson_r']:.2f}) isolate a retunable loop lag."
+                f"while Elastic DTW ({lag_c['dtw_similarity']:.2f}) and Best-lag r ({lag_r['best_lag_pearson_r']:.2f}) show closer agreement after alignment."
             ),
             layer_notes={
                 "shape": "Same-hour comparison drops sharply because every cooling peak arrives four hours late.",
-                "trend": "Neither series drifts upward over the six-day horizon, ruling out progressive fouling.",
+                "trend": "Neither simulated series includes a progressive drift over the six days.",
                 "spectral": "Fourier magnitudes match closely because the delayed loop runs at the same daily frequency.",
                 "derivative": "Unshifted hourly slopes disagree whenever one curve is still rising as the other turns down.",
                 "dtw": "Slanted amber alignment links reconnect each delayed peak across the four-hour offset.",
                 "rolling": "Window scores remain steady from day to day, matching a constant PID or valve lag.",
             },
             python_snippet=(
+                "# Simplified synthetic signals. The plotted cases include noise.\n"
                 "import numpy as np\n"
                 "from echotime import compare_series\n"
                 "h = np.arange(144, dtype=float)\n"
@@ -423,27 +425,28 @@ def build_explorer_payload() -> dict[str, Any]:
             labels=ind_labels,
             unit_a="kW",
             unit_b="kW",
-            source_label="Industrial AssetOps suite · Mid-horizon fault window localization",
+            source_label="Synthetic pump power · 144 hourly samples",
             report_href="industrial.html#angle-onset",
             playground_href="industrial.html#verifier",
             window=24,
             step=4,
             n_disp=72,
-            badge="Regime break at Day 4 16:00 · Rolling 0.92 → 0.08",
+            badge="Simulated change at Day 4 16:00 · 24-hour windows",
             badge_tone="warn",
             hook=(
                 f"Whole-window similarity ({onset_rep.similarity_score:.2f}, Pearson r = {onset_r['pearson_r']:.2f}) averages 88 healthy hours "
-                f"with a Day 4 afternoon compressor surge; the rolling layer pinpoints the exact maintenance window."
+                f"with a new oscillation from hour 88. Compare windows that overlap the change."
             ),
             layer_notes={
-                "shape": "Curves overlap closely through Day 4 morning and separate abruptly after hour 88.",
-                "trend": "A sudden +115 kW step increase on Day 4 pulls the smoothed trajectories apart.",
-                "spectral": "Post-fault 11-hour hunting oscillations introduce higher-frequency power absent from baseline.",
+                "shape": "Curves overlap closely through Day 4 morning and separate abruptly at hour 88.",
+                "trend": "A higher mean power level from Day 4 pulls the smoothed trajectories apart.",
+                "spectral": "After hour 88 an 11-hour oscillation replaces the previous daily pattern.",
                 "derivative": "Step-to-step power swings grow much larger once the unstable post-onset regime begins.",
                 "dtw": "Time warping aligns the first three days cleanly but breaks across the late power surge.",
-                "rolling": "Rolling scores stay above 0.90 until Day 4 and plunge below 0.15 across the fault interval.",
+                "rolling": "The first windows that overlap the change begin before hour 88. The lowest score may come later.",
             },
             python_snippet=(
+                "# Simplified synthetic signals. The plotted cases include noise.\n"
                 "import numpy as np\n"
                 "from echotime import rolling_similarity\n"
                 "h = np.arange(144, dtype=float)\n"
