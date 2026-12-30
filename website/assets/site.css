@@ -1,7 +1,7 @@
 @font-face{font-family:Inter;src:url('inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{
-  --ink:#162945;--dim:#4b617a;--muted:#55677c;--line:#dce3eb;--blue:#2554cc;
-  --accent:#2554cc;--paper:#f7f9fd;--ice:#edf3ff;--mono:ui-monospace,SFMono-Regular,Consolas,monospace
+  --ink:#171f3c;--dim:#505d76;--muted:#59647f;--line:#dce1ef;--blue:#3953a3;
+  --accent:#3953a3;--spark:#c98600;--paper:#fafbfe;--ice:#edf1fb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -19,7 +19,7 @@ input[type=search]{max-width:100%}
 input::placeholder{color:#617087}
 :focus-visible{outline:3px solid #395fe3;outline-offset:4px}
 ::selection{background:#ffe998;color:#10233f}
-.wrap{width:min(1220px,91%);margin-inline:auto}
+.wrap{width:min(1280px,91%);margin-inline:auto}
 .skip{position:absolute;top:-8em;left:1rem;padding:12px 18px;border-radius:6px;background:#fff;z-index:9}
 .skip:focus{top:10px}
 h1,h2,h3,p,figure{margin:0}
@@ -29,16 +29,21 @@ h2{font-weight:600;font-size:clamp(25px,2.3vw,32px);letter-spacing:-.043em}
 h3{font-weight:590;font-size:20px;letter-spacing:-.025em}
 code,pre,kbd{font-family:var(--mono)}
 code{font-size:.9em}
-.mast{border-bottom:1px solid var(--line);background:rgba(250,251,254,.95);backdrop-filter:blur(10px)}
-.mast-row,.brand,.actions,.mainlinks,.find,.repo,.hero,.cta,.parent,.foot,.foot>div,.foot nav,.query,.section-head{display:flex;align-items:center}
+.mast{position:sticky;top:0;z-index:12;border-bottom:1px solid var(--line);background:var(--paper)}
+.mast-row,.brand-lockup,.ti-brand,.brand,.actions,.mainlinks,.find,.repo,.hero,.cta,.parent,.foot,.foot>div,.foot nav,.query,.section-head{display:flex;align-items:center}
 .mast-row,.foot,.hero,.section-head{justify-content:space-between}
-.mast-row{min-height:78px;gap:28px}
+.mast-row{min-height:74px;gap:24px}
 .mast-row a,.foot a{color:inherit}
+.brand-lockup{gap:10px;min-width:0;flex-shrink:0}
+.ti-brand{gap:7px;font-size:18px;font-weight:650;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.ti-brand:hover,.brand:hover,.mainlinks a:hover,.repo:hover,.parent:hover{text-decoration:none}
+.ti-brand:hover{color:var(--blue)}
+.ti-brand picture,.ti-brand img{display:block;flex:none}
+.brand-divider{color:#b7c1d8;font-size:18px;font-weight:300;line-height:1;user-select:none}
 .brand{gap:9px;font-size:25px;letter-spacing:-.055em;font-weight:670;line-height:1}
-.brand:hover,.mainlinks a:hover,.repo:hover,.parent:hover{text-decoration:none}
 .brand b{font-weight:inherit;color:var(--blue)}
 .brand picture,.brand img{display:block}
-.brand img.et-logo{width:150px;height:auto}
+.brand img.et-logo{width:136px;height:auto}
 .mainlinks{gap:clamp(22px,2.35vw,37px);font-size:14.5px;color:#324761;font-weight:510}
 .mainlinks a{padding-block:27px 25px;border-bottom:2px solid transparent}
 .mainlinks a:is(:hover,[aria-current]),.foot a:hover,.motion:hover{color:var(--ink)}
@@ -155,7 +160,7 @@ pre{margin:0;white-space:pre;overflow:auto;tab-size:4;line-height:1.7;font-size:
  .recipe{display:block}.hero{padding:30px 0 24px}.start{gap:10px}.hero p{margin-top:9px}
 }
 @media(max-width:740px){
- .wrap{width:91%}.brand{font-size:22px;gap:6px}.brand img{width:34px;height:34px}.brand img.et-logo{width:124px;height:auto}
+ .wrap{width:91%}.brand-lockup{gap:7px}.ti-brand{font-size:15px;gap:5px}.ti-brand img{width:24px;height:24px}.brand-divider{font-size:15px}.brand{font-size:22px;gap:6px}.brand img{width:34px;height:34px}.brand img.et-logo{width:112px;height:auto}
  .mast-row{min-height:65px}.actions{gap:10px}.find{background:white;border:0;justify-content:center;min-width:35px;min-height:42px;padding:0}.find span{display:none}
  .hero{display:block;padding:26px 0 20px}.hero h1{font-size:clamp(32px,7.7vw,44px);line-height:1.07;text-wrap:pretty}
  .hero h1 em{white-space:nowrap}.hero p{font-size:15px;max-width:61ch}
@@ -168,6 +173,7 @@ pre{margin:0;white-space:pre;overflow:auto;tab-size:4;line-height:1.7;font-size:
  #mobile:not([hidden]){grid-template-columns:1fr 1fr}
 }
 @media(max-width:460px){
+ .ti-brand span{display:none}.brand-lockup{gap:6px}.brand img.et-logo{width:102px;height:auto}
  #mobile:not([hidden]){grid-template-columns:1fr 1fr;gap:0}
  #mobile div:nth-child(2){grid-row:span 2}.rail a{padding:8px;font-size:13px}.rail strong{margin-left:8px}
  .foot>div{flex-wrap:wrap}.foot{gap:17px}

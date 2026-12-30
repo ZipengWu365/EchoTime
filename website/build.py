@@ -74,7 +74,11 @@ def header(key):
     return f'''
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-row">
-<a class="brand" href="index.html" aria-label="EchoTime home"><img class="et-logo" src="assets/logo.png" alt="EchoTime" width="150" height="25"></a>
+<div class="brand-lockup">
+<a class="ti-brand" href="https://timeinfra.tech/" aria-label="TimeInfra portal" title="Part of TimeInfra"><picture><source srcset="assets/Sphere-Live.svg" media="(prefers-reduced-motion:no-preference)"><img src="assets/Sphere.svg" alt="" width="30" height="30"></picture><span>TimeInfra</span></a>
+<span class="brand-divider" aria-hidden="true">/</span>
+<a class="brand" href="index.html" aria-label="EchoTime home"><img class="et-logo" src="assets/logo.png" alt="EchoTime" width="136" height="23"></a>
+</div>
 <nav aria-label="Main" class="mainlinks">{nav}</nav>
 <div class="actions">
 <button class="find" aria-label="Search site" aria-keyshortcuts="Meta+k Control+k" type="button" hidden>{SEARCH}<span>Search</span><kbd>⌘ K</kbd></button>
@@ -180,7 +184,7 @@ def family_cards():
     for fam in METHOD_FAMILIES:
         n = counts.get(fam['key'], 0)
         cards.append(
-            f'<a href="atlas.html?family={fam["key"]}" class="et-path-card" style="--tone:{fam["tone"]}">'
+            f'<a href="atlas.html?family={fam["key"]}" class="et-path-card">'
             '<div class="et-path-top">'
             f'<svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{fam["svg"]}</svg>'
             f'<span class="et-path-right"><span class="et-count">{n}</span><span class="et-arrow" aria-hidden="true">↗</span></span></div>'

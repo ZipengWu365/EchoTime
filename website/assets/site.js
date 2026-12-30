@@ -9,7 +9,7 @@
   menu.onclick = () => setMenu(mobile.hidden);
   matchMedia('(max-width:930px)').addEventListener('change',()=>setMenu(false));
 
-  const icon = $('.brand source'), heroCanvas = $('#hero-canvas'), motion = $('.motion');
+  const icon = $('.ti-brand source, .brand source'), heroCanvas = $('#hero-canvas'), motion = $('.motion');
   const preference = matchMedia('(prefers-reduced-motion:reduce)');
   let motionActive = !preference.matches;
   function setMotion(active, broadcast = false) {

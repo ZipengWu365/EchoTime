@@ -1679,8 +1679,16 @@ def explorer_3d_js() -> str:
     canvas.height = Math.round(state.h * state.dpr);
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
   }}
-  window.addEventListener('resize', resize);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas.parentElement);
+  let resizeRaf = 0;
+  function scheduleResize() {{
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {{
+      resizeRaf = 0;
+      resize();
+    }});
+  }}
+  window.addEventListener('resize', scheduleResize);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(scheduleResize).observe(canvas.parentElement);
   resize();
 
   if (typeof IntersectionObserver !== 'undefined') {{

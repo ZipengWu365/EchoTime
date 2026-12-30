@@ -24,6 +24,15 @@
   </div>
 </div>
 
+<section id="explore-3d" class="et-section">
+  <div class="et-band">
+    <h2 id="decomposition-3d">Inside EchoTime · Interactive 3D Decomposition</h2>
+    <p>Pick a real-data case, drag to rotate smoothly, or click any slice to see how EchoTime splits two curves apart.</p>
+    <a href="guide/similarity-lab.html">Compare 11 rules in mechanism lab →</a>
+  </div>
+  <!--explorer3d-->
+</section>
+
 <section id="start" class="et-section">
   <div class="et-band">
     <h2>Start Here</h2>
@@ -36,7 +45,7 @@
       <div>
         <svg viewBox="0 0 310 74" role="img" aria-label="Two rising cumulative curves whose correlation is high even though local jumps differ">
           <path d="M8 58L44 48L82 40L122 29L162 22L204 16L252 12L300 9" fill="none" stroke="#d49200" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M8 60L32 34L66 26L110 21L168 18L228 16L300 15" fill="none" stroke="#2554cc" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <path d="M8 60L32 34L66 26L110 21L168 18L228 16L300 15" fill="none" stroke="#3953a3" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
           <text x="8" y="71">Both climb → r ≈ 0.94</text>
           <text x="204" y="71">Daily Δt ≈ 0.20</text>
         </svg>
@@ -68,15 +77,6 @@
   </div>
 </section>
 
-<section id="explore-3d" class="et-section">
-  <div class="et-band">
-    <h2 id="decomposition-3d">Inside EchoTime · Interactive 3D Decomposition</h2>
-    <p>Pick a real-data case, drag to rotate smoothly, or click any slice to see how EchoTime splits two curves apart.</p>
-    <a href="guide/similarity-lab.html">Compare 11 rules in mechanism lab →</a>
-  </div>
-  <!--explorer3d-->
-</section>
-
 <section id="method-families" class="et-section">
   <div class="et-band">
     <h2 id="families">Explore by Similarity Family</h2>
@@ -95,36 +95,36 @@
     <a href="library.html#cases">All six case studies →</a>
   </div>
   <div class="et-app-grid">
-    <article class="et-path-card" style="--tone:#a16207">
-      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 29C22 28 36 24 48 15C60 7 76 5 94 4"/><path opacity=".5" stroke-dasharray="3 4" d="M3 29C14 27 22 12 36 10C54 8 72 9 94 9"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+    <article class="et-app-cell">
+      <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 29C22 28 36 24 48 15C60 7 76 5 94 4"/><path stroke="#3953a3" opacity=".7" stroke-dasharray="3 4" d="M3 29C14 27 22 12 36 10C54 8 72 9 94 9"/></svg>
       <h3><a href="blog/github_breakout_analogs.html" class="et-title-link">AI &amp; Web Breakouts</a></h3>
       <p>Compare DeepSeek vs Threads cumulative pageviews and OpenClaw-style analogs without cumulative traps.</p>
       <small>Wikimedia · r 0.94 vs Δt 0.20</small>
       <div class="et-card-foot"><a href="blog/github_breakout_analogs.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="ai_attention">Inspect in 3D ↑</a></div>
     </article>
-    <article class="et-path-card" style="--tone:#b45628">
-      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 25L16 19L29 22L44 10L58 13L72 8L84 17L95 14"/><path opacity=".45" d="M3 28Q46 4 95 19"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+    <article class="et-app-cell">
+      <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 25L16 19L29 22L44 10L58 13L72 8L84 17L95 14"/><path stroke="#d49200" opacity=".75" d="M3 28Q46 4 95 19"/></svg>
       <h3><a href="blog/heatwave_vs_grid_load.html" class="et-title-link">Climate &amp; Heatwaves</a></h3>
       <p>Profile Phoenix vs Las Vegas daily max temperatures during the 2024 summer heatwave window.</p>
       <small>Open-Meteo · 62 days · Trend 0.92</small>
       <div class="et-card-foot"><a href="blog/heatwave_vs_grid_load.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="heatwave">Inspect in 3D ↑</a></div>
     </article>
-    <article class="et-path-card" style="--tone:#236a8c">
-      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 27L15 21L26 24L35 12L46 17L58 23L71 9L82 16L95 4"/><path opacity=".35" d="M15 14V29M35 6V18M58 14V28M71 4V17"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+    <article class="et-app-cell">
+      <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 27L15 21L26 24L35 12L46 17L58 23L71 9L82 16L95 4"/><path stroke="#d49200" opacity=".6" d="M15 14V29M35 6V18M58 14V28M71 4V17"/></svg>
       <h3><a href="blog/btc_vs_gold_under_shocks.html" class="et-title-link">Markets &amp; Macro</a></h3>
       <p>Inspect whole-window and rolling similarity between BTC price and VIX across 2024 shocks.</p>
       <small>FRED · 254 days · Rolling regimes</small>
       <div class="et-card-foot"><a href="blog/btc_vs_gold_under_shocks.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="btc_vix">Inspect in 3D ↑</a></div>
     </article>
-    <article class="et-path-card" style="--tone:#097969">
-      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24L11 9L19 24L27 9L35 24L43 9L51 24L59 9L67 24L75 9L83 24L91 9"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+    <article class="et-app-cell">
+      <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24L11 9L19 24L27 9L35 24L43 9L51 24L59 9L67 24L75 9L83 24L91 9"/><path stroke="#3953a3" opacity=".6" stroke-dasharray="3 3" d="M3 26L94 12"/></svg>
       <h3><a href="reports/weekly_website_traffic_report.html" class="et-title-link">Weekly Traffic</a></h3>
       <p>Separate shared 7-day weekday–weekend rhythm from slow drift in Python vs JavaScript pageviews.</p>
       <small>Wikimedia · Spectral 0.96 vs Trend 0.00</small>
       <div class="et-card-foot"><a href="reports/weekly_website_traffic_report.html">Report →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="py_js">Inspect in 3D ↑</a></div>
     </article>
-    <article class="et-path-card" style="--tone:#8051a1">
-      <div class="et-path-top"><svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25H16L21 7L26 25H44L48 12L52 25H69L75 5L81 25H94"/><circle cx="21" cy="7" r="2.5" fill="white"/><circle cx="75" cy="5" r="2.5" fill="white"/></svg><span class="et-arrow" aria-hidden="true">↗</span></div>
+    <article class="et-app-cell">
+      <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25H16L21 7L26 25H44L48 12L52 25H69L75 5L81 25H94"/><circle cx="21" cy="7" r="2.8" fill="#d49200" stroke="none"/><circle cx="75" cy="5" r="2.8" fill="#d49200" stroke="none"/></svg>
       <h3><a href="reports/irregular_patient_vitals_report.html" class="et-title-link">Irregular &amp; Events</a></h3>
       <p>Profile uneven timestamps, gaps, and burstiness in California &amp; Alaska earthquake streams.</p>
       <small>USGS · Event streams · 12 axes</small>
@@ -250,19 +250,19 @@ print(report.component_scores)</code></pre>
   <div class="et-practical">
     <a href="installation.html">
       <h3>Install 0.18.0 ↗</h3>
-      <p><strong>Portable wheel or source.</strong>Use the tested 0.18.0 GitHub release wheel while package indexes update, or opt into C++17 native kernels.</p>
+      <p><strong>Which wheel or native backend should I install?</strong>Use the tested 0.18.0 GitHub release wheel while package indexes update, or opt into C++17 native kernels from source.</p>
     </a>
     <a href="api.html">
       <h3>API Reference ↗</h3>
-      <p><strong>139 documented names.</strong>Browse Python signatures and source links for <code>compare_series</code>, <code>SearchIndex</code>, and <code>PreparedCollection</code>.</p>
+      <p><strong>Where are the exact signatures for <code>compare_series</code> and <code>SearchIndex</code>?</strong>Browse all 139 documented public names with Python signatures and revision-pinned source links.</p>
     </a>
     <a href="performance.html">
       <h3>Performance &amp; Search ↗</h3>
-      <p><strong>Certified &amp; fast batching.</strong>Pick a batch interface, budget memory, and inspect measured single- and multi-thread CPU timings.</p>
+      <p><strong>How fast does EchoTime batch thousands of time series?</strong>Pick a batch interface, budget memory, and inspect measured single- and multi-thread CPU timings.</p>
     </a>
     <a href="guide/agents.html">
       <h3>Agent Tools &amp; Local Demo ↗</h3>
-      <p><strong>MCP &amp; OpenAI schemas.</strong>Carry compact JSON envelopes across agents, or compare pasted CSV curves with <code>echotime-demo</code>.</p>
+      <p><strong>How do AI agents consume EchoTime verdicts safely?</strong>Use low-token MCP &amp; OpenAI schemas with structured evidence envelopes, or compare pasted CSV curves via <code>echotime-demo</code>.</p>
     </a>
   </div>
 </section>
