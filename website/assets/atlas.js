@@ -90,5 +90,10 @@
   }
   for (const input of [query,scope,family]) input.oninput=()=>{list.scrollTop=0;update();};
   window.addEventListener('hashchange',route);
+  const params = new URLSearchParams(location.search);
+  const initFam = params.get('family');
+  if (initFam && Object.hasOwn(labels, initFam)) family.value = initFam;
+  const initQ = params.get('q');
+  if (initQ) query.value = initQ;
   route();
 })();

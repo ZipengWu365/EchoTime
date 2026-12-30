@@ -1,4 +1,5 @@
 """Build the complete EchoTime site, including the original documentation."""
+from collections import Counter
 from html import escape as esc
 from pathlib import Path
 import argparse
@@ -10,6 +11,13 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 from original import BASE, export_original, article_list
+from explorer3d import (
+    METHOD_FAMILIES,
+    explorer_3d_css,
+    explorer_3d_data_json,
+    explorer_3d_html,
+    explorer_3d_js,
+)
 
 REPO = ROOT.parent
 DATA = ROOT / 'data'
@@ -66,7 +74,7 @@ def header(key):
     return f'''
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-row">
-<a class="brand" href="index.html" aria-label="EchoTime home"><picture><source media="(prefers-reduced-motion:no-preference)" srcset="assets/Sphere-Live.svg"><img src="assets/Sphere.svg" alt="" width="39" height="39"></picture><span>Echo<b>Time</b></span></a>
+<a class="brand" href="index.html" aria-label="EchoTime home"><img class="et-logo" src="assets/logo.png" alt="EchoTime" width="150" height="25"></a>
 <nav aria-label="Main" class="mainlinks">{nav}</nav>
 <div class="actions">
 <button class="find" aria-label="Search site" aria-keyshortcuts="Meta+k Control+k" type="button" hidden>{SEARCH}<span>Search</span><kbd>⌘ K</kbd></button>
@@ -81,7 +89,7 @@ def footer():
     return f'''<footer class="foot wrap">
 <div><a href="https://timeinfra.tech/" class="parent"><img width="29" height="29" src="assets/Sphere.svg" alt="">TimeInfra</a>
 <span>Maintained by <a href="https://zipengwu.me/">Zipeng Wu</a> and <a href="about.html#maintainers">Jiajun Chen</a></span></div>
-<nav aria-label="Project"><a href="about.html">About</a><a href="research.html#citation">Cite EchoTime</a><a href="releases.html">Releases</a><a href="https://pypi.org/project/echotime/">PyPI {UP}</a><a href="{GIT}">GitHub {UP}</a><button type="button" class="motion" hidden>Pause logo</button></nav></footer>'''
+<nav aria-label="Project"><a href="about.html">About</a><a href="research.html#citation">Cite EchoTime</a><a href="releases.html">Releases</a><a href="https://pypi.org/project/echotime/">PyPI {UP}</a><a href="{GIT}">GitHub {UP}</a><button type="button" class="motion" hidden>Pause motion</button></nav></footer>'''
 
 def cover(text, key):
     if key == 'index':
@@ -100,9 +108,9 @@ def html_page(key, text, base, public):
     title = 'EchoTime · Time series similarity in Python' if key=='index' else f'{title} · EchoTime'
     url = base + ('' if key=='index' else key+'.html')
     robots = 'index, follow, max-image-preview:large' if public else 'noindex,nofollow'
-    scripts = {'index':['lab'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
+    scripts = {'index':['lab','hero-cube','explorer3d-data','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
     scripts = ''.join(f'<script defer src="assets/{i}.js"></script>' for i in ['search','site']+scripts)
-    extra = '<link rel="stylesheet" href="assets/lab.css">' if key=='index' else ''
+    extra = '<link rel="stylesheet" href="assets/lab.css"><link rel="stylesheet" href="assets/home-echo.css"><link rel="stylesheet" href="assets/explorer3d.css">' if key=='index' else ''
     page = {'@type':'WebPage','name':title,'url':url,'description':description,
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
     graph = [page, {'@type':'WebSite','@id':base+'#website','url':base,'name':'EchoTime'},
@@ -166,6 +174,23 @@ def method_list(search):
         result.append(f'<a href="{target}">{esc(name)}</a>')
     return ''.join(result)
 
+def family_cards():
+    counts = Counter(m['family'] for m in ATLAS)
+    cards = []
+    for fam in METHOD_FAMILIES:
+        n = counts.get(fam['key'], 0)
+        cards.append(
+            f'<a href="atlas.html?family={fam["key"]}" class="et-path-card" style="--tone:{fam["tone"]}">'
+            '<div class="et-path-top">'
+            f'<svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{fam["svg"]}</svg>'
+            f'<span class="et-path-right"><span class="et-count">{n}</span><span class="et-arrow" aria-hidden="true">↗</span></span></div>'
+            f'<h3>{esc(fam["title"])}</h3>'
+            f'<p>{esc(fam["desc"])}</p>'
+            f'<small>{esc(fam["examples"])}</small>'
+            '</a>'
+        )
+    return ''.join(cards)
+
 def miniatures(text):
     raw = json.loads((STATES).read_text())
     data, pool = raw['data'],raw['arrays']
@@ -213,12 +238,18 @@ def build(site, public_base):
             src['url']=src['url'].replace(GIT+'/blob/main/',GIT+'/blob/'+PIN+'/')
     (assets/'catalog.js').write_text('window.echoCatalog = '+json.dumps(catalog,ensure_ascii=False)+';\n')
     (assets/'states.js').write_text('window.echoStates = '+(STATES).read_text()+';\n')
+    (assets/'explorer3d.css').write_text(explorer_3d_css())
+    (assets/'explorer3d-data.js').write_text('window.echoExplorerData = '+explorer_3d_data_json()+';\n')
+    (assets/'explorer3d.js').write_text(explorer_3d_js()+'\n')
     for key,(title,description) in PAGES.items():
         body=(CONTENT/(key+'.html')).read_text()
         if key=='library':
             body=body.replace('<!--articles-->',article_list(site))
         if key=='index':
-            body=miniatures(body).replace('<!--lab-->',(CONTENT/'lab.html').read_text())
+            body=(miniatures(body)
+                  .replace('<!--explorer3d-->', explorer_3d_html())
+                  .replace('<!--method-families-->', family_cards())
+                  .replace('<!--lab-->', (CONTENT/'lab.html').read_text()))
         if key=='api':
             body += api_table(search)
         if key=='atlas':
