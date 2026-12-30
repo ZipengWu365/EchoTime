@@ -5,7 +5,7 @@
   box-sizing:border-box; width:100%; background:white; color:var(--et-ink);
   border:1px solid var(--et-rule); border-radius:16px; overflow:hidden;
   font:inherit; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums;
-  scroll-margin-top:90px; text-align:left;
+  text-align:left;
 }
 #lab *, #lab *::before, #lab *::after { box-sizing:border-box; }
 #lab [hidden] {display:none!important}
@@ -23,7 +23,7 @@
 #lab .et-top, #lab .et-bar { justify-content:space-between; }
 #lab .et-top { padding:0 var(--et-gutter); border-bottom:1px solid var(--et-rule); }
 #lab .et-nav { gap:clamp(20px,2.35vw,36px); }
-#lab .et-nav button { font-weight:550; font-size:14px; color:var(--et-sub); min-height:54px; position:relative; scroll-margin-top:90px; }
+#lab .et-nav button { font-weight:550; font-size:14px; color:var(--et-sub); min-height:54px; position:relative; }
 #lab .et-nav button[aria-selected="true"], #lab .et-nav button:hover { color:var(--et-active); }
 #lab .et-nav button[aria-selected="true"]::after {
   content:""; height:3px; position:absolute; inset:auto 0 -1px; background:var(--et-blue); border-radius:3px 3px 0 0;

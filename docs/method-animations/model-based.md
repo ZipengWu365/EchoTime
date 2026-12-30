@@ -1,6 +1,6 @@
 # Fitted dynamics and models / 动力学与模型
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -19,7 +19,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Autoregressive-coefficient distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/ar_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/ar_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-ar_distance)
+[Static image](../../src/echotime/data/method_animations/media/ar_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-ar_distance)
 
 Fit a separately centered AR(2) model by conditional least squares to each short input, then compare the two lag coefficients. The distance describes this specified fitted linear recurrence. Mean level and innovation variance are excluded from the coefficient vector in this example.
 
@@ -90,7 +90,7 @@ z_t = phi_1*z_(t-1)+phi_2*z_(t-2)+e_t; d=||phi_x-phi_y||_2
 
 ![AR log-spectrum distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/ar_spectrum_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/ar_spectrum_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_spectrum_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-ar_spectrum_distance)
+[Static image](../../src/echotime/data/method_animations/media/ar_spectrum_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_spectrum_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-ar_spectrum_distance)
 
 Fit the same centered AR(2) model to each input and evaluate its implied spectrum on 17 shared frequencies. The animation compares natural-log spectra with Euclidean distance. The two final fits are stable; their fitted residual variances are included, so both spectral shape and power level affect the score.
 
@@ -183,7 +183,7 @@ S(w)=sigma^2/|1-sum_(j=1)^2 phi_j exp(-ijw)|^2; d=||log S_x-log S_y||_2
 
 ![Symmetric AR cross-prediction error: four-stage numerical explanation](../../src/echotime/data/method_animations/media/ar_prediction_error_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/ar_prediction_error_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_prediction_error_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-ar_prediction_error_distance)
+[Static image](../../src/echotime/data/method_animations/media/ar_prediction_error_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ar_prediction_error_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-ar_prediction_error_distance)
 
 Fit centered AR(2) models, apply the x model to y and the y model to x, then average their one-step mean-squared errors. This measures compatibility under a specified predictive model and centering convention. Even a self-comparison can remain positive because fitted innovations are not zero.
 
@@ -254,7 +254,7 @@ d = (mean((y_centered-A_y phi_x)^2)+mean((x_centered-A_x phi_y)^2))/2
 
 ![Discretized Markov-transition distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/markov_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/markov_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/markov_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-markov_distance)
+[Static image](../../src/echotime/data/method_animations/media/markov_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/markov_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-markov_distance)
 
 Map observations to three shared value states and count consecutive state transitions. Row-normalized count matrices describe the next-state distribution conditional on the current state. Compare these matrices by Frobenius distance. This illustrates a specified first-order discretization, without establishing that either signal is generated by a Markov chain.
 
@@ -345,7 +345,7 @@ P_ij = count(s_t=i,s_(t+1)=j) / count(s_t=i); d=||P_x-P_y||_F
 
 ![Linear-trend model distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/linear_trend_model_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/linear_trend_model_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/linear_trend_model_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-linear_trend_model_distance)
+[Static image](../../src/echotime/data/method_animations/media/linear_trend_model_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/linear_trend_model_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-linear_trend_model_distance)
 
 Fit an ordinary least-squares line to each series on the sample-index axis. Compare the intercept, slope and population standard deviation of residuals. This is EchoTime's three-coordinate trend description; it retains overall direction and unexplained variation while compressing local structure. Euclidean distance retains differences in both vector scale and coordinates.
 

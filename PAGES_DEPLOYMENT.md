@@ -1,27 +1,44 @@
-# Publishing the EchoTime site
+# Publishing EchoTime on TimeInfra
 
-The [Pages workflow](.github/workflows/pages.yml) builds the site from the
-Python package, public articles and [website sources](website/README.md).
-A push to `main` runs tests, exports both sets of pages to `_site/`, checks
-links and runs the Python examples before uploading that directory.
+[TimeInfra](https://timeinfra.tech/echotime/) serves EchoTime from its
+`/echotime/` directory. This repository owns the Python package, articles,
+[interactive site](website/README.md) and redirects for old bookmarks.
 
-The canonical base is https://zipengwu.me/EchoTime/. Keep the existing
-project path when updating examples. The original home is at
-[classic.html](https://zipengwu.me/EchoTime/classic.html). All guide, playground,
-article, blog, report and reference URLs remain in place. The root domain
-controls robots.txt. If the site moves, update the package URLs, sitemap,
-manifest scope, old bookmarks and the personal site's article catalog together.
+## Release order
+
+1. Build from a clean EchoTime commit with the package installed from that
+   revision. Run the checks in [the site guide](website/README.md), then run
+   `python website/provenance.py _site "$(git rev-parse HEAD)" ZipengWu365/EchoTime`.
+2. Use the [TimeInfra publisher](https://github.com/ZipengWu365/TimeInfra)
+   to pin the reviewed files in `portal/documents.json` and merge their
+   sitemap entries into `portal/static/sitemap.xml`. Keep the root CNAME,
+   robots.txt and .nojekyll in TimeInfra. Verify the public build, publish
+   the TimeInfra Pages branch and check the live publication record, asset
+   URLs, sitemap and old guide paths over HTTPS.
+3. Push the matching EchoTime commit to main. The [Pages workflow](.github/workflows/pages.yml)
+   rebuilds and tests the site, then deploys only the compatibility bundle
+   on the former host. A push here alone cannot update the TimeInfra branch.
+   Check that the two publication records agree on the source revision and
+   canonical sitemap hash.
+
+Each old HTML address points to its page on TimeInfra. JavaScript preserves
+the query and fragment, including `?theme=dark#explore-3d`. A zero-delay
+refresh and a visible link work without JavaScript. Keep direct downloads
+available and unknown paths as 404s. The old sitemap lists old addresses for
+recrawling. The [root sitemap](https://timeinfra.tech/sitemap.xml) and
+[EchoTime sitemap](https://timeinfra.tech/echotime/sitemap.xml) list the
+new canonical URLs. The original homepage remains at
+[classic.html](https://timeinfra.tech/echotime/classic.html).
 
 Use `echotime --export-pages DIRECTORY` for the original standalone bundle.
 Use the website builder for a complete local preview.
 
-## Automatic article publication
+## Adding an article
 
-Add or edit a public Markdown article at `docs/articles/<filename>.md`, then
-push it to `main`. The Pages workflow rebuilds the reading bundle before
-installing/exporting EchoTime; no generated HTML needs to be committed for a
-new article. The filename determines its stable address:
-`https://zipengwu.me/EchoTime/articles/<filename>.html`.
+Add or edit a public Markdown file under `docs/articles/`. The builder reads
+the Markdown directly. Follow the release order above to publish it. The
+filename determines its stable address, for example
+`https://timeinfra.tech/echotime/articles/<filename>.html`.
 
 Include one `#` heading and, optionally, simple metadata at the top:
 

@@ -1,6 +1,6 @@
 # EchoTime website
 
-The [live site](https://zipengwu.me/EchoTime/) combines the Python package's
+The [live site](https://timeinfra.tech/echotime/) combines the Python package's
 original static pages with the interactive comparison and guides in this
 directory. Build from the repository root with Python 3.10 or newer and Node
 on your path. A clean virtual environment keeps the installed package and
@@ -42,6 +42,13 @@ signals use `echotime-demo --open-browser` separately.
   before changing the browser constants. The examples read the packaged
   similarity lab states. Method illustrations come from the package and use
   English annotations from `content/atlas-copy.json`.
+- `explorer3d.py` calculates the five examples and generates the 3D lab markup.
+  `assets/signal-scene.js` projects the curves, linked alignments and pick targets.
+  `assets/explorer3d.js` controls the camera, scan, tour and themes, shared with
+  `assets/hero-cube.js`. Append `?theme=light#explore-3d` or
+  `?theme=dark#explore-3d` to the homepage URL to preview either palette.
+  The spectrum has a separate bin cursor. The rolling mean is reported
+  separately from the five global similarity scores.
 - The local TimeInfra sphere marks share a motion control. The tab icon comes
   from EchoTime. The Inter license is included alongside the font.
 
@@ -61,6 +68,7 @@ Set `AXE` to a local axe-core script for the optional accessibility checks.
 python website/tests/browser.py chromium
 python website/tests/browser.py webkit
 python website/tests/browser.py firefox
+python website/tests/explorer3d.py chromium
 python website/tests/lab_browser.py "file://$PWD/website/site/index.html"
 ```
 
@@ -68,11 +76,14 @@ The Pages workflow uses a new output directory for each build. To test the
 same configuration locally without deploying, use
 
 ```sh
-python website/build.py --public-base https://zipengwu.me/EchoTime/ --out _site
+python website/build.py --public-base https://timeinfra.tech/echotime/ --out _site
 python website/tests/static.py _site
+python website/tests/seo.py _site
+python website/legacy.py _site _legacy
 ```
 
-Only the Pages workflow uploads the output. It also records the deployed
+Publish the reviewed site on TimeInfra before updating the previous domain.
+Follow the [release order](../PAGES_DEPLOYMENT.md) to record the deployed
 commit, documented software revision, article catalog hash and sitemap hash
 in `publication-source.json`. Never place experiment logs, credentials or
 private recordings in the publishing tree.

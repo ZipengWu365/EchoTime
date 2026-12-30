@@ -1,8 +1,10 @@
 """Build the complete EchoTime site, including the original documentation."""
+from collections import Counter
 from html import escape as esc
 from pathlib import Path
 import argparse
 import csv
+import hashlib
 import json
 import re
 import shutil
@@ -10,6 +12,11 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 from original import BASE, export_original, article_list
+from explorer3d import (
+    METHOD_FAMILIES,
+    explorer_3d_data_json,
+    explorer_3d_html,
+)
 
 REPO = ROOT.parent
 DATA = ROOT / 'data'
@@ -26,10 +33,11 @@ ATLAS = json.loads((ANIMATIONS/'catalog.json').read_text())['methods']
 FAMILIES = {'native':'Report components', 'lock-step':'Pointwise', 'sliding':'Shifts', 'elastic':'Elastic',
             'feature-based':'Features', 'model-based':'Models', 'kernel':'Kernels', 'embedding':'Embeddings'}
 PAGES = {
- 'index': ('EchoTime', 'Use EchoTime to compare time series in Python. Change the amplitude, timing or frequency of a signal and see how each distance responds.'),
+ 'index': ('EchoTime', 'Compare time series and datasets in Python with EchoTime. Explore shape, trend, rhythm and alignment in 3D, then reproduce the comparison in code.'),
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
  'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
+ 'industrial': ('Industrial diagnostics', 'Compare simulated sensor signals from chillers, valves and pumps. Examine drift, time lags, scaling and missing readings in seven examples.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),
  'metrics': ('Similarity metrics', 'Choose between absolute error, time warping, global shifts and spectral distances.'),
  'datasets': ('Dataset comparison', 'Compare profiles of multivariate time series and identify which temporal properties differ.'),
@@ -43,7 +51,7 @@ PAGES = {
  'releases': ('Release notes', 'Check changes to installation, search and numerical results across EchoTime releases.'),
  'about': ('About EchoTime', 'Research motivation, related TimeInfra tools, maintenance and contributions.'),
 }
-SECTIONS = {'Start here':['getting-started','installation','local_demo'], 'Analysis':['guide','metrics','datasets','tutorials','examples','atlas','library'],
+SECTIONS = {'Start here':['getting-started','installation','local_demo'], 'Analysis':['industrial','guide','metrics','datasets','tutorials','examples','atlas','library'],
             'Reference':['api','performance','research','releases','about']}
 MAIN = [('getting-started','Documentation'), ('examples','Examples'),('atlas','Methods'),('api','API'),('research','Research'),('library','Library')]
 SEARCH = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg>'
@@ -66,7 +74,11 @@ def header(key):
     return f'''
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-row">
-<a class="brand" href="index.html" aria-label="EchoTime home"><picture><source media="(prefers-reduced-motion:no-preference)" srcset="assets/Sphere-Live.svg"><img src="assets/Sphere.svg" alt="" width="39" height="39"></picture><span>Echo<b>Time</b></span></a>
+<div class="brand-lockup">
+<a class="ti-brand" href="https://timeinfra.tech/" aria-label="TimeInfra portal" title="Part of TimeInfra"><picture><source srcset="assets/Sphere-Live.svg" media="(prefers-reduced-motion:no-preference)"><img src="assets/Sphere.svg" alt="" width="30" height="30"></picture><span>TimeInfra</span></a>
+<span class="brand-divider" aria-hidden="true">/</span>
+<a class="brand" href="index.html" aria-label="EchoTime home"><img class="et-logo" src="assets/logo.png" alt="EchoTime" width="136" height="23"></a>
+</div>
 <nav aria-label="Main" class="mainlinks">{nav}</nav>
 <div class="actions">
 <button class="find" aria-label="Search site" aria-keyshortcuts="Meta+k Control+k" type="button" hidden>{SEARCH}<span>Search</span><kbd>⌘ K</kbd></button>
@@ -81,7 +93,7 @@ def footer():
     return f'''<footer class="foot wrap">
 <div><a href="https://timeinfra.tech/" class="parent"><img width="29" height="29" src="assets/Sphere.svg" alt="">TimeInfra</a>
 <span>Maintained by <a href="https://zipengwu.me/">Zipeng Wu</a> and <a href="about.html#maintainers">Jiajun Chen</a></span></div>
-<nav aria-label="Project"><a href="about.html">About</a><a href="research.html#citation">Cite EchoTime</a><a href="releases.html">Releases</a><a href="https://pypi.org/project/echotime/">PyPI {UP}</a><a href="{GIT}">GitHub {UP}</a><button type="button" class="motion" hidden>Pause logo</button></nav></footer>'''
+<nav aria-label="Project"><a href="about.html">About</a><a href="research.html#citation">Cite EchoTime</a><a href="releases.html">Releases</a><a href="https://pypi.org/project/echotime/">PyPI {UP}</a><a href="{GIT}">GitHub {UP}</a><button type="button" class="motion" hidden>Pause motion</button></nav></footer>'''
 
 def cover(text, key):
     if key == 'index':
@@ -95,20 +107,41 @@ def cover(text, key):
         return f'<main id="main" class="wrap wide {key}">{body}</main>'
     return f'<main id="main" class="wrap doc"><nav class="rail" aria-label="Documentation">{sidebar(key)}</nav>{body}</main>'
 
-def html_page(key, text, base, public):
+def html_page(key, text, base, public, urls):
     title, description = PAGES[key]
-    title = 'EchoTime · Time series similarity in Python' if key=='index' else f'{title} · EchoTime'
+    titles = {
+        'index': 'EchoTime · Explainable time series similarity in Python',
+        'installation': 'Install EchoTime for Python',
+        'industrial': 'Industrial sensor time series comparison · EchoTime',
+        'guide': 'Time series comparison in Python · EchoTime user guide',
+        'api': 'EchoTime Python API reference',
+        'metrics': 'Choosing a time series similarity metric · EchoTime',
+        'examples': 'Interactive time series distance examples · EchoTime',
+        'atlas': 'Time series similarity method atlas · EchoTime',
+        'datasets': 'Comparing time series datasets · EchoTime',
+        'about': 'About EchoTime and TimeInfra',
+    }
+    title = titles.get(key, f'{title} · EchoTime')
     url = base + ('' if key=='index' else key+'.html')
     robots = 'index, follow, max-image-preview:large' if public else 'noindex,nofollow'
-    scripts = {'index':['lab'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
-    scripts = ''.join(f'<script defer src="assets/{i}.js"></script>' for i in ['search','site']+scripts)
-    extra = '<link rel="stylesheet" href="assets/lab.css">' if key=='index' else ''
-    page = {'@type':'WebPage','name':title,'url':url,'description':description,
+    scripts = {'index':['lab','explorer3d-data','hero-cube','signal-scene','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
+    scripts = ''.join(f'<script defer src="{urls[i + ".js"]}"></script>' for i in ['search','site']+scripts)
+    styles = ['site.css']
+    if key == 'index':
+        styles.extend(['lab.css', 'home-echo.css', 'hero-instrument.css', 'explorer3d.css'])
+    styles = ''.join(f'<link rel="stylesheet" href="{urls[name]}">' for name in styles)
+    page = {'@type':'WebPage','@id':url+'#webpage','name':title,'url':url,
+            'description':description,'inLanguage':'en',
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
     graph = [page, {'@type':'WebSite','@id':base+'#website','url':base,'name':'EchoTime'},
              {'@type':'SoftwareSourceCode','@id':base+'#software','name':'EchoTime',
               'codeRepository':GIT,'programmingLanguage':'Python','version':'0.18.0',
               'author':{'@type':'Person','name':'Zipeng Wu'},'license':'https://opensource.org/license/mit','url':base}]
+    if key != 'index':
+        page['breadcrumb'] = {'@id':url+'#breadcrumbs'}
+        graph.append({'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':[
+            {'@type':'ListItem','position':1,'name':'EchoTime','item':base},
+            {'@type':'ListItem','position':2,'name':PAGES[key][0],'item':url}]})
     schema = '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph})+'</script>'
     return f'''<!doctype html>
 <html lang="en"><head>
@@ -120,15 +153,16 @@ def html_page(key, text, base, public):
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:site_name" content="EchoTime">
 <meta property="og:image" content="{base}social/echotime_title_card.png">
-<meta property="og:image:alt" content="EchoTime, explainable time-series similarity">
+<meta property="og:image:alt" content="EchoTime: explainable time-series similarity">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="EchoTime: explainable time-series similarity">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:image" content="{base}social/echotime_title_card.png">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css">{extra}{schema}{scripts}
+{styles}{schema}{scripts}
 </head><body>{header(key)}{cover(text,key)}{footer()}</body></html>'''
 
 def api_table(search):
@@ -166,6 +200,23 @@ def method_list(search):
         result.append(f'<a href="{target}">{esc(name)}</a>')
     return ''.join(result)
 
+def family_cards():
+    counts = Counter(m['family'] for m in ATLAS)
+    cards = []
+    for fam in METHOD_FAMILIES:
+        n = counts.get(fam['key'], 0)
+        cards.append(
+            f'<a href="atlas.html?family={fam["key"]}" class="et-path-card">'
+            '<div class="et-path-top">'
+            f'<svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{fam["svg"]}</svg>'
+            f'<span class="et-path-right"><span class="et-count">{n}</span><span class="et-arrow" aria-hidden="true">↗</span></span></div>'
+            f'<h3>{esc(fam["title"])}</h3>'
+            f'<p>{esc(fam["desc"])}</p>'
+            f'<small>{esc(fam["examples"])}</small>'
+            '</a>'
+        )
+    return ''.join(cards)
+
 def miniatures(text):
     raw = json.loads((STATES).read_text())
     data, pool = raw['data'],raw['arrays']
@@ -186,8 +237,8 @@ def miniatures(text):
 
 def build(site, public_base):
     base = public_base or BASE
-    if base != BASE:
-        raise ValueError('Check canonical metadata and the original routes before changing the host.')
+    if base != BASE or BASE != 'https://timeinfra.tech/echotime/':
+        raise ValueError('Install this checkout before building. Expected https://timeinfra.tech/echotime/.')
     if site.exists() and (public_base or site.resolve() != (ROOT/'site').resolve()):
         raise ValueError('Choose a new output folder.')
     site.mkdir(exist_ok=True,parents=True)
@@ -213,12 +264,17 @@ def build(site, public_base):
             src['url']=src['url'].replace(GIT+'/blob/main/',GIT+'/blob/'+PIN+'/')
     (assets/'catalog.js').write_text('window.echoCatalog = '+json.dumps(catalog,ensure_ascii=False)+';\n')
     (assets/'states.js').write_text('window.echoStates = '+(STATES).read_text()+';\n')
+    (assets/'explorer3d-data.js').write_text('window.echoExplorerData = '+explorer_3d_data_json()+';\n')
+    bodies = {}
     for key,(title,description) in PAGES.items():
         body=(CONTENT/(key+'.html')).read_text()
         if key=='library':
             body=body.replace('<!--articles-->',article_list(site))
         if key=='index':
-            body=miniatures(body).replace('<!--lab-->',(CONTENT/'lab.html').read_text())
+            body=(miniatures(body)
+                  .replace('<!--explorer3d-->', explorer_3d_html())
+                  .replace('<!--method-families-->', family_cards())
+                  .replace('<!--lab-->', (CONTENT/'lab.html').read_text()))
         if key=='api':
             body += api_table(search)
         if key=='atlas':
@@ -232,8 +288,18 @@ def build(site, public_base):
         search.append((title,'Guide' if key!='index' else 'Home',key+'.html',description))
         for h in re.finditer(r'<h[23] id="([^"]+)">(.+?)</h[23]>',body):
             search.append((strip(h[2]),title,key+'.html#'+h[1],''))
-        (site/(key+'.html')).write_text(html_page(key, body, base, bool(public_base)))
+        bodies[key] = body
     (assets/'search.js').write_text('window.echoIndex = '+json.dumps(search,ensure_ascii=False)+';\n')
+    # Invalidate cached styles and scripts only when their contents change.
+    urls = {}
+    for asset in assets.iterdir():
+        if asset.suffix in {'.js', '.css'}:
+            url = 'assets/' + asset.name
+            if public_base:
+                url += '?v=' + hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+            urls[asset.name] = url
+    for key, body in bodies.items():
+        (site/(key+'.html')).write_text(html_page(key, body, base, bool(public_base), urls))
     (site/'.nojekyll').touch()
     routes.update(base+('' if k=='index' else k+'.html') for k in PAGES)
     root=ET.Element('urlset',{'xmlns':'http://www.sitemaps.org/schemas/sitemap/0.9'})

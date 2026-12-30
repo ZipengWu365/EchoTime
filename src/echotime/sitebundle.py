@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from .copydeck import FLAGSHIP_DEMOS, PACKAGE_VERSION
 from .docs_site import project_docs_pages
@@ -27,7 +28,7 @@ from .real_tutorial_data import (
     usgs_earthquakes_ca_ak_2024,
 )
 from .runtime_paths import resolve_repo_subdir
-from .seo import enrich_pages_bundle
+from .seo import SITE_URL, enrich_pages_bundle
 from .similarity import compare_series, rolling_similarity
 from .visuals import (
     axis_bar_svg,
@@ -166,7 +167,7 @@ def project_demo_manifest(*, version: str = PACKAGE_VERSION) -> dict[str, Any]:
             "The Pages bundle is static and similarity-showcase-oriented.",
             "Use echotime-demo locally when you need real computation on pasted arrays.",
         ],
-        "public_demo_url_hint": "https://<your-github-username>.github.io/EchoTime/",
+        "public_demo_url_hint": SITE_URL + "playground.html",
         "external_evidence_status": "seeking public showcase submissions and third-party case studies",
     }
 
@@ -208,7 +209,7 @@ def project_pages_bundle(*, version: str = PACKAGE_VERSION) -> dict[str, Any]:
         "404.html": project_launchpad_html(version=version),
         ".nojekyll": "",
         "manifest/demo_manifest.json": manifest,
-        "site.webmanifest": json.dumps({"name": "EchoTime", "short_name": "EchoTime", "start_url": "/EchoTime/", "scope": "/EchoTime/", "id": "/EchoTime/", "display": "standalone"}, indent=2),
+        "site.webmanifest": json.dumps({"name": "EchoTime", "short_name": "EchoTime", "start_url": urlsplit(SITE_URL).path, "scope": urlsplit(SITE_URL).path, "id": urlsplit(SITE_URL).path, "display": "standalone"}, indent=2),
         "social/echotime_title_card.png": title_card_png,
         "social/echotime_title_card.svg": title_card,
         "social/echotime_mark.svg": mark_svg,

@@ -6,7 +6,7 @@
 
 **Scope:** small deterministic teaching examples. `Checked against EchoTime` identifies actual implementation checks; `Reference-formula demonstration` specifies a mathematical variant; `Specified illustrative protocol` explains a concrete encoder/model choice. These examples do not implement all atlas methods as public APIs and provide no performance ranking.
 
-**Read on the website:** [Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations). The existing page offers search, English/Chinese text, and click-to-play controls; all animations are static until requested.
+**Read on the website:** [Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations). The existing page offers search, English/Chinese text, and click-to-play controls; all animations are static until requested.
 
 | Family / 类别 | Entries |
 |---|---:|

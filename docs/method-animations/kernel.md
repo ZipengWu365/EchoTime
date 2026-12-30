@@ -1,6 +1,6 @@
 # Kernel constructions / 核函数构造
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -24,7 +24,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Linear inner-product kernel: four-stage numerical explanation](../../src/echotime/data/method_animations/media/linear_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/linear_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/linear_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-linear_kernel)
+[Static image](../../src/echotime/data/method_animations/media/linear_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/linear_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-linear_kernel)
 
 The linear kernel adds products of corresponding coordinates. Its animation shows which indices contribute positively or negatively before adding them into the inner product. It preserves amplitude and offset effects unless preprocessing removes them, and its scale grows with vector energy.
 
@@ -73,7 +73,7 @@ K(x,y)=sum_i x_i*y_i
 
 ![Polynomial kernel: four-stage numerical explanation](../../src/echotime/data/method_animations/media/polynomial_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/polynomial_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/polynomial_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-polynomial_kernel)
+[Static image](../../src/echotime/data/method_animations/media/polynomial_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/polynomial_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-polynomial_kernel)
 
 The polynomial kernel first computes an inner product, then applies a shifted integer power. Here degree three creates nonlinear interactions implicitly without constructing every product feature. The animation separates the coordinate sum from its nonlinear expansion, so the large final magnitude is not mistaken for a probability.
 
@@ -125,7 +125,7 @@ K(x,y)=(0.1*dot(x,y)+1)^3
 
 ![Sigmoid similarity transform: four-stage numerical explanation](../../src/echotime/data/method_animations/media/sigmoid_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sigmoid_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sigmoid_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sigmoid_kernel)
+[Static image](../../src/echotime/data/method_animations/media/sigmoid_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sigmoid_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sigmoid_kernel)
 
 This sigmoid score maps an affine inner product through tanh. The animation shows saturation: sufficiently large input scores compress into a narrow output range. The formula is commonly called a sigmoid kernel, but arbitrary scale and offset choices do not guarantee a positive-semidefinite Gram matrix.
 
@@ -176,7 +176,7 @@ K(x,y)=tanh(0.1*dot(x,y)-0.5)
 
 ![Gaussian kernel on aligned values: four-stage numerical explanation](../../src/echotime/data/method_animations/media/rbf_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/rbf_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/rbf_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-rbf_kernel)
+[Static image](../../src/echotime/data/method_animations/media/rbf_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/rbf_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-rbf_kernel)
 
 The Gaussian RBF kernel converts squared Euclidean discrepancy between aligned vectors into an exponentially decreasing score. The animation first accumulates squared residuals, then locates that total on the exponential curve. Its bandwidth controls how quickly disagreement reduces the score, while time alignment remains fixed.
 
@@ -226,7 +226,7 @@ K(x,y)=exp(-0.4*sum_i (x_i-y_i)^2)
 
 ![Exponential transform of DTW: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dtw_rbf_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dtw_rbf_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw_rbf_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dtw_rbf_kernel)
+[Static image](../../src/echotime/data/method_animations/media/dtw_rbf_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw_rbf_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dtw_rbf_kernel)
 
 This construction first selects the minimum-cost DTW path and then exponentially transforms its squared distance. The animation shows the path calculation before the score conversion. Although the formula resembles a Gaussian kernel, replacing Euclidean distance by DTW does not automatically preserve positive semidefiniteness.
 
@@ -278,7 +278,7 @@ K=exp(-0.7*DTW(x,y)^2), DTW uses squared costs then square root
 
 ![Exponential transform of SBD: four-stage numerical explanation](../../src/echotime/data/method_animations/media/sbd_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sbd_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sbd_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sbd_kernel)
+[Static image](../../src/echotime/data/method_animations/media/sbd_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sbd_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sbd_kernel)
 
 SBD selects the largest normalized cross-correlation over global shifts, then subtracts it from one. This atlas construction maps that SBD value through exp(-2*SBD). The lag sweep makes its shift tolerance visible, while its full-series normalization distinguishes it from overlap-normalized Pearson correlation.
 
@@ -332,7 +332,7 @@ K=exp(-2*(1-max_lag NCC_lag(z(x),z(y))))
 
 ![Exponential soft-DTW divergence: four-stage numerical explanation](../../src/echotime/data/method_animations/media/soft_dtw_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/soft_dtw_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-soft_dtw_kernel)
+[Static image](../../src/echotime/data/method_animations/media/soft_dtw_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-soft_dtw_kernel)
 
 This imported atlas name denotes an exponential of the self-corrected soft-DTW divergence. It first includes contributions from multiple alignments, subtracts both self terms, then applies exp(-D/gamma). This explicit construction is separate from directly exponentiating raw soft-DTW or choosing a modified local kernel for GAK.
 
@@ -385,7 +385,7 @@ K=exp(-D_gamma/gamma); D_gamma=sDTW(x,y)-0.5*sDTW(x,x)-0.5*sDTW(y,y)
 
 ![Global alignment kernel: four-stage numerical explanation](../../src/echotime/data/method_animations/media/gak.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/gak.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/gak.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-gak)
+[Static image](../../src/echotime/data/method_animations/media/gak.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/gak.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-gak)
 
 The Global Alignment Kernel adds products of local similarities over all monotone alignment paths. The dynamic program uses a sum rather than choosing a minimum-cost predecessor. Here the local kernel is phi/(2-phi), with phi a Gaussian, following a sufficient positive-definiteness construction; the displayed result is unnormalized.
 
@@ -440,7 +440,7 @@ K_ij=kappa_ij*(K_(i-1,j)+K_(i,j-1)+K_(i-1,j-1)); kappa=phi/(2-phi), K_00=1
 
 ![Log global alignment score: four-stage numerical explanation](../../src/echotime/data/method_animations/media/lgak.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/lgak.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lgak.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-lgak)
+[Static image](../../src/echotime/data/method_animations/media/lgak.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lgak.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-lgak)
 
 Log GAK applies a logarithm to the positive sum of alignment weights. The underlying computation still uses sum-product dynamic programming, so all admissible paths contribute. This card uses Cuturi's modified Gaussian local kernel and reports log of the unnormalized path sum, with a stated tiny epsilon for numerical definition.
 
@@ -495,7 +495,7 @@ log(K_GA+1e-12), K_GA=sum_paths product(phi/(2-phi)), phi=exp(-(x_i-y_j)^2/2)
 
 ![Weighted lag correlation score: four-stage numerical explanation](../../src/echotime/data/method_animations/media/weighted_ncc_kernel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/weighted_ncc_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/weighted_ncc_kernel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-weighted_ncc_kernel)
+[Static image](../../src/echotime/data/method_animations/media/weighted_ncc_kernel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/weighted_ncc_kernel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-weighted_ncc_kernel)
 
 This explicitly specified score averages normalized cross-correlations across lags using fixed symmetric weights. Nearby shifts receive more weight than large shifts; no winning lag is selected. The animation separates correlation, lag preference, multiplication and accumulation, making clear how the score differs from maximum NCC.
 

@@ -66,6 +66,10 @@ def export_original(site, public):
             text = text.replace('<head>', f'<head><base href="{BASE}">', 1)
         file.write_text(text)
     original = {n.text for n in ET.parse(ROOT/'data/old-map.xml').iterfind('.//{*}loc')}
+    legacy = 'https://zipengwu.me/EchoTime/'
+    if not all(url.startswith(legacy) for url in original):
+        raise ValueError('Unexpected historical sitemap URL')
+    original = {BASE + url.removeprefix(legacy) for url in original}
     missing = original - routes - {BASE + old for old in ARTICLE_MOVES}
     if missing:
         raise ValueError(f'Missing original URLs {missing}')

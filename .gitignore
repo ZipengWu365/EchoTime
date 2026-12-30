@@ -17,5 +17,6 @@ benchmarks/logs/
 /benchmark-results/
 /website/site/
 /_site/
+/_legacy/
 /reports/browser-*.json
 /reports/*.png

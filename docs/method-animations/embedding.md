@@ -1,6 +1,6 @@
 # Representation and comparison / 表示与比较
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -38,7 +38,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Specified encoder protocol embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-embedding_distance)
 
 An embedding comparison first specifies an encoder, then a distance or similarity on its output. This diagram instantiates that protocol with the fixed vector [mean, population SD, adjusted lag-one ACF, linear slope]. It demonstrates the interface with actual numbers; no learned or pretrained representation is used. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -97,7 +97,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Specified encoder protocol embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-embedding_similarity)
 
 An embedding comparison first specifies an encoder, then a distance or similarity on its output. This diagram instantiates that protocol with the fixed vector [mean, population SD, adjusted lag-one ACF, linear slope]. It demonstrates the interface with actual numbers; no learned or pretrained representation is used. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -156,7 +156,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![PAA block means embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/paa_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/paa_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-paa_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/paa_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-paa_embedding_distance)
 
 Split the 16 observations into four equal, consecutive blocks and replace each block by its mean. Comparing these ordered block averages emphasizes coarse temporal structure. The animation highlights the exact observations contributing to each coordinate. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -212,7 +212,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![PAA block means embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/paa_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/paa_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-paa_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/paa_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-paa_embedding_similarity)
 
 Split the 16 observations into four equal, consecutive blocks and replace each block by its mean. Comparing these ordered block averages emphasizes coarse temporal structure. The animation highlights the exact observations contributing to each coordinate. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -268,7 +268,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![DFT magnitudes embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dft_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dft_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dft_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dft_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/dft_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dft_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dft_embedding_distance)
 
 Project the series onto sine and cosine bases, combine the real and imaginary parts into magnitudes, and compare the resulting frequency bins. The example retains all nine nonnegative-frequency bins of a length-16 real transform, including the DC bin. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -325,7 +325,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![DFT magnitudes embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dft_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dft_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dft_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dft_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/dft_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dft_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dft_embedding_similarity)
 
 Project the series onto sine and cosine bases, combine the real and imaginary parts into magnitudes, and compare the resulting frequency bins. The example retains all nine nonnegative-frequency bins of a length-16 real transform, including the DC bin. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -382,7 +382,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Basic statistics embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/stats_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/stats_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-stats_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/stats_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-stats_embedding_distance)
 
 Represent each series by its mean, population standard deviation, minimum and maximum. These four coordinates summarize level, spread and range; their order in the vector is fixed, while the original temporal order is discarded. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -441,7 +441,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Basic statistics embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/stats_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/stats_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-stats_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/stats_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-stats_embedding_similarity)
 
 Represent each series by its mean, population standard deviation, minimum and maximum. These four coordinates summarize level, spread and range; their order in the vector is fixed, while the original temporal order is discarded. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -500,7 +500,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Robust statistics embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/robust_stats_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/robust_stats_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-robust_stats_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/robust_stats_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-robust_stats_embedding_distance)
 
 Replace extrema and moments with the lower quartile, median, upper quartile and median absolute deviation. This explicit descriptor emphasizes the central distribution and reduces the influence of isolated extreme values. It does not preserve the timing of those values. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -559,7 +559,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Robust statistics embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/robust_stats_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/robust_stats_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-robust_stats_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/robust_stats_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-robust_stats_embedding_similarity)
 
 Replace extrema and moments with the lower quartile, median, upper quartile and median absolute deviation. This explicit descriptor emphasizes the central distribution and reduces the influence of isolated extreme values. It does not preserve the timing of those values. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -618,7 +618,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Autocorrelation features embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/acf_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/acf_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-acf_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/acf_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-acf_embedding_distance)
 
 Center each series and compare it with delayed versions of itself. Six lag coordinates summarize repeated linear dependence. This example follows EchoTime's adjusted denominator, (n-lag) times the population variance, and omits the always-one lag-zero coordinate. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -673,7 +673,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Autocorrelation features embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/acf_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/acf_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-acf_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/acf_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-acf_embedding_similarity)
 
 Center each series and compare it with delayed versions of itself. Six lag coordinates summarize repeated linear dependence. This example follows EchoTime's adjusted denominator, (n-lag) times the population variance, and omits the always-one lag-zero coordinate. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -728,7 +728,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Coarse Haar coefficients embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/wavelet_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/wavelet_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wavelet_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-wavelet_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/wavelet_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wavelet_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-wavelet_embedding_distance)
 
 Recursively average and difference adjacent pairs with orthonormal Haar scaling. Keep the coarsest average and the next three detail levels: eight of the 16 coefficients. Comparing this vector emphasizes retained scales while deliberately discarding the finest eight detail coefficients. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -785,7 +785,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Coarse Haar coefficients embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/wavelet_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/wavelet_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wavelet_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-wavelet_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/wavelet_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wavelet_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-wavelet_embedding_similarity)
 
 Recursively average and difference adjacent pairs with orthonormal Haar scaling. Keep the coarsest average and the next three detail levels: eight of the 16 coefficients. Comparing this vector emphasizes retained scales while deliberately discarding the finest eight detail coefficients. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -842,7 +842,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Value histograms embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/histogram_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/histogram_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-histogram_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/histogram_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-histogram_embedding_distance)
 
 Count observations in seven shared, fixed value intervals and divide by the sample count. The two probability vectors describe how often values occur. Shared edges make the coordinates comparable; all temporal ordering is intentionally removed. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -905,7 +905,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Value histograms embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/histogram_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/histogram_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-histogram_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/histogram_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-histogram_embedding_similarity)
 
 Count observations in seven shared, fixed value intervals and divide by the sample count. The two probability vectors describe how often values occur. Shared edges make the coordinates comparable; all temporal ordering is intentionally removed. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -968,7 +968,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Normalized FFT-bin powers embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/periodogram_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/periodogram_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-periodogram_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/periodogram_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-periodogram_embedding_distance)
 
 Square the real-FFT magnitudes and normalize their sum to one. EchoTime compares these power-share vectors with Euclidean distance. The example retains all nine bins and the mean-related DC component, so every coordinate represents a share of this particular discrete power convention. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -1024,7 +1024,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Normalized FFT-bin powers embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/periodogram_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/periodogram_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-periodogram_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/periodogram_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-periodogram_embedding_similarity)
 
 Square the real-FFT magnitudes and normalize their sum to one. EchoTime compares these power-share vectors with Euclidean distance. The example retains all nine bins and the mean-related DC component, so every coordinate represents a share of this particular discrete power convention. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -1080,7 +1080,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Linear trend features embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/trend_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/trend_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-trend_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/trend_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-trend_embedding_distance)
 
 Fit an ordinary least-squares line to each series on the sample-index axis. Compare the intercept, slope and population standard deviation of residuals. This is EchoTime's three-coordinate trend description; it retains overall direction and unexplained variation while compressing local structure. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -1139,7 +1139,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Linear trend features embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/trend_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/trend_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-trend_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/trend_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-trend_embedding_similarity)
 
 Fit an ordinary least-squares line to each series on the sample-index axis. Compare the intercept, slope and population standard deviation of residuals. This is EchoTime's three-coordinate trend description; it retains overall direction and unexplained variation while compressing local structure. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -1198,7 +1198,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Fixed Gaussian projection embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/random_projection_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/random_projection_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/random_projection_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-random_projection_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/random_projection_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/random_projection_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-random_projection_embedding_distance)
 
 Multiply both 16-coordinate inputs by the same six-by-16 Gaussian matrix. Each output coordinate is a weighted sum of all observations. The matrix is fixed by an explicit random seed, allowing the comparison to be reproduced without fitting a neural encoder. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -1365,7 +1365,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Fixed Gaussian projection embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/random_projection_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/random_projection_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/random_projection_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-random_projection_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/random_projection_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/random_projection_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-random_projection_embedding_similarity)
 
 Multiply both 16-coordinate inputs by the same six-by-16 Gaussian matrix. Each output coordinate is a weighted sum of all observations. The matrix is fixed by an explicit random seed, allowing the comparison to be reproduced without fitting a neural encoder. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -1532,7 +1532,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Identity-resample features embedding distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/identity_embedding_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/identity_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/identity_embedding_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-identity_embedding_distance)
+[Static image](../../src/echotime/data/method_animations/media/identity_embedding_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/identity_embedding_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-identity_embedding_distance)
 
 Linearly interpolate each series onto the same eight-point normalized-time grid and use the samples themselves as coordinates. This explicit identity-resample adapter aligns the representation length without learning a latent model or aligning local events. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -1587,7 +1587,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Identity-resample features embedding similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/identity_embedding_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/identity_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/identity_embedding_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-identity_embedding_similarity)
+[Static image](../../src/echotime/data/method_animations/media/identity_embedding_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/identity_embedding_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-identity_embedding_similarity)
 
 Linearly interpolate each series onto the same eight-point normalized-time grid and use the samples themselves as coordinates. This explicit identity-resample adapter aligns the representation length without learning a latent model or aligning local events. Cosine compares vector direction and is defined here for nonzero feature vectors.
 

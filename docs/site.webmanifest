@@ -1,8 +1,8 @@
 {
   "name": "EchoTime",
   "short_name": "EchoTime",
-  "start_url": "/EchoTime/",
-  "scope": "/EchoTime/",
-  "id": "/EchoTime/",
+  "start_url": "/echotime/",
+  "scope": "/echotime/",
+  "id": "/echotime/",
   "display": "standalone"
 }

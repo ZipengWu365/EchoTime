@@ -34,8 +34,10 @@ with sync_playwright() as pw:
     def layout(name):
         wide=page.evaluate('document.documentElement.scrollWidth-innerWidth')
         if wide>1:errors.append(f'{name}: {wide}px overflow')
-    pages = sorted(f.name for f in site.glob('*.html') if 'class="mast"' in f.read_text())
-    assert len(pages) == len(list((root/'content').glob('*.html'))) - 1
+    # Use the current source list when ECHO_LOCAL points at an external build.
+    # lab.html is an embedded fragment of the homepage.
+    pages = sorted(f.name for f in (root/'content').glob('*.html') if f.name != 'lab.html')
+    assert 'index.html' in pages and 'industrial.html' in pages
     for name in pages:
         page.goto(base+name)
         page.evaluate('document.fonts.ready')
@@ -45,7 +47,7 @@ with sync_playwright() as pw:
             layout(name+str(w))
             if w in [390,1440]:
                 check(name+str(w))
-        assert page.locator('.brand img').evaluate('x=>x.currentSrc.endsWith("Sphere.svg")')
+        assert page.locator('.brand img').evaluate('x=>x.currentSrc.endsWith("logo.png")')
         if name=='index.html':
             for tab in ['structure','datasets','analogs','signals']:
                 page.click('#'+tab)

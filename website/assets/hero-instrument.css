@@ -1,0 +1,48 @@
+/* A contained instrument face on the light homepage. */
+.home .et-sphere {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(94%, 356px);
+  margin-bottom: 24px;
+  background: #030405;
+  box-shadow: 0 9px 25px #101c3424, 0 2px 6px #1320381f;
+}
+html[data-lab-theme='light'] .home .et-sphere {
+  background: #f8fbff;
+  box-shadow: 0 8px 20px #223f6217, 0 1px 4px #223f6212;
+}
+.home .et-sphere::before {
+  inset: -5px;
+  border: 1px solid #cdd4e0;
+}
+.home .et-sphere::after {
+  inset: -3px;
+  border: 1px solid #eef1f5;
+}
+#hero-canvas {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+#hero-canvas:active { cursor: grabbing; }
+.home .et-sphere-cap { bottom: -29px; }
+@media (max-width: 860px) {
+  .home .et-sphere { width: min(74%, 280px); }
+}
+#hero-theme {
+  position: absolute;
+  left: 1%;
+  bottom: 1%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px #171f3c12;
+}
+#hero-theme:hover { background: var(--ice); border-color: #a9b5de; }

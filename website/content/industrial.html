@@ -1,0 +1,119 @@
+<p class="lead">A chiller can follow the same daily load cycle while its temperature rises. A valve response can run several hours late and still have the same spectrum. Which comparison would reveal each change?</p>
+
+<h2 id="overview">What does a similarity score leave out?</h2>
+<p>Start with the question you want to answer. If you need to compare temperatures in degrees, retain the original scale. If you need to check when cooling peaks occur, retain the timestamps. Normalization and alignment can remove exactly the difference you are looking for.</p>
+<p>The three interactive examples use <strong>synthetic hourly recordings</strong>. Their scores describe the signals in the demonstration. They cannot establish the cause of a fault or justify a maintenance decision on their own.</p>
+
+<h2 id="catalog">Seven questions for industrial sensor comparisons</h2>
+<p>The first three examples open in the 3D explorer. The remaining four are scenarios for designing a comparison with your own data.</p>
+<div style="overflow-x:auto" role="region" tabindex="0" aria-label="Sensor comparison questions">
+<table>
+  <thead><tr><th scope="col">Question</th><th scope="col">Signal</th><th scope="col">Comparison to check</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#angle-fouling">1. Is the baseline drifting?</a></td><td>Chiller temperature</td><td>Daily rhythm and slow trend</td></tr>
+    <tr><td><a href="#angle-lag">2. Are the peaks late?</a></td><td>Air handler</td><td>Pointwise and lagged agreement</td></tr>
+    <tr><td><a href="#angle-onset">3. When did the signals diverge?</a></td><td>Pump power</td><td>Overlapping time windows</td></tr>
+    <tr><td><a href="#angle-multirate">4. Which channel dominates?</a></td><td>Hydraulic system</td><td>Raw and scaled residuals</td></tr>
+    <tr><td><a href="#angle-vibration">5. Has the spectrum changed?</a></td><td>Motor vibration</td><td>Frequency content and phase</td></tr>
+    <tr><td><a href="#angle-load-offset">6. Are the loads comparable?</a></td><td>Peer chillers</td><td>Output relative to setpoint</td></tr>
+    <tr><td><a href="#angle-telemetry">7. Is the signal reliable?</a></td><td>Sensor register</td><td>Gaps and constant runs</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="angle-fouling">1. Slow drift under a daily cooling cycle</h3>
+<p>Both traces contain daily and half-day cycles. The second also gains 5.2 °C of drift over six days. Inspect the slow trend alongside the spectrum. In a real plant, changes in operating conditions could also explain a rising temperature.</p>
+<p><a href="index.html?case=chiller_fouling&amp;layer=trend#explore-3d">Compare the chiller trends in 3D</a></p>
+
+<h3 id="angle-lag">2. A delayed response in an air-handling unit</h3>
+<p>The second waveform is four hours late. Comparing readings at the same hour penalizes the shift. Aligning peaks reveals a similar shape. Check clock synchronization before interpreting a lag as a change in the actuator.</p>
+<p><a href="index.html?case=ahu_valve_lag&amp;layer=dtw#explore-3d">Inspect the alignment in 3D</a></p>
+
+<h3 id="angle-onset">3. A change partway through a pump recording</h3>
+<p>The simulated power traces are identical up to hour 88, when the second switches to a different oscillation. We compare 24-hour windows every four hours. A window can overlap the change well before its start time reaches hour 88. The lowest scoring window can occur much later.</p>
+<p><a href="index.html?case=pump_onset&amp;layer=rolling#explore-3d">Inspect the rolling comparison in 3D</a></p>
+
+<h3 id="angle-multirate">4. Channels with different units and sampling rates</h3>
+<p>A sum of squared differences across motor power and oil temperature depends on whether power is expressed in watts or kilowatts. Align the measurement intervals, report each channel in its own units and compare the ranking after scaling by a reference period. Document how gaps were handled.</p>
+
+<h3 id="angle-vibration">5. Bearing vibration and trigger phase</h3>
+<p>Two sampled vibration signals can have similar frequency content and different starting phases. Check the sampling rate and shaft speed, then compare spectral peaks and time alignment. A peak alone cannot identify the affected component.</p>
+
+<h3 id="angle-load-offset">6. Peer units with different setpoints</h3>
+<p>Two chillers may be tracking different load requests. Compare each output with its own setpoint before comparing the units. Keep the absolute offsets visible alongside the normalized shapes.</p>
+
+<h3 id="angle-telemetry">7. Packet loss and frozen registers</h3>
+<p>Missing packets can leave gaps. A frozen register may keep reporting a plausible value. Check timestamps and the longest constant run against the sensor resolution and expected operating state. Flag uncertain intervals before interpolation or comparison.</p>
+
+<h2 id="benchmark">A proposed evaluation protocol</h2>
+<p>This is a study design. No benchmark results are reported here. One possible pilot would use 24 independent trials for each of the seven scenarios, giving 168 trials. The first three illustrations above are examples for developing hypotheses. Keep them separate from the evaluation set.</p>
+<ol>
+  <li>Define a reference label for each trial, the known change interval where applicable and the conditions under which a reviewer should abstain. Include healthy controls with changes in load or timing.</li>
+  <li>Separate calibration and evaluation by asset. Freeze the preprocessing, thresholds and window sizes before testing. Use the same input intervals for every method.</li>
+  <li>Compare root mean square error, Pearson correlation and standardized pointwise distance with a prespecified combination of structural scores. Document how scores become decisions.</li>
+  <li>Report the trial counts and errors by scenario, including false alarms on healthy controls. Score abstentions separately and specify the tolerance for estimating a change time. Publish the inputs, seeds and predictions needed to reproduce the results.</li>
+</ol>
+
+<h2 id="verifier">A checklist for human review</h2>
+<p>Use these four hypothetical records to review an analysis or an <a href="guide/agents.html">agent response</a>. Each row has five questions. Record the evidence for each answer and mark missing evidence explicitly. This checklist requires a reviewer.</p>
+<div style="overflow-x:auto" role="region" tabindex="0" aria-label="Twenty review questions">
+<table>
+  <thead><tr><th scope="col">Record</th><th scope="col">Channel</th><th scope="col">Time</th><th scope="col">Data quality</th><th scope="col">Comparison</th><th scope="col">Uncertainty</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Pump surge</th><td>Which power channel changed?</td><td>Which windows overlap the change?</td><td>Are timestamps complete?</td><td>Was the load matched?</td><td>Could the setpoint explain the surge?</td></tr>
+    <tr><th scope="row">Packet loss</th><td>Which sensors have gaps?</td><td>When did the gaps begin?</td><td>How many readings are missing?</td><td>Does excluding gaps change the result?</td><td>Is there enough coverage to compare?</td></tr>
+    <tr><th scope="row">Hydraulic cooling</th><td>Which channel dominates the residual?</td><td>Are sampling intervals aligned?</td><td>Are the units documented?</td><td>Does scaling change the ranking?</td><td>Could a load change explain it?</td></tr>
+    <tr><th scope="row">Frozen register</th><td>Which register repeats?</td><td>How long is the constant run?</td><td>What is the measurement resolution?</td><td>Do related channels still vary?</td><td>Could the machine be idle?</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="recipes">Python examples</h2>
+<p>These simplified synthetic signals omit the random noise in the 3D examples and use a different scale for the step change. The resulting scores will differ. Both examples run with EchoTime 0.18.0.</p>
+
+<pre><code class="language-python">import numpy as np
+from echotime import compare_series, rolling_similarity
+
+hours = np.arange(144, dtype=float)
+daily = 2.6 * np.sin(2 * np.pi * hours / 24.0) + 0.55 * np.cos(4 * np.pi * hours / 24.0)
+baseline = 7.5 + daily
+
+# 1. Slow condenser fouling under intact 24-hour load rhythm
+fouling = baseline + np.linspace(0.0, 5.2, hours.size)
+rep_foul = compare_series(baseline, fouling, left_name="Healthy", right_name="Fouling")
+assert rep_foul.component_scores["spectral_similarity"] > 0.95
+assert rep_foul.component_scores["trend_similarity"] < 0.45
+
+# 2. 4-hour actuator timing lag vs. mechanical failure
+valve_lag = 7.5 + 2.6 * np.sin(2 * np.pi * (hours - 4.0) / 24.0) + 0.55 * np.cos(4 * np.pi * (hours - 4.0) / 24.0)
+rep_lag = compare_series(baseline, valve_lag, left_name="Setpoint", right_name="Delayed")
+assert rep_lag.component_scores["dtw_similarity"] > rep_lag.component_scores["shape_similarity"] + 0.25
+
+# 3. Find the least similar window after introducing a change at hour 88
+onset = baseline.copy()
+onset[88:] = 11.9 - 1.9 * np.sin(2 * np.pi * np.arange(56) / 11.0)
+windows = rolling_similarity(baseline, onset, window=24, step=4)
+worst = min(windows, key=lambda w: w["similarity_score"])
+assert worst["start"] >= 72
+print("Worst window:", worst["start"], "..", worst["stop"], round(worst["similarity_score"], 3))</code></pre>
+
+<p>Find the closest of three artificial reference signals with banded DTW using <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a>:</p>
+
+<pre><code class="language-python">import numpy as np
+from echotime import SearchIndex
+
+t = np.arange(128, dtype=float)
+cycle = np.sin(2 * np.pi * t / 24.0)
+signatures = np.vstack([
+    cycle + np.linspace(0.0, 2.2, t.size),                 # 0: slow_fouling_drift
+    np.sin(2 * np.pi * (t - 4.0) / 24.0),                  # 1: actuator_timing_lag
+    np.where(t < 80, cycle, 2.0 - 0.8 * np.sin(t / 3.0)),  # 2: sudden_regime_break
+])
+index = SearchIndex.build(signatures, target="dtw", layout="rows", window=8)
+live_query = cycle + np.linspace(0.0, 2.05, t.size)
+hit = index.search(live_query, k=1)
+assert int(hit.ids[0]) == 0 and hit.certified
+print("Top historical fault analog:", int(hit.ids[0]), "DTW:", round(float(hit.values[0]), 3))</code></pre>
+
+<h2 id="roadmap">Extending the examples</h2>
+<p>To adapt a case to another machine, describe the operating state, sampling interval, units and reference period. Explain which observation would change your interpretation. For a public example, include a small synthetic signal and a reproducible script.</p>

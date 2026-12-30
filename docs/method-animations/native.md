@@ -1,6 +1,6 @@
 # EchoTime comparison layer / EchoTime 原生比较分项
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -24,7 +24,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![EchoTime shape similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shape_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shape_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shape_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shape_similarity)
+[Static image](../../src/echotime/data/method_animations/media/shape_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shape_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shape_similarity)
 
 EchoTime's shape component combines agreement in standardized levels with agreement in their first differences. Negative correlations are clipped to zero, and a geometric mean requires both views to contribute positively. The animation reproduces these intermediate views and their actual component scores on a 24-point example, making the package-specific blend explicit.
 
@@ -78,7 +78,7 @@ sqrt(max(r(x,y),0)*max(r(z(diff(x)),z(diff(y))),0))
 
 ![EchoTime DTW similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dtw_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dtw_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dtw_similarity)
+[Static image](../../src/echotime/data/method_animations/media/dtw_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dtw_similarity)
 
 The native DTW component runs constrained alignments on both standardized levels and standardized first differences. Each local cost is an absolute gap; the accumulated path cost is divided by the sum of sequence lengths. Two different exponential scales convert those costs into scores, whose geometric mean is the reported component. The animation reconstructs both actual dynamic programs.
 
@@ -138,7 +138,7 @@ sqrt(exp(-aDTW_w(x,y)/0.45)*exp(-aDTW_v(z(diff(x)),z(diff(y)))/0.35)); aDTW=sum_
 
 ![EchoTime trend similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/trend_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/trend_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-trend_similarity)
+[Static image](../../src/echotime/data/method_animations/media/trend_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-trend_similarity)
 
 The trend component smooths each standardized input with the package's Savitzky-Golay settings. It compares both the smoothed levels and their standardized first differences, then combines clipped correlations geometrically. The animation reveals the fitted trend before comparison. This separates the declared smoothing scale from a claim that the observed signal has one uniquely identifiable trend.
 
@@ -196,7 +196,7 @@ sqrt(max(corr(T(x),T(y)),0)*max(corr(z(diff(T(x))),z(diff(T(y)))),0))
 
 ![EchoTime derivative similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/derivative_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/derivative_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/derivative_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-derivative_similarity)
+[Static image](../../src/echotime/data/method_animations/media/derivative_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/derivative_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-derivative_similarity)
 
 The derivative component compares local increments after standardizing the input and then standardizing its first differences. It reports the positive part of their Pearson correlation. The animation follows the difference vectors and their normalized product terms, exposing why two signals can share a slow level pattern while differing substantially in their local changes.
 
@@ -250,7 +250,7 @@ max(corr(z(diff(x)),z(diff(y))),0)
 
 ![EchoTime spectral similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spectral_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spectral_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spectral_similarity)
+[Static image](../../src/echotime/data/method_animations/media/spectral_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spectral_similarity)
 
 EchoTime's spectral component works on standardized first differences. It linearly detrends the periodogram input, drops the zero-frequency bin, and normalizes the remaining power. One term measures one minus base-two JS divergence; another measures positive correlation of spectral structure. Their geometric mean produces the actual score shown by the animation.
 
@@ -321,7 +321,7 @@ sqrt(clip(1-JS_base2(Px,Py),0,1)*max(corr(Px-U,Py-U),0)); spectra of z(diff(x))
 
 ![EchoTime reference: Pearson r: four-stage numerical explanation](../../src/echotime/data/method_animations/media/pearson_r.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/pearson_r.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_r.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-pearson_r)
+[Static image](../../src/echotime/data/method_animations/media/pearson_r.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_r.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-pearson_r)
 
 The native report includes signed Pearson correlation as a familiar reference alongside its clipped component scores. It is evaluated after the same resampling and per-channel standardization as the other report terms. This animation reveals centered products on that actual comparison grid and retains negative values instead of interpreting them as positive shape agreement.
 
@@ -376,7 +376,7 @@ corr(x,y) after compare_series preprocessing
 
 ![EchoTime reference: Spearman rho: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spearman_rho.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spearman_rho.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_rho.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spearman_rho)
+[Static image](../../src/echotime/data/method_animations/media/spearman_rho.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_rho.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spearman_rho)
 
 The native Spearman reference converts the report's resampled observations to average ranks and correlates those ranks. It complements amplitude-based comparisons by exposing monotone agreement on the same grid. The animation makes the ranking operation visible, including ties, and retains a signed coefficient; its value depends on the observations created by the chosen interpolation resolution.
 
@@ -431,7 +431,7 @@ corr(rank_average(x),rank_average(y)) after compare_series preprocessing
 
 ![EchoTime reference: Kendall tau-b: four-stage numerical explanation](../../src/echotime/data/method_animations/media/kendall_tau.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/kendall_tau.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_tau.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-kendall_tau)
+[Static image](../../src/echotime/data/method_animations/media/kendall_tau.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_tau.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-kendall_tau)
 
 The native Kendall reference uses tau-b, including corrections for one-sided ties, on the resampled input grid. It counts ordering agreements and disagreements rather than amplitude gaps. The animation reconstructs its pair classifications and normalization. This explanatory enumeration matches the score while leaving the numerical library free to use a more efficient algorithm internally.
 
@@ -486,7 +486,7 @@ The native Kendall reference uses tau-b, including corrections for one-sided tie
 
 ![EchoTime reference: best-lag Pearson: four-stage numerical explanation](../../src/echotime/data/method_animations/media/best_lag_pearson_r.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/best_lag_pearson_r.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/best_lag_pearson_r.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-best_lag_pearson_r)
+[Static image](../../src/echotime/data/method_animations/media/best_lag_pearson_r.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/best_lag_pearson_r.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-best_lag_pearson_r)
 
 The native best-lag reference scans a bounded set of shifts on the report's resampled grid. Pearson correlation is recomputed on each actual overlap, including a separate overlap mean and norm. The animation uses a delayed illustrative series to show the improvement from lag zero to the selected lag while keeping the finite search window explicit.
 
@@ -542,7 +542,7 @@ max_{|lag|<=max(1,min(24,n//10))} corr(x_overlap,y_overlap)
 
 ![EchoTime reference: normalized mutual information: four-stage numerical explanation](../../src/echotime/data/method_animations/media/normalized_mutual_information.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/normalized_mutual_information.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/normalized_mutual_information.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-normalized_mutual_information)
+[Static image](../../src/echotime/data/method_animations/media/normalized_mutual_information.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/normalized_mutual_information.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-normalized_mutual_information)
 
 EchoTime estimates mutual information from a joint histogram of aligned, resampled observations. It compares observed joint mass with the product of marginal masses, then divides by the geometric mean of marginal entropies. The animation shows the actual bin counts and information terms. The resulting finite-sample dependence estimate is sensitive to the declared binning rule.
 

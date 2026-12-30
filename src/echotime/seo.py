@@ -1,7 +1,7 @@
 """Search metadata for the published EchoTime project site.
 
 This layer only changes document heads and discovery files, never report data
-or presentation. robots.txt belongs to the origin root, not /EchoTime/.
+or presentation. robots.txt belongs to the origin root, not /echotime/.
 """
 
 from __future__ import annotations
@@ -165,6 +165,7 @@ def search_metadata(html: str, path: str, *, version: str = PACKAGE_VERSION) -> 
             f'<meta name="twitter:title" content="{escape(title, quote=True)}">',
             f'<meta name="twitter:description" content="{escape(description, quote=True)}">',
             f'<meta name="twitter:image" content="{SOCIAL_IMAGE}">',
+            '<meta name="twitter:image:alt" content="EchoTime: explainable time-series similarity">',
             f'<link rel="sitemap" type="application/xml" href="{SITE_URL}sitemap.xml">',
             f'<link rel="manifest" href="{SITE_URL}site.webmanifest">',
             f'<script type="application/ld+json">{schema}</script>',

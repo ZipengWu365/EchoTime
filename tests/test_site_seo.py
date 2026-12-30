@@ -70,14 +70,14 @@ def test_sitemap_contains_exactly_the_indexable_canonical_pages(bundle: dict) ->
     expected = {canonical_url(path) for path in bundle if path.endswith(".html") and path != "404.html"}
     assert len(urls) == len(set(urls)) == len(expected)
     assert set(urls) == expected
-    assert all(url.startswith("https://zipengwu.me/EchoTime/") for url in urls)
+    assert all(url.startswith("https://timeinfra.tech/echotime/") for url in urls)
     assert not any("index.html" in url or "404.html" in url for url in urls)
     assert "robots.txt" not in bundle  # Only the owner origin can control it.
 
 
 def test_custom_domain_project_scope_and_social_asset(bundle: dict) -> None:
     manifest = json.loads(bundle["site.webmanifest"])
-    assert manifest["start_url"] == manifest["scope"] == manifest["id"] == "/EchoTime/"
+    assert manifest["start_url"] == manifest["scope"] == manifest["id"] == "/echotime/"
     assert bundle["social/echotime_title_card.png"].startswith(b"\x89PNG")
     assert canonical_url("index.html") == SITE_URL
     assert canonical_url("guide/index.html") == SITE_URL + "guide/"

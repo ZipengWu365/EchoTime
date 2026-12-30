@@ -772,7 +772,7 @@ python -m pip install echotime
 ```
 
 For version pinning and optional dependencies, follow the
-[installation guide](https://zipengwu.me/EchoTime/installation.html).
+[installation guide](https://timeinfra.tech/echotime/installation.html).
 
 ## CLI
 
