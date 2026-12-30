@@ -1,6 +1,6 @@
 # Shifts and lead–lag relationships / 平移与领先滞后
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -26,7 +26,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Maximum normalized cross-correlation: four-stage numerical explanation](../../src/echotime/data/method_animations/media/max_normalized_cross_correlation.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/max_normalized_cross_correlation.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/max_normalized_cross_correlation.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-max_normalized_cross_correlation)
+[Static image](../../src/echotime/data/method_animations/media/max_normalized_cross_correlation.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/max_normalized_cross_correlation.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-max_normalized_cross_correlation)
 
 Maximum NCC finds the global integer shift with the largest normalized cross-correlation. EchoTime first z-normalizes each full series, then uses full-series norms at every lag. The animation shows overlap pairs and the complete lag profile, including the reduced overlap near the boundaries.
 
@@ -101,7 +101,7 @@ max_lag sum_overlap z(x)[i]*z(y)[i-lag] / (||z(x)||_2*||z(y)||_2)
 
 ![Shape-based distance (SBD): four-stage numerical explanation](../../src/echotime/data/method_animations/media/sbd.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sbd.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sbd.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sbd)
+[Static image](../../src/echotime/data/method_animations/media/sbd.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sbd.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sbd)
 
 SBD transforms the best normalized cross-correlation into a dissimilarity by subtracting it from one. EchoTime first z-normalizes each full series, then uses full-series norms at every lag. The animation shows overlap pairs and the complete lag profile, including the reduced overlap near the boundaries.
 
@@ -176,7 +176,7 @@ SBD 将最大的归一化互相关从 1 中减去，形成差异量。EchoTime �
 
 ![Shifted Euclidean: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_euclidean_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_euclidean_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_euclidean_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_euclidean_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_euclidean_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_euclidean_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_euclidean_distance)
 
 Shifted Euclidean evaluates sqrt(sum of squared overlap errors) after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their minimum.
 
@@ -238,7 +238,7 @@ min_{lag=-3,...,3} ||x_overlap-y_overlap||_2
 
 ![Shifted RMSE: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_rmse_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_rmse_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_rmse_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_rmse_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_rmse_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_rmse_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_rmse_distance)
 
 Shifted RMSE evaluates sqrt(mean of squared overlap errors) after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their minimum.
 
@@ -300,7 +300,7 @@ min_{lag=-3,...,3} sqrt(mean((x_overlap-y_overlap)^2))
 
 ![Shifted Manhattan: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_manhattan_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_manhattan_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_manhattan_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_manhattan_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_manhattan_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_manhattan_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_manhattan_distance)
 
 Shifted Manhattan evaluates sum of absolute overlap errors after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their minimum.
 
@@ -362,7 +362,7 @@ min_{lag=-3,...,3} ||x_overlap-y_overlap||_1
 
 ![Shifted MAE: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_mae_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_mae_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_mae_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_mae_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_mae_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_mae_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_mae_distance)
 
 Shifted MAE evaluates mean absolute overlap error after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their minimum.
 
@@ -424,7 +424,7 @@ min_{lag=-3,...,3} mean(abs(x_overlap-y_overlap))
 
 ![Shifted cosine similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_cosine_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_cosine_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_cosine_similarity)
+[Static image](../../src/echotime/data/method_animations/media/shift_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_cosine_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_cosine_similarity)
 
 Shifted cosine similarity evaluates cosine on the current overlap after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their maximum.
 
@@ -486,7 +486,7 @@ max_{lag=-3,...,3} cosine(x_overlap,y_overlap)
 
 ![Shifted cosine distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_cosine_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_cosine_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_cosine_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_cosine_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_cosine_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_cosine_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_cosine_distance)
 
 Shifted cosine distance evaluates cosine on the current overlap after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their maximum. The final one-minus transform produces the displayed dissimilarity.
 
@@ -548,7 +548,7 @@ Shifted cosine distance 在每个允许的整数平移后，仅对重叠样本�
 
 ![Shifted Pearson correlation: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_pearson_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_pearson_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_pearson_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_pearson_similarity)
+[Static image](../../src/echotime/data/method_animations/media/shift_pearson_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_pearson_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_pearson_similarity)
 
 Shifted Pearson correlation evaluates Pearson r on the current overlap after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their maximum.
 
@@ -610,7 +610,7 @@ max_{lag=-3,...,3} corr(x_overlap,y_overlap)
 
 ![Shifted Pearson distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shift_pearson_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shift_pearson_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_pearson_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shift_pearson_distance)
+[Static image](../../src/echotime/data/method_animations/media/shift_pearson_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shift_pearson_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shift_pearson_distance)
 
 Shifted Pearson distance evaluates Pearson r on the current overlap after each permitted integer shift, using only samples that overlap. This example admits lags from minus three to plus three samples, leaving at least seven paired observations. The animation shows the actual overlap pairs and candidate scores before selecting their maximum. The final one-minus transform produces the displayed dissimilarity.
 
@@ -672,7 +672,7 @@ Shifted Pearson distance 在每个允许的整数平移后，仅对重叠样本�
 
 ![Independent channel SBD: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_sbd.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_sbd.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_sbd.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_sbd)
+[Static image](../../src/echotime/data/method_animations/media/independent_sbd.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_sbd.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_sbd)
 
 Independent channel comparison permits each paired channel to choose a different global lag. The illustration uses two channels with peaks shifted in opposite directions, then averages their individually optimized scores. For SBD it averages one minus each channel's maximum NCC. The upper input plot shows channel one; both channels are displayed in the computational frames.
 
@@ -811,7 +811,7 @@ mean_c (1-max_lag NCC_c(lag))
 
 ![Independent channel maximum NCC: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_max_ncc.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_max_ncc.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_max_ncc.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_max_ncc)
+[Static image](../../src/echotime/data/method_animations/media/independent_max_ncc.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_max_ncc.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_max_ncc)
 
 Independent channel comparison permits each paired channel to choose a different global lag. The illustration uses two channels with peaks shifted in opposite directions, then averages their individually optimized scores. For independent maximum NCC it averages the channel maxima. The upper input plot shows channel one; both channels are displayed in the computational frames.
 

@@ -6,9 +6,9 @@ A useful way to read the literature is to ask three questions: **What informatio
 
 The interactive companion uses one 64-sample reference curve containing an oscillation, a broad peak, a narrow negative event and a small trend. It applies one controlled transformation at a time: baseline, gain, timing, event content, phase or ordering. These controlled comparisons reveal what each method treats as meaningful.
 
-[Explore the interactive companion](https://zipengwu.me/EchoTime/guide/similarity-lab.html).
+[Explore the interactive companion](https://timeinfra.tech/echotime/guide/similarity-lab.html).
 
-![Animated comparison of time-series similarity mechanisms](https://zipengwu.me/EchoTime/assets/similarity-lab/mechanism-comparison.gif)
+![Animated comparison of time-series similarity mechanisms](https://timeinfra.tech/echotime/assets/similarity-lab/mechanism-comparison.gif)
 
 ## A map of the mechanisms
 

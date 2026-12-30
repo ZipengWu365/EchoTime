@@ -117,13 +117,13 @@ def test_new_article_is_discovered_indexed_and_gets_canonical_metadata(article_b
     path = "articles/new-method.en.html"
     page = search_metadata(files[path].decode(), path)
     assert 'href="time-series-similarity-guide.en.html"' in page
-    assert 'href="https://zipengwu.me/EchoTime/articles/new-method.en.html"' in page
+    assert 'href="https://timeinfra.tech/echotime/articles/new-method.en.html"' in page
     assert page.count('name="description"') == 1
     assert 'content="Inspect a newly documented alignment method."' in page
     assert search_metadata(page, path) == page
     from echotime.seo import enrich_pages_bundle
     bundle = enrich_pages_bundle({path: files[path].decode()})
-    assert "https://zipengwu.me/EchoTime/articles/new-method.en.html" in bundle["sitemap.xml"]
+    assert "https://timeinfra.tech/echotime/articles/new-method.en.html" in bundle["sitemap.xml"]
     manifest = json.loads(files["manifest/knowledge_sources.json"])
     record = next(row for row in manifest["articles"] if row["path"] == "articles/new-method.zh-CN.html")
     assert record["language"] == "zh-CN"

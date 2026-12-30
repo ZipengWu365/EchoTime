@@ -1,6 +1,6 @@
 # EchoTime website
 
-The [live site](https://zipengwu.me/EchoTime/) combines the Python package's
+The [live site](https://timeinfra.tech/echotime/) combines the Python package's
 original static pages with the interactive comparison and guides in this
 directory. Build from the repository root with Python 3.10 or newer and Node
 on your path. A clean virtual environment keeps the installed package and
@@ -76,11 +76,14 @@ The Pages workflow uses a new output directory for each build. To test the
 same configuration locally without deploying, use
 
 ```sh
-python website/build.py --public-base https://zipengwu.me/EchoTime/ --out _site
+python website/build.py --public-base https://timeinfra.tech/echotime/ --out _site
 python website/tests/static.py _site
+python website/tests/seo.py _site
+python website/legacy.py _site _legacy
 ```
 
-Only the Pages workflow uploads the output. It also records the deployed
+Publish the reviewed site on TimeInfra before updating the previous domain.
+Follow the [release order](../PAGES_DEPLOYMENT.md) to record the deployed
 commit, documented software revision, article catalog hash and sitemap hash
 in `publication-source.json`. Never place experiment logs, credentials or
 private recordings in the publishing tree.

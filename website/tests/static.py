@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else root/'site'
-base = 'https://zipengwu.me/EchoTime/'
+base = 'https://timeinfra.tech/echotime/'
 ids = defaultdict(set)
 links, issues = [], []
 external = set()
@@ -24,7 +24,7 @@ def locations(path):
 
 
 def filename(url):
-    p = unquote(urlsplit(url).path.removeprefix('/EchoTime/'))
+    p = unquote(urlsplit(url).path.removeprefix('/echotime/'))
     return p + ('index.html' if not p or p.endswith('/') else '')
 
 
@@ -53,7 +53,10 @@ class Page(HTMLParser):
 files = list(site.rglob('*'))
 assert not any(f.is_symlink() or f.suffix in ('.log','.tar','.gz','.patch','.whl','.py','.env') for f in files)
 assert not (site/'CNAME').exists()
-old = set(locations(root/'data/old-map.xml'))
+legacy = 'https://zipengwu.me/EchoTime/'
+original = locations(root/'data/old-map.xml')
+assert all(url.startswith(legacy) for url in original)
+old = {base + url.removeprefix(legacy) for url in original}
 urls = locations(site/'sitemap.xml')
 moved = 'articles/time-series-similarity-guide.zh-CN.html'
 destination = 'articles/time-series-similarity-guide.en.html'

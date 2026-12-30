@@ -1,6 +1,6 @@
 # Explicit features / 显式特征
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -32,7 +32,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Basic statistics distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/stats_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-stats_distance)
+[Static image](../../src/echotime/data/method_animations/media/stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/stats_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-stats_distance)
 
 Represent each series by its mean, population standard deviation, minimum and maximum. These four coordinates summarize level, spread and range; their order in the vector is fixed, while the original temporal order is discarded. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -91,7 +91,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Robust statistics distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/robust_stats_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/robust_stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-robust_stats_distance)
+[Static image](../../src/echotime/data/method_animations/media/robust_stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/robust_stats_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-robust_stats_distance)
 
 Replace extrema and moments with the lower quartile, median, upper quartile and median absolute deviation. This explicit descriptor emphasizes the central distribution and reduces the influence of isolated extreme values. It does not preserve the timing of those values. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -150,7 +150,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Autocorrelation features distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/acf_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/acf_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-acf_distance)
+[Static image](../../src/echotime/data/method_animations/media/acf_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/acf_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-acf_distance)
 
 Center each series and compare it with delayed versions of itself. Six lag coordinates summarize repeated linear dependence. This example follows EchoTime's adjusted denominator, (n-lag) times the population variance, and omits the always-one lag-zero coordinate. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -205,7 +205,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Fourier-magnitude cosine similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spectral_cosine_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spectral_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_cosine_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spectral_cosine_similarity)
+[Static image](../../src/echotime/data/method_animations/media/spectral_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_cosine_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spectral_cosine_similarity)
 
 Project the series onto sine and cosine bases, combine the real and imaginary parts into magnitudes, and compare the resulting frequency bins. The example retains all nine nonnegative-frequency bins of a length-16 real transform, including the DC bin. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -262,7 +262,7 @@ s(x,y) = dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Fourier-magnitude cosine distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spectral_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spectral_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spectral_distance)
+[Static image](../../src/echotime/data/method_animations/media/spectral_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spectral_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spectral_distance)
 
 Project the series onto sine and cosine bases, combine the real and imaginary parts into magnitudes, and compare the resulting frequency bins. The example retains all nine nonnegative-frequency bins of a length-16 real transform, including the DC bin. Cosine compares vector direction and is defined here for nonzero feature vectors.
 
@@ -319,7 +319,7 @@ d(x,y) = 1 - dot(phi(x),phi(y)) / (norm(phi(x))*norm(phi(y)))
 
 ![Normalized FFT-bin powers distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/periodogram_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/periodogram_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-periodogram_distance)
+[Static image](../../src/echotime/data/method_animations/media/periodogram_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/periodogram_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-periodogram_distance)
 
 Square the real-FFT magnitudes and normalize their sum to one. EchoTime compares these power-share vectors with Euclidean distance. The example retains all nine bins and the mean-related DC component, so every coordinate represents a share of this particular discrete power convention. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -375,7 +375,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![PAA block means distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/paa_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/paa_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-paa_distance)
+[Static image](../../src/echotime/data/method_animations/media/paa_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/paa_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-paa_distance)
 
 Split the 16 observations into four equal, consecutive blocks and replace each block by its mean. Comparing these ordered block averages emphasizes coarse temporal structure. The animation highlights the exact observations contributing to each coordinate. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -431,7 +431,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Full Haar coefficient distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dwt_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dwt_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dwt_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dwt_distance)
+[Static image](../../src/echotime/data/method_animations/media/dwt_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dwt_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dwt_distance)
 
 Apply the complete orthonormal Haar transform and compare all coefficients. The animation separates pair averages and details across four levels. With every coefficient retained and no boundary padding, the resulting Euclidean distance equals the raw-sample Euclidean distance by norm preservation.
 
@@ -486,7 +486,7 @@ d = ||W_Haar x - W_Haar y||_2 = ||x-y||_2 (complete orthonormal transform)
 
 ![Value histograms distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/histogram_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/histogram_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-histogram_distance)
+[Static image](../../src/echotime/data/method_animations/media/histogram_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/histogram_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-histogram_distance)
 
 Count observations in seven shared, fixed value intervals and divide by the sample count. The two probability vectors describe how often values occur. Shared edges make the coordinates comparable; all temporal ordering is intentionally removed. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -549,7 +549,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![Permutation-entropy distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/permutation_entropy_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/permutation_entropy_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/permutation_entropy_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-permutation_entropy_distance)
+[Static image](../../src/echotime/data/method_animations/media/permutation_entropy_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/permutation_entropy_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-permutation_entropy_distance)
 
 Turn length-three windows into ordering patterns and compute each distribution's normalized Shannon entropy. Compare the two scalar entropies with an absolute difference. The score measures equality of this particular summary, so distinct pattern distributions can still have zero distance.
 
@@ -605,7 +605,7 @@ d = |H(p)-H(q)|; H(p)=-sum(p log p)/log(3!)
 
 ![Ordinal-pattern JS distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/ordinal_pattern_js_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/ordinal_pattern_js_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ordinal_pattern_js_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-ordinal_pattern_js_distance)
+[Static image](../../src/echotime/data/method_animations/media/ordinal_pattern_js_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ordinal_pattern_js_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-ordinal_pattern_js_distance)
 
 Turn every three-observation window into its ordering pattern, then compare the six-pattern probability vectors with square-root Jensen-Shannon divergence. This retains which patterns are frequent and follows EchoTime's natural-log definition.
 
@@ -661,7 +661,7 @@ d = sqrt((KL(p||m)+KL(q||m))/2), m=(p+q)/2
 
 ![Linear trend features distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/trend_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/trend_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-trend_distance)
+[Static image](../../src/echotime/data/method_animations/media/trend_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/trend_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-trend_distance)
 
 Fit an ordinary least-squares line to each series on the sample-index axis. Compare the intercept, slope and population standard deviation of residuals. This is EchoTime's three-coordinate trend description; it retains overall direction and unexplained variation while compressing local structure. Euclidean distance retains differences in both vector scale and coordinates.
 
@@ -720,7 +720,7 @@ d(x,y) = sqrt(sum_j (phi_j(x)-phi_j(y))^2)
 
 ![SAX Hamming distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/sax_hamming_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sax_hamming_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sax_hamming_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sax_hamming_distance)
+[Static image](../../src/echotime/data/method_animations/media/sax_hamming_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sax_hamming_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sax_hamming_distance)
 
 Convert each standardized series to a four-symbol SAX word, then count the fraction of positions with different symbols. This treats every mismatch equally, including adjacent bins; it is a distance between words, with information lost during aggregation and quantization.
 
@@ -781,7 +781,7 @@ d = sum_i [SAX_i(x) != SAX_i(y)] / 4
 
 ![SAX MINDIST lower bound: four-stage numerical explanation](../../src/echotime/data/method_animations/media/sax_mindist.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sax_mindist.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sax_mindist.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sax_mindist)
+[Static image](../../src/echotime/data/method_animations/media/sax_mindist.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sax_mindist.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sax_mindist)
 
 Compare SAX words using the minimum gap between their symbol intervals, sum squared gaps and multiply by the PAA length factor. Equal or adjacent symbols contribute zero. In this example all paired symbols are adjacent, demonstrating why a valid lower bound can be zero for distinct series.
 
@@ -842,7 +842,7 @@ MINDIST = sqrt(16/4)*sqrt(sum_i interval_gap(SAX_i(x),SAX_i(y))^2)
 
 ![Bag-of-patterns cosine similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/bag_of_patterns_cosine_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/bag_of_patterns_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bag_of_patterns_cosine_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-bag_of_patterns_cosine_similarity)
+[Static image](../../src/echotime/data/method_animations/media/bag_of_patterns_cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bag_of_patterns_cosine_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-bag_of_patterns_cosine_similarity)
 
 Slide an eight-sample window, normalize each window, encode it as a four-letter SAX word and count the words. Consecutive duplicate words are suppressed in this example. The resulting bag is compared by cosine, so local motifs contribute through their frequencies while their global order is discarded.
 
@@ -914,7 +914,7 @@ s = cosine(counts(SAX_windows(x)), counts(SAX_windows(y)))
 
 ![Bag-of-patterns cosine distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/bag_of_patterns_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/bag_of_patterns_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bag_of_patterns_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-bag_of_patterns_distance)
+[Static image](../../src/echotime/data/method_animations/media/bag_of_patterns_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bag_of_patterns_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-bag_of_patterns_distance)
 
 Slide an eight-sample window, normalize each window, encode it as a four-letter SAX word and count the words. Consecutive duplicate words are suppressed in this example. The resulting bag is compared by cosine, so local motifs contribute through their frequencies while their global order is discarded.
 
@@ -986,7 +986,7 @@ d = 1 - cosine(counts(SAX_windows(x)), counts(SAX_windows(y)))
 
 ![Independent-channel basic statistics distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_stats_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_stats_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_stats_distance)
+[Static image](../../src/echotime/data/method_animations/media/independent_stats_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_stats_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_stats_distance)
 
 Extract basic statistics separately in each of two channels, compute one Euclidean distance per channel, then take their arithmetic mean. The displayed input concatenates channels only for visualization; the computation preserves channel boundaries and has no cross-channel dependence term.
 
@@ -1183,7 +1183,7 @@ d(X,Y) = mean_c ||phi(X[:,c])-phi(Y[:,c])||_2
 
 ![Independent-channel paa block means distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_paa_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_paa_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_paa_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_paa_distance)
+[Static image](../../src/echotime/data/method_animations/media/independent_paa_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_paa_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_paa_distance)
 
 Extract paa block means separately in each of two channels, compute one Euclidean distance per channel, then take their arithmetic mean. The displayed input concatenates channels only for visualization; the computation preserves channel boundaries and has no cross-channel dependence term.
 

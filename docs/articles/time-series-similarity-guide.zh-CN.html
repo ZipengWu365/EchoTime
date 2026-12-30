@@ -24,22 +24,22 @@ border-left:3px solid #d9b84c; background:#fffbef; }
 body { font-size:16px; } th,td { min-width:150px; } }
 </style><!-- echotime-search-metadata:start -->
 <meta name="description" content="时序相似性方法选型指南：比较欧氏距离、DTW、矩阵轮廓、学习表征和 Python 工具，说明任务定义、不变性、适用条件与证据边界。">
-<link rel="canonical" href="https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html">
+<link rel="canonical" href="https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EchoTime">
 <meta property="og:title" content="时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime">
 <meta property="og:description" content="时序相似性方法选型指南：比较欧氏距离、DTW、矩阵轮廓、学习表征和 Python 工具，说明任务定义、不变性、适用条件与证据边界。">
-<meta property="og:url" content="https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html">
-<meta property="og:image" content="https://zipengwu.me/EchoTime/social/echotime_title_card.png">
+<meta property="og:url" content="https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html">
+<meta property="og:image" content="https://timeinfra.tech/echotime/social/echotime_title_card.png">
 <meta property="og:image:alt" content="EchoTime: explainable time-series similarity">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime">
 <meta name="twitter:description" content="时序相似性方法选型指南：比较欧氏距离、DTW、矩阵轮廓、学习表征和 Python 工具，说明任务定义、不变性、适用条件与证据边界。">
-<meta name="twitter:image" content="https://zipengwu.me/EchoTime/social/echotime_title_card.png">
-<link rel="sitemap" type="application/xml" href="https://zipengwu.me/EchoTime/sitemap.xml">
-<link rel="manifest" href="https://zipengwu.me/EchoTime/site.webmanifest">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zipengwu.me/EchoTime/#website", "url": "https://zipengwu.me/EchoTime/", "name": "EchoTime"}, {"@type": "WebPage", "@id": "https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html#webpage", "url": "https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html", "name": "时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime", "description": "时序相似性方法选型指南：比较欧氏距离、DTW、矩阵轮廓、学习表征和 Python 工具，说明任务定义、不变性、适用条件与证据边界。", "inLanguage": "zh-CN", "isPartOf": {"@id": "https://zipengwu.me/EchoTime/#website"}, "breadcrumb": {"@id": "https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html#breadcrumbs"}}, {"@type": "BreadcrumbList", "@id": "https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html#breadcrumbs", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "EchoTime", "item": "https://zipengwu.me/EchoTime/"}, {"@type": "ListItem", "position": 2, "name": "时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime", "item": "https://zipengwu.me/EchoTime/articles/time-series-similarity-guide.zh-CN.html"}]}]}</script>
+<meta name="twitter:image" content="https://timeinfra.tech/echotime/social/echotime_title_card.png">
+<link rel="sitemap" type="application/xml" href="https://timeinfra.tech/echotime/sitemap.xml">
+<link rel="manifest" href="https://timeinfra.tech/echotime/site.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://timeinfra.tech/echotime/#website", "url": "https://timeinfra.tech/echotime/", "name": "EchoTime"}, {"@type": "WebPage", "@id": "https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html#webpage", "url": "https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html", "name": "时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime", "description": "时序相似性方法选型指南：比较欧氏距离、DTW、矩阵轮廓、学习表征和 Python 工具，说明任务定义、不变性、适用条件与证据边界。", "inLanguage": "zh-CN", "isPartOf": {"@id": "https://timeinfra.tech/echotime/#website"}, "breadcrumb": {"@id": "https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html#breadcrumbs"}}, {"@type": "BreadcrumbList", "@id": "https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html#breadcrumbs", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "EchoTime", "item": "https://timeinfra.tech/echotime/"}, {"@type": "ListItem", "position": 2, "name": "时序相似性方法盘点：DTW、矩阵轮廓与学习表示该怎么选 | EchoTime", "item": "https://timeinfra.tech/echotime/articles/time-series-similarity-guide.zh-CN.html"}]}]}</script>
 <!-- echotime-search-metadata:end -->
 </head>
 <body><main>

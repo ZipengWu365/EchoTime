@@ -50,5 +50,5 @@ has a separate input contract and toolchain.
 
 Run `echotime --guide doctor` to inspect a mixed scientific environment.
 For compatibility presets, see [compatibility notes](COMPATIBILITY.md).
-The [installation guide](https://zipengwu.me/EchoTime/installation.html)
+The [installation guide](https://timeinfra.tech/echotime/installation.html)
 also covers timestamps, notebook kernels and missing tutorial files.

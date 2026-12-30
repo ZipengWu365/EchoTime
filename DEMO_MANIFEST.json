@@ -44,6 +44,6 @@
     "The Pages bundle is static and similarity-showcase-oriented.",
     "Use echotime-demo locally when you need real computation on pasted arrays."
   ],
-  "public_demo_url_hint": "https://<your-github-username>.github.io/EchoTime/",
+  "public_demo_url_hint": "https://timeinfra.tech/echotime/playground.html",
   "external_evidence_status": "seeking public showcase submissions and third-party case studies"
 }

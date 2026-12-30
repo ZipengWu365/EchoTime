@@ -24,7 +24,7 @@ from markdown.treeprocessors import Treeprocessor
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "src" / "echotime" / "data" / "knowledge"
 REPOSITORY = "https://github.com/ZipengWu365/EchoTime/blob/main/"
-SITE_PREFIX = "/EchoTime/"
+SITE_PREFIXES = {"timeinfra.tech": "/echotime/", "zipengwu.me": "/EchoTime/"}
 FIXED_PAGES = {
     "docs/articles/README.md": ("articles/index.html", "en"),
     "docs/references/time-series-similarity-literature.md": (
@@ -123,10 +123,10 @@ def _output_path(source: str, pages: dict[str, tuple[str, str]] | None = None) -
 def _rewrite_link(value: str, source: str, destination: str, *, image: bool = False,
                   pages: dict[str, tuple[str, str]] | None = None) -> str:
     parsed = urlsplit(value)
-    if (parsed.netloc == "zipengwu.me" and parsed.scheme in {"http", "https"}
-            and parsed.path.startswith(SITE_PREFIX)):
+    prefix = SITE_PREFIXES.get(parsed.netloc)
+    if prefix and parsed.scheme in {"http", "https"} and parsed.path.startswith(prefix):
         # Keep versioned site links and images inside a locally exported bundle.
-        target = parsed.path.removeprefix(SITE_PREFIX)
+        target = parsed.path.removeprefix(prefix)
         if not target or target.endswith("/"):
             target += "index.html"
         path = posixpath.relpath(target, posixpath.dirname(destination))

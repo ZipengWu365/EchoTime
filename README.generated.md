@@ -6,7 +6,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/echotime?style=flat-square)](https://pypi.org/project/echotime/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffc83d?style=flat-square)](LICENSE)
 [![Status: Beta](https://img.shields.io/badge/status-beta-2f6bff?style=flat-square)](https://github.com/ZipengWu365/EchoTime)
-[![Docs: GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-2f6bff?style=flat-square)](https://zipengwu.me/EchoTime/)
+[![Docs: GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-2f6bff?style=flat-square)](https://timeinfra.tech/echotime/)
 [![Author: Zipeng Wu](https://img.shields.io/badge/author-Zipeng%20Wu-1f2937?style=flat-square)](https://github.com/ZipengWu365/EchoTime)
 [![Affiliation: The University of Birmingham](https://img.shields.io/badge/The%20University%20of%20Birmingham-academic-a51c30?style=flat-square)](https://www.birmingham.ac.uk/)
 
@@ -25,7 +25,7 @@
 - **Core promise:** EchoTime compares time series and time-series datasets, explains why they match or differ, and emits compact JSON plus shareable HTML reports.
 - **Best for:** analog search, regime comparison, irregular longitudinal data, and dataset-level similarity handoff
 - **Primary outputs:** plain-English summaries, shareable HTML reports, and compact agent-ready JSON
-- **Live docs and homepage:** https://zipengwu.me/EchoTime/
+- **Live docs and homepage:** https://timeinfra.tech/echotime/
 - **Repository:** https://github.com/ZipengWu365/EchoTime
 
 
@@ -42,9 +42,9 @@ changes you are prepared to ignore.
 | Which methods are implemented in this package? | [Implementation atlas](SIMILARITY_METHOD_ATLAS.md) |
 | How does each method work, step by step? | [137 animated explanations · 动图详解](docs/method-animations/README.md) |
 | What information does each comparison retain or ignore? | [Mechanism-level tour of distances, alignments and representations](docs/articles/what-time-series-similarity-measures.en.md) |
-| How do methods respond to the same changed curve? | [Interactive similarity lab](https://zipengwu.me/EchoTime/guide/similarity-lab.html) |
+| How do methods respond to the same changed curve? | [Interactive similarity lab](https://timeinfra.tech/echotime/guide/similarity-lab.html) |
 
-The [web reading guide](https://zipengwu.me/EchoTime/articles/) includes both languages.
+The [web reading guide](https://timeinfra.tech/echotime/articles/) includes both languages.
 EchoTime's aggregate score is a weighted diagnostic summary. It is not a calibrated
 probability of a shared mechanism or successful transfer. `compare_series` uses a
 resampled, standardized representation (256 points by default); inspect the
@@ -57,7 +57,7 @@ component metrics and preprocessing before interpreting a match.
 
 Each entry in the [animated method guide](docs/method-animations/README.md) includes
 its inputs, mathematical convention, four stages, limitations and definition
-sources, with English and Chinese explanations. The [existing Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+sources, with English and Chinese explanations. The [existing Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 offers static previews, click-to-play GIFs and method search.
 
 </details>
@@ -65,9 +65,9 @@ offers static previews, click-to-play GIFs and method search.
 <details>
 <summary>Compare mechanisms on the same input pair / 同一组曲线的方法对照</summary>
 
-[![Shared input curves, DTW correspondences and Fourier magnitudes](src/echotime/data/similarity_lab/mechanism-comparison.png)](https://zipengwu.me/EchoTime/guide/similarity-lab.html)
+[![Shared input curves, DTW correspondences and Fourier magnitudes](src/echotime/data/similarity_lab/mechanism-comparison.png)](https://timeinfra.tech/echotime/guide/similarity-lab.html)
 
-The [interactive lab](https://zipengwu.me/EchoTime/guide/similarity-lab.html) lets you
+The [interactive lab](https://timeinfra.tech/echotime/guide/similarity-lab.html) lets you
 change offset, gain, timing, local events, phase and order while comparing eleven
 explicit method definitions. Inspect the actual alignments, features and numeric
 contributions, or [open the overview GIF](src/echotime/data/similarity_lab/mechanism-comparison.gif).
@@ -273,7 +273,7 @@ print(ts_compare(x, y))
 - **Email:** zxw365@student.bham.ac.uk
 - **Affiliation:** The University of Birmingham
 - **Repository:** https://github.com/ZipengWu365/EchoTime
-- **Documentation:** https://zipengwu.me/EchoTime/
+- **Documentation:** https://timeinfra.tech/echotime/
 
 ## Starter datasets, notebooks, and integration templates
 

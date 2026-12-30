@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "source_sha256": {
-    "tools/build_method_animations.py": "b9fa62052bc214b1288d9d45d7d450b9ef1cbc28a5c75b6c01f8f25de8805c9e",
+    "tools/build_method_animations.py": "8b3b7ec231440f1ae80230410ec8ee43df5df98b6959af35fd25315629c94e93",
     "tools/method_animation_data/__init__.py": "58313ecf956b59db953340198624a7f90c6254b014daeb9bc32b04a15e5d7c66",
     "tools/method_animation_data/elastic_kernel.py": "f898f8100ed8a0208350cd14ce566f509937a082a79047bb98860ecf9dc85347",
     "tools/method_animation_data/feature_model_embedding.py": "7cb2142a9a4ce45044834de47bf2b820babfd04e17dc6d2e229048080c07f347",
     "tools/method_animation_data/pointwise_sliding.py": "4a9cb23db0804add9c11a973649cb5ff71f2a2e22cd9c193f53a72b4a4267709",
-    "src/echotime/similarity_method_atlas.py": "2d10e5f6ca7ab20a83510ea7a40db407b9163ed5b4fe34d8287afb4fc26ebe3b",
+    "src/echotime/similarity_method_atlas.py": "b5b9734c69a0146bf82a07fbc3c1dd1223bb8d14f9926573a1d20a263cd71de9",
     "src/echotime/similarity_methods.py": "2468d49691ae00c9c120de7a32582c79b4c130d57ad534342199e3c7f7da4a42",
     "src/echotime/similarity.py": "979a8006bed47a8355bb03f11f91c85c388c38d3665463e92cacb12dbe7ea1a0",
     "src/echotime/data/ts_similarity_package_v2_registry.csv": "0473c7525be6e26c513c53c25cac48ee4c917641b0a2f1d6aa9a90985bd96e79"
@@ -426,15 +426,15 @@
     "traces/znorm_manhattan.json": "d45f42ac1cf51f07712627a02be7d1281397ce49b325376d8fb0949b1d71f4b1"
   },
   "markdown_sha256": {
-    "docs/method-animations/native.md": "b8f0878805486a2a684abd5358dc225344f2b02ab7519b8f2d0f9d7f33124bec",
-    "docs/method-animations/lock-step.md": "a11e7666d0fbe5c3cbdf3407f3f443772550e5d11c8a96eb255beac314933651",
-    "docs/method-animations/sliding.md": "6946d94d38aaad26175656673de2fd6188696779720bf104f968c5c8ba6ef410",
-    "docs/method-animations/elastic.md": "90a961a85e682d9839d41aae7b2d5ca403f56ad0b717709ecd37298d78504773",
-    "docs/method-animations/kernel.md": "de590380f7740258a1ff2715e62a0c006e89f2c4b0ee982211f954b270b6abc6",
-    "docs/method-animations/feature-based.md": "7e24783d97322214d7291e12d3b8ab0c1abd9fb5e914542ca8d97016d375aa8a",
-    "docs/method-animations/model-based.md": "d6ed3f08632dfaf28d1dd8ff43cff0e29be41ab1cdee14c011fc7a008b40a114",
-    "docs/method-animations/embedding.md": "86d33d7b2fc33c7345551541c1a797caf3fa47642eead53cb59db59cf4b22134",
-    "docs/method-animations/README.md": "835937efbb11749c1fdb48f39d929937077790800318fd74bbc9e5b75726e9f1"
+    "docs/method-animations/native.md": "8a2ed88f22d50c3b6acaaa78326835dc8c6c2425f946a42f2f581d15057cfeb6",
+    "docs/method-animations/lock-step.md": "13749de78cb9d237bc3a0825c11e3a73ea1fe09241c1f04dbbaf1b2c39fa6304",
+    "docs/method-animations/sliding.md": "68c89de950434f3416d11f27de207dce1fc10f5499851291983a7a068a94cff5",
+    "docs/method-animations/elastic.md": "5037c99fdb76ff85d17fc6fe3c45aa016f9f28dbc9e0ea6115e793a6a0f2262d",
+    "docs/method-animations/kernel.md": "8d53c1c2c26b95ea727ffe755e4b26e14e4ebb5226609822547a040d8c0adcb9",
+    "docs/method-animations/feature-based.md": "c02d9f85740520bc8ea1c36c7126859ac911fe4cc965663e66f77a8c6864917c",
+    "docs/method-animations/model-based.md": "e0ec17f9e008cad1575a2f5da40efb6fc149c3790694ad225b138803b2767139",
+    "docs/method-animations/embedding.md": "f20d94b6955717fbdbfb88d07b30626564e97a2c0c862eb8c55ba04d00d94089",
+    "docs/method-animations/README.md": "c916b2655579a364bfe2852dbb92a6e6d27fe96b19e1d4c1a66ee4a54de7bdc9"
   },
   "rendered": [
     {

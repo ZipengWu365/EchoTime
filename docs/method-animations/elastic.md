@@ -1,6 +1,6 @@
 # Elastic alignment and edit operations / 弹性对齐与编辑操作
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -38,7 +38,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Dynamic time warping: four-stage numerical explanation](../../src/echotime/data/method_animations/media/dtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-dtw)
+[Static image](../../src/echotime/data/method_animations/media/dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/dtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-dtw)
 
 DTW compares ordered series while allowing repeated matches along a monotone alignment path. The animation builds squared pointwise costs, fills the dynamic-programming table, and traces a minimum-cost path. This reference example returns the square root of the total cost; EchoTime's composite dtw_similarity uses a different local cost and scaling.
 
@@ -90,7 +90,7 @@ DTW(x,y) = sqrt(min_path sum_(i,j) (x_i-y_j)^2)
 
 ![DTW with a path band: four-stage numerical explanation](../../src/echotime/data/method_animations/media/cdtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/cdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cdtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-cdtw)
+[Static image](../../src/echotime/data/method_animations/media/cdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cdtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-cdtw)
 
 Constrained DTW restricts the allowed correspondences before optimizing their cumulative cost. Here only cells at most one sample from the diagonal are admissible. Empty cells in the animation are forbidden states, not zero-cost matches; the same recurrence operates on the remaining band.
 
@@ -143,7 +143,7 @@ cDTW = sqrt(min_path sum (x_i-y_j)^2), with |i-j| <= 1
 
 ![DTW with slope constraints: four-stage numerical explanation](../../src/echotime/data/method_animations/media/itakura_dtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/itakura_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/itakura_dtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-itakura_dtw)
+[Static image](../../src/echotime/data/method_animations/media/itakura_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/itakura_dtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-itakura_dtw)
 
 An Itakura-style parallelogram limits how strongly an alignment can stretch near either endpoint. This equal-length illustration uses slopes one half and two, anchored at the first and last samples. Dynamic programming then finds the least-cost path inside that explicitly shown region.
 
@@ -196,7 +196,7 @@ Allowed: i/2 <= j <= 2i and (n-1-i)/2 <= n-1-j <= 2(n-1-i)
 
 ![Weighted dynamic time warping: four-stage numerical explanation](../../src/echotime/data/method_animations/media/wdtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/wdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wdtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-wdtw)
+[Static image](../../src/echotime/data/method_animations/media/wdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wdtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-wdtw)
 
 Weighted DTW changes the price of a match according to its displacement from the diagonal. The local squared discrepancy is multiplied by a logistic weight that increases with displacement. The animation then optimizes those weighted costs and displays the resulting path, without imposing a hard band.
 
@@ -250,7 +250,7 @@ w(k)=1/(1+exp(-0.6*(k-L/2))); d=sqrt(min_path sum w(|i-j|)*(x_i-y_j)^2)
 
 ![DTW on first differences: four-stage numerical explanation](../../src/echotime/data/method_animations/media/ddtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/ddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ddtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-ddtw)
+[Static image](../../src/echotime/data/method_animations/media/ddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/ddtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-ddtw)
 
 This atlas entry applies DTW to first differences, so the alignment responds to changes rather than absolute levels. The first frames expose the transformed series before the local table is accumulated. It is an explicit first-difference variant; other DDTW implementations use a smoothed derivative estimator.
 
@@ -303,7 +303,7 @@ Delta x_i=x_(i+1)-x_i; d=DTW(Delta x,Delta y), squared costs then square root
 
 ![Weighted DTW on differences: four-stage numerical explanation](../../src/echotime/data/method_animations/media/wddtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/wddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wddtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-wddtw)
+[Static image](../../src/echotime/data/method_animations/media/wddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wddtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-wddtw)
 
 This variant first takes adjacent differences and then uses displacement-weighted DTW. It combines sensitivity to local changes with a preference for smaller index displacement. The displayed derivative table and weighted path belong to that stated composition, which need not equal every library's WDDTW convention.
 
@@ -358,7 +358,7 @@ d=sqrt(min_path sum w(|i-j|)*(Delta x_i-Delta y_j)^2), g=0.6
 
 ![Soft dynamic time warping: four-stage numerical explanation](../../src/echotime/data/method_animations/media/soft_dtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/soft_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-soft_dtw)
+[Static image](../../src/echotime/data/method_animations/media/soft_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-soft_dtw)
 
 Soft-DTW replaces the hard minimum over alignment alternatives with a log-sum-exp soft minimum. Many paths contribute to the result, and the gradient with respect to local costs gives expected cell occupancy. The score is a smooth objective and may be negative or favor a point different from the input itself.
 
@@ -412,7 +412,7 @@ R_ij=(x_i-y_j)^2-gamma*log(sum_predecessors exp(-R/gamma))
 
 ![Soft-DTW divergence: four-stage numerical explanation](../../src/echotime/data/method_animations/media/soft_dtw_divergence.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/soft_dtw_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw_divergence.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-soft_dtw_divergence)
+[Static image](../../src/echotime/data/method_animations/media/soft_dtw_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soft_dtw_divergence.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-soft_dtw_divergence)
 
 The corrected soft-DTW divergence subtracts self-alignment terms from the cross-series soft score. This removes its nonzero self-cost by construction. The animation shows both the diffuse alignment occupancy and the three-term correction; theoretical nonnegativity and identification results depend on the ground-cost assumptions.
 
@@ -466,7 +466,7 @@ D_gamma(x,y)=sDTW_gamma(x,y)-0.5*sDTW_gamma(x,x)-0.5*sDTW_gamma(y,y)
 
 ![LCSS matched fraction: four-stage numerical explanation](../../src/echotime/data/method_animations/media/lcss_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/lcss_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lcss_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-lcss_similarity)
+[Static image](../../src/echotime/data/method_animations/media/lcss_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lcss_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-lcss_similarity)
 
 LCSS counts an order-preserving set of sufficiently close sample pairs. Unmatched samples may be skipped, so the result describes matched coverage rather than the magnitude of every residual. The animation uses a tolerance of 0.35 and divides the match count by the shorter sequence length.
 
@@ -518,7 +518,7 @@ L_ij=L_(i-1,j-1)+1 if |x_i-y_j|<=epsilon, else max(L_(i-1,j),L_(i,j-1)); s=L_nm/
 
 ![One minus LCSS similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/lcss_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/lcss_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lcss_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-lcss_distance)
+[Static image](../../src/echotime/data/method_animations/media/lcss_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lcss_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-lcss_distance)
 
 This distance-like transform is one minus the normalized LCSS match count. It retains the order-preserving, tolerance-based matching rule. The final conversion reverses the direction of the score without restoring information discarded by skipped points or thresholding; different sequences can therefore receive zero distance.
 
@@ -570,7 +570,7 @@ d_LCSS=1-LCSS_epsilon(x,y)/min(n,m)
 
 ![Edit distance on real sequences: four-stage numerical explanation](../../src/echotime/data/method_animations/media/edr.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/edr.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/edr.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-edr)
+[Static image](../../src/echotime/data/method_animations/media/edr.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/edr.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-edr)
 
 EDR replaces the size of a sample discrepancy with a thresholded substitution cost. A nearby pair costs zero, a mismatching substitution costs one, and insertions or deletions cost one. Dynamic programming finds the least expensive edit sequence; this example reports EchoTime's length-normalized default.
 
@@ -622,7 +622,7 @@ D_ij=min(D_(i-1,j)+1,D_(i,j-1)+1,D_(i-1,j-1)+1[|x_i-y_j|>epsilon]); d=D_nm/max(n
 
 ![SWALE rewards and gap costs: four-stage numerical explanation](../../src/echotime/data/method_animations/media/swale_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/swale_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/swale_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-swale_similarity)
+[Static image](../../src/echotime/data/method_animations/media/swale_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/swale_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-swale_similarity)
 
 SWALE scores tolerance-based matches with a reward and unmatched observations with a gap penalty. Its recurrence combines the number of accepted matches with the price of omitted observations. This example uses reward 2, gap score -0.5 and epsilon 0.35; the raw score is not normalized to a probability.
 
@@ -675,7 +675,7 @@ S_ij=2+S_(i-1,j-1) for a tolerance match; otherwise max(S_(i-1,j)-0.5,S_(i,j-1)-
 
 ![Edit distance with a real gap: four-stage numerical explanation](../../src/echotime/data/method_animations/media/erp.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/erp.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/erp.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-erp)
+[Static image](../../src/echotime/data/method_animations/media/erp.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/erp.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-erp)
 
 ERP charges the numerical cost of matching observations or matching one observation to a fixed gap value. The animation compares substitution with deletion and insertion at each prefix. Here the gap is 0.5 and the univariate local norm is absolute difference, matching EchoTime's explicit low-level calculation.
 
@@ -727,7 +727,7 @@ D_ij=min(D_(i-1,j-1)+|x_i-y_j|,D_(i-1,j)+|x_i-g|,D_(i,j-1)+|y_j-g|)
 
 ![Move, split and merge: four-stage numerical explanation](../../src/echotime/data/method_animations/media/msm.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/msm.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/msm.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-msm)
+[Static image](../../src/echotime/data/method_animations/media/msm.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/msm.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-msm)
 
 MSM transforms one ordered sequence through move, split and merge operations. Moving costs the absolute change in value. Split/merge costs depend on a base cost and neighboring values, so the recurrence uses local context instead of a fixed gap symbol. The animation displays its cumulative operation costs.
 
@@ -778,7 +778,7 @@ C(v,a,b)=c if v lies between a,b; else c+min(|v-a|,|v-b|); D=min(move,split,merg
 
 ![Time warp edit distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/twed.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/twed.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/twed.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-twed)
+[Static image](../../src/echotime/data/method_animations/media/twed.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/twed.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-twed)
 
 TWED combines edit penalties, consecutive-value changes and timestamp discrepancies. A match compares both the current pair and the preceding pair; deletions also include elapsed-time stiffness. The animation uses the zero-value, zero-time sentinel and infinite leading boundaries from EchoTime's corrected recurrence.
 
@@ -860,7 +860,7 @@ D=min(Dprev+|x_i-y_j|+|x_(i-1)-y_(j-1)|+nu*(|t_i-s_j|+|t_(i-1)-s_(j-1)|),delete_
 
 ![Discrete Frechet bottleneck: four-stage numerical explanation](../../src/echotime/data/method_animations/media/discrete_frechet.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/discrete_frechet.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/discrete_frechet.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-discrete_frechet)
+[Static image](../../src/echotime/data/method_animations/media/discrete_frechet.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/discrete_frechet.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-discrete_frechet)
 
 Discrete Frechet comparison minimizes the largest local separation along a monotone traversal. This differs from objectives that add every local mismatch: one difficult pair can determine the bottleneck. Here observations are points on the value axis, with order preserved and no extra time coordinate in the local norm.
 
@@ -910,7 +910,7 @@ F_ij=max(|x_i-y_j|,min(F_(i-1,j),F_(i,j-1),F_(i-1,j-1)))
 
 ![Global sequence alignment: four-stage numerical explanation](../../src/echotime/data/method_animations/media/needleman_wunsch_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/needleman_wunsch_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/needleman_wunsch_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-needleman_wunsch_similarity)
+[Static image](../../src/echotime/data/method_animations/media/needleman_wunsch_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/needleman_wunsch_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-needleman_wunsch_similarity)
 
 This numerical Needleman-Wunsch illustration aligns both full sequences using an explicit match/mismatch rule and linear gap costs. The entire prefix table contributes to a global solution ending at its bottom-right cell. The time-series scoring rule is specified here, rather than implied by the algorithm name.
 
@@ -965,7 +965,7 @@ S_ij=max(S_(i-1,j-1)+s_ij,S_(i-1,j)-0.5,S_(i,j-1)-0.5); s_ij=2 if close else -1
 
 ![Local sequence alignment: four-stage numerical explanation](../../src/echotime/data/method_animations/media/smith_waterman_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/smith_waterman_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/smith_waterman_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-smith_waterman_similarity)
+[Static image](../../src/echotime/data/method_animations/media/smith_waterman_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/smith_waterman_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-smith_waterman_similarity)
 
 Smith-Waterman allows an alignment to restart at zero, so it can select matching internal subsequences while leaving unrelated ends unused. This explicit numerical example uses the same threshold substitution scores as the global card. The best cell may occur anywhere, and traceback stops when the score returns to zero.
 
@@ -1020,7 +1020,7 @@ S_ij=max(0,S_(i-1,j-1)+s_ij,S_(i-1,j)-0.5,S_(i,j-1)-0.5); result=max_ij S_ij
 
 ![DTW on local shape descriptors: four-stage numerical explanation](../../src/echotime/data/method_animations/media/shape_dtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/shape_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shape_dtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-shape_dtw)
+[Static image](../../src/echotime/data/method_animations/media/shape_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/shape_dtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-shape_dtw)
 
 shapeDTW compares short neighborhoods around samples so that a match reflects local context. Here each descriptor contains three raw values with edge repetition, and DTW minimizes squared descriptor differences. The animation reports the descriptor-space objective, an explicit variant rather than a raw-signal score recomputed along its path.
 
@@ -1076,7 +1076,7 @@ phi(x_i)=[x_(i-1),x_i,x_(i+1)] with edge repetition; d=DTW(phi(x),phi(y))
 
 ![Independent-channel DTW: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_dtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_dtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_dtw)
+[Static image](../../src/echotime/data/method_animations/media/independent_dtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_dtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_dtw)
 
 Independent DTW computes a separate alignment problem for every channel, then averages the resulting distances. The two channels in this example prefer different correspondences. Their paths are shown separately, making explicit that averaging final scores does not impose a shared multivariate warping path.
 
@@ -1183,7 +1183,7 @@ d_independent(X,Y) = (d_base(X_channel1,Y_channel1)+d_base(X_channel2,Y_channel2
 
 ![Independent-channel CDTW: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_cdtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_cdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_cdtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_cdtw)
+[Static image](../../src/echotime/data/method_animations/media/independent_cdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_cdtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_cdtw)
 
 Independent CDTW computes a separate alignment problem for every channel, then averages the resulting distances. The two channels in this example prefer different correspondences. Their paths are shown separately, making explicit that averaging final scores does not impose a shared multivariate warping path.
 
@@ -1291,7 +1291,7 @@ d_independent(X,Y) = (d_base(X_channel1,Y_channel1)+d_base(X_channel2,Y_channel2
 
 ![Independent-channel WDTW: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_wdtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_wdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_wdtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_wdtw)
+[Static image](../../src/echotime/data/method_animations/media/independent_wdtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_wdtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_wdtw)
 
 Independent WDTW computes a separate alignment problem for every channel, then averages the resulting distances. The two channels in this example prefer different correspondences. Their paths are shown separately, making explicit that averaging final scores does not impose a shared multivariate warping path.
 
@@ -1400,7 +1400,7 @@ d_independent(X,Y) = (d_base(X_channel1,Y_channel1)+d_base(X_channel2,Y_channel2
 
 ![Independent-channel DDTW: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_ddtw.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_ddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_ddtw.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_ddtw)
+[Static image](../../src/echotime/data/method_animations/media/independent_ddtw.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_ddtw.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_ddtw)
 
 Independent DDTW computes a separate alignment problem for every channel, then averages the resulting distances. The two channels in this example prefer different correspondences. Their paths are shown separately, making explicit that averaging final scores does not impose a shared multivariate warping path.
 
@@ -1509,7 +1509,7 @@ d_independent(X,Y) = (d_base(X_channel1,Y_channel1)+d_base(X_channel2,Y_channel2
 
 ![Independent-channel ERP: four-stage numerical explanation](../../src/echotime/data/method_animations/media/independent_erp.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/independent_erp.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_erp.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-independent_erp)
+[Static image](../../src/echotime/data/method_animations/media/independent_erp.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/independent_erp.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-independent_erp)
 
 Independent ERP computes a separate alignment problem for every channel, then averages the resulting distances. The two channels in this example prefer different correspondences. Their paths are shown separately, making explicit that averaging final scores does not impose a shared multivariate warping path.
 

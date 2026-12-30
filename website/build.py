@@ -33,7 +33,7 @@ ATLAS = json.loads((ANIMATIONS/'catalog.json').read_text())['methods']
 FAMILIES = {'native':'Report components', 'lock-step':'Pointwise', 'sliding':'Shifts', 'elastic':'Elastic',
             'feature-based':'Features', 'model-based':'Models', 'kernel':'Kernels', 'embedding':'Embeddings'}
 PAGES = {
- 'index': ('EchoTime', 'Use EchoTime to compare time series in Python. Change the amplitude, timing or frequency of a signal and see how each distance responds.'),
+ 'index': ('EchoTime', 'Compare time series and datasets in Python with EchoTime. Explore shape, trend, rhythm and alignment in 3D, then reproduce the comparison in code.'),
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
  'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
@@ -109,7 +109,18 @@ def cover(text, key):
 
 def html_page(key, text, base, public, urls):
     title, description = PAGES[key]
-    title = 'EchoTime · Time series similarity in Python' if key=='index' else f'{title} · EchoTime'
+    titles = {
+        'index': 'EchoTime · Explainable time series similarity in Python',
+        'installation': 'Install EchoTime for Python',
+        'guide': 'Time series comparison in Python · EchoTime user guide',
+        'api': 'EchoTime Python API reference',
+        'metrics': 'Choosing a time series similarity metric · EchoTime',
+        'examples': 'Interactive time series distance examples · EchoTime',
+        'atlas': 'Time series similarity method atlas · EchoTime',
+        'datasets': 'Comparing time series datasets · EchoTime',
+        'about': 'About EchoTime and TimeInfra',
+    }
+    title = titles.get(key, f'{title} · EchoTime')
     url = base + ('' if key=='index' else key+'.html')
     robots = 'index, follow, max-image-preview:large' if public else 'noindex,nofollow'
     scripts = {'index':['lab','explorer3d-data','hero-cube','signal-scene','explorer3d'], 'examples':['states','examples'], 'atlas':['catalog','atlas']}.get(key,[])
@@ -118,12 +129,18 @@ def html_page(key, text, base, public, urls):
     if key == 'index':
         styles.extend(['lab.css', 'home-echo.css', 'hero-instrument.css', 'explorer3d.css'])
     styles = ''.join(f'<link rel="stylesheet" href="{urls[name]}">' for name in styles)
-    page = {'@type':'WebPage','name':title,'url':url,'description':description,
+    page = {'@type':'WebPage','@id':url+'#webpage','name':title,'url':url,
+            'description':description,'inLanguage':'en',
             'isPartOf':{'@id':base+'#website'},'about':{'@id':base+'#software'}}
     graph = [page, {'@type':'WebSite','@id':base+'#website','url':base,'name':'EchoTime'},
              {'@type':'SoftwareSourceCode','@id':base+'#software','name':'EchoTime',
               'codeRepository':GIT,'programmingLanguage':'Python','version':'0.18.0',
               'author':{'@type':'Person','name':'Zipeng Wu'},'license':'https://opensource.org/license/mit','url':base}]
+    if key != 'index':
+        page['breadcrumb'] = {'@id':url+'#breadcrumbs'}
+        graph.append({'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':[
+            {'@type':'ListItem','position':1,'name':'EchoTime','item':base},
+            {'@type':'ListItem','position':2,'name':PAGES[key][0],'item':url}]})
     schema = '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph})+'</script>'
     return f'''<!doctype html>
 <html lang="en"><head>
@@ -135,8 +152,9 @@ def html_page(key, text, base, public, urls):
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:site_name" content="EchoTime">
 <meta property="og:image" content="{base}social/echotime_title_card.png">
-<meta property="og:image:alt" content="EchoTime, explainable time-series similarity">
+<meta property="og:image:alt" content="EchoTime: explainable time-series similarity">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="EchoTime: explainable time-series similarity">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:image" content="{base}social/echotime_title_card.png">
@@ -218,8 +236,8 @@ def miniatures(text):
 
 def build(site, public_base):
     base = public_base or BASE
-    if base != BASE:
-        raise ValueError('Check canonical metadata and the original routes before changing the host.')
+    if base != BASE or BASE != 'https://timeinfra.tech/echotime/':
+        raise ValueError('Install this checkout before building. Expected https://timeinfra.tech/echotime/.')
     if site.exists() and (public_base or site.resolve() != (ROOT/'site').resolve()):
         raise ValueError('Choose a new output folder.')
     site.mkdir(exist_ok=True,parents=True)

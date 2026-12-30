@@ -2,7 +2,7 @@
 
 **A practical comparison of tasks, assumptions and Python tools.** Reviewed 29 October 2026. [中文版](time-series-similarity-guide.zh-CN.md)
 
-For the calculation behind a method, open the [animated Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations): each of its 137 entries has a GIF, a static summary, four explanatory stages, explicit example inputs and interpretation limits. Use the method name to find the corresponding explanation.
+For the calculation behind a method, open the [animated Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations): each of its 137 entries has a GIF, a static summary, four explanatory stages, explicit example inputs and interpretation limits. Use the method name to find the corresponding explanation.
 
 Two curves can share a shape and differ in energy consumption. Two recordings can contain the same short event while looking different overall. Two datasets can have similar spectra and different underlying mechanisms. A useful similarity method starts with a decision about which of these relationships matters.
 

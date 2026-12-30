@@ -30,8 +30,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://zipengwu.me/EchoTime/"
-Documentation = "https://zipengwu.me/EchoTime/getting-started.html"
+Homepage = "https://timeinfra.tech/echotime/"
+Documentation = "https://timeinfra.tech/echotime/getting-started.html"
 Repository = "https://github.com/ZipengWu365/EchoTime"
 Issues = "https://github.com/ZipengWu365/EchoTime/issues"
 

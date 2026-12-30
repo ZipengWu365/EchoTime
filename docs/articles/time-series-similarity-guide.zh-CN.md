@@ -2,7 +2,7 @@
 
 **从比较对象、数学假设到 Python 工具。** 核查日期：2026 年 10 月 29 日。[English](time-series-similarity-guide.en.md)
 
-想逐步查看一种方法如何计算，可以打开[方法动图详解](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)：现有方法页的 137 个条目均配有 GIF、静态总结、四步说明、明确的示例输入和解释边界，可按方法名称查找。
+想逐步查看一种方法如何计算，可以打开[方法动图详解](https://timeinfra.tech/echotime/guide/methods.html#method-animations)：现有方法页的 137 个条目均配有 GIF、静态总结、四步说明、明确的示例输入和解释边界，可按方法名称查找。
 
 两条曲线可以形状一致，实际能耗相差很大；两段记录可以包含相同的短事件，整体变化却完全不同；两个数据集也可以具有相近的频谱，却来自不同的生成机制。选择相似性方法，首先需要说明我们关心其中哪一种关系。
 

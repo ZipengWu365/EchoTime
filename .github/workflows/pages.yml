@@ -37,33 +37,25 @@ jobs:
         run: python -m pytest tests/test_site_seo.py tests/test_knowledge_pages.py tests/test_basic.py::test_homepage_mentions_ecosystem_and_coverage -q
       - name: Build the interactive site and retain the complete original bundle
         run: |
-          python website/build.py --public-base https://zipengwu.me/EchoTime/ --out _site
+          python website/build.py --public-base https://timeinfra.tech/echotime/ --out _site
           python website/tests/static.py _site
+          python website/tests/seo.py _site
           python -IB website/tests/snippets.py
       - name: Record the published source revision
         env:
           SOURCE_REVISION: ${{ github.sha }}
           SOURCE_REPOSITORY: ${{ github.repository }}
-        run: |
-          python - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          Path("_site/publication-source.json").write_text(json.dumps({
-              "source_revision": os.environ["SOURCE_REVISION"],
-              "software_revision": json.loads(Path("website/data/api.json").read_text())["revision"],
-              "repository": os.environ["SOURCE_REPOSITORY"],
-              "catalog_sha256": hashlib.sha256(Path("_site/articles/catalog.json").read_bytes()).hexdigest(),
-              "sitemap_sha256": hashlib.sha256(Path("_site/sitemap.xml").read_bytes()).hexdigest(),
-          }, indent=2) + "\n", encoding="utf-8")
-          PY
+        run: python website/provenance.py _site "$SOURCE_REVISION" "$SOURCE_REPOSITORY"
       - name: Audit demo/doc versions
         run: |
           python -m echotime.cli --guide asset-audit --guide-format markdown
+      - name: Build compatibility pages for the previous domain
+        run: python website/legacy.py _site _legacy
       - name: Upload pages artifact
         id: upload
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: _legacy
           name: ${{ env.PAGES_ARTIFACT }}
       - name: Wait for this upload to appear in the run's artifact list
         env:

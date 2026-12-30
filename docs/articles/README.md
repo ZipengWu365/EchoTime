@@ -6,14 +6,14 @@ These articles compare tasks, mathematical assumptions and software interfaces. 
 
 ## Compare mechanisms on the same curves
 
-The [interactive similarity lab](https://zipengwu.me/EchoTime/guide/similarity-lab.html)
+The [interactive similarity lab](https://timeinfra.tech/echotime/guide/similarity-lab.html)
 holds one reference curve fixed while changing offset, gain, global timing, local
 warping, a local event, Fourier phase or sample order. Compare eleven explicit
 method definitions through their actual alignments, features and contributions.
 The new mechanism tour connects those observations to the original papers and
 includes three reproducible numerical examples.
 
-[Open the overview GIF](https://zipengwu.me/EchoTime/assets/similarity-lab/mechanism-comparison.gif)
+[Open the overview GIF](https://timeinfra.tech/echotime/assets/similarity-lab/mechanism-comparison.gif)
 or [discuss assumptions and suggest examples](https://github.com/ZipengWu365/EchoTime/discussions).
 
 ## Evidence ledger

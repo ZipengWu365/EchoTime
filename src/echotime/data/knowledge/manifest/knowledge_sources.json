@@ -1,11 +1,11 @@
 {
   "description": "Generated reading pages; edit the Markdown/JSON/BibTeX sources.",
   "sources": {
-    "docs/articles/README.md": "7eb491c38e37e3550377730b46a0df22030c816fb342cb8f6b7014cd71f59299",
+    "docs/articles/README.md": "63e79cde1dbc76467ab413d010d2991e2ea6d926898a5c70533cfee8dfb76e8e",
     "docs/references/time-series-similarity-literature.md": "f1e20bb6ccda422c6420e903ec0c26bd8e2fdbd98b1feed61342916a72c27da3",
-    "docs/articles/time-series-similarity-guide.en.md": "2f8689861b94aab1809853da01d826b3ff21e6bfa6e1720ddc6555b6cb6fba11",
-    "docs/articles/time-series-similarity-guide.zh-CN.md": "9ee2a239356555c72b01dbf15413cc4ca18812e97e47aeb516e569d3438a9fe5",
-    "docs/articles/what-time-series-similarity-measures.en.md": "5d528aefd85e40b78cf83e8499d48e849014b49352285fe77020d9b5f7217264",
+    "docs/articles/time-series-similarity-guide.en.md": "ba38312422e7d9be36f50ae135fe242560a83c1849c35743af4c8986fec771e4",
+    "docs/articles/time-series-similarity-guide.zh-CN.md": "c4e554a4dbbc3576ff993bdbac5a6d9fef9b339bed3a90c8895c0f9d311f9e99",
+    "docs/articles/what-time-series-similarity-measures.en.md": "d94b5627334406d4e0648475c9fd7737f95b9d9c2832ba0e1ff7609156233c1e",
     "docs/references/time-series-similarity-literature.json": "342b231374917e429908190a6d9953cef2b7a8ff40ed18b851c04d402be967d2",
     "docs/references/time-series-similarity-literature.bib": "3e00d29f9bda0cbe28539915ef6272509f6d2db9dad6a2024c40584d88685165"
   },

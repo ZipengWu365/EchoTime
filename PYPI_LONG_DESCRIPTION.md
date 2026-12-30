@@ -5,9 +5,9 @@ the same daily cycle even when their peaks arrive several hours apart.
 Read the shape, timing and frequency components separately to see which
 features account for a match.
 
-[Interactive examples](https://zipengwu.me/EchoTime/) ·
-[User guide](https://zipengwu.me/EchoTime/guide.html) ·
-[API](https://zipengwu.me/EchoTime/api.html) ·
+[Interactive examples](https://timeinfra.tech/echotime/) ·
+[User guide](https://timeinfra.tech/echotime/guide.html) ·
+[API](https://timeinfra.tech/echotime/api.html) ·
 [Source](https://github.com/ZipengWu365/EchoTime)
 
 ## Install
@@ -58,16 +58,16 @@ For tabular input, install `"echotime[io]"` for pandas or
 `"echotime[parquet]"` for pandas and PyArrow. Keep the timestamp column
 if samples arrive at irregular intervals.
 
-For repeated comparisons, [build a search index](https://zipengwu.me/EchoTime/tutorials.html#indexed).
+For repeated comparisons, [build a search index](https://timeinfra.tech/echotime/tutorials.html#indexed).
 Certified retrieval targets the exhaustive ranking. Approximate search
 can miss neighbors. The optional C++ kernels are available through
-[a source installation](https://zipengwu.me/EchoTime/installation.html#native).
+[a source installation](https://timeinfra.tech/echotime/installation.html#native).
 
 The local command `echotime-demo --open-browser` opens a form for your
 own data. To inspect the environment, run `echotime --guide doctor`.
 Use `echotime --export-pages docs` to export the original static examples.
 
-[Release notes](https://zipengwu.me/EchoTime/releases.html) ·
-[Citation](https://zipengwu.me/EchoTime/research.html#citation) ·
-[Maintainers](https://zipengwu.me/EchoTime/about.html#maintainers) ·
+[Release notes](https://timeinfra.tech/echotime/releases.html) ·
+[Citation](https://timeinfra.tech/echotime/research.html#citation) ·
+[Maintainers](https://timeinfra.tech/echotime/about.html#maintainers) ·
 [MIT license](https://github.com/ZipengWu365/EchoTime/blob/main/LICENSE)

@@ -1,6 +1,6 @@
 # Aligned, pointwise comparison / 逐点比较
 
-[All animation families](README.md) · [Existing web Methods Atlas](https://zipengwu.me/EchoTime/guide/methods.html#method-animations)
+[All animation families](README.md) · [Existing web Methods Atlas](https://timeinfra.tech/echotime/guide/methods.html#method-animations)
 
 The values below belong to the documented synthetic example. Animation coverage and EchoTime API coverage are separate.
 
@@ -48,7 +48,7 @@ The values below belong to the documented synthetic example. Animation coverage 
 
 ![Euclidean distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/euclidean.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/euclidean.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-euclidean)
+[Static image](../../src/echotime/data/method_animations/media/euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/euclidean.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-euclidean)
 
 Euclidean distance treats an aligned time series as one vector. Every vertical gap contributes a squared cost, and the final square root returns the result to the original amplitude units. The animation shows exactly which sample differences produce the final distance; no temporal realignment is performed.
 
@@ -99,7 +99,7 @@ sqrt(sum_i (x_i-y_i)^2)
 
 ![Squared Euclidean: four-stage numerical explanation](../../src/echotime/data/method_animations/media/squared_euclidean.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/squared_euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/squared_euclidean.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-squared_euclidean)
+[Static image](../../src/echotime/data/method_animations/media/squared_euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/squared_euclidean.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-squared_euclidean)
 
 Squared Euclidean distance accumulates squared residuals without taking a square root. This makes coordinate contributions additive and keeps large errors prominent. It has the same nearest-neighbour ordering as Euclidean distance on the same vectors, but the output has squared amplitude units and is not a metric.
 
@@ -150,7 +150,7 @@ sum_i (x_i-y_i)^2
 
 ![Root mean square error: four-stage numerical explanation](../../src/echotime/data/method_animations/media/rmse_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/rmse_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/rmse_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-rmse_distance)
+[Static image](../../src/echotime/data/method_animations/media/rmse_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/rmse_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-rmse_distance)
 
 RMSE averages squared residuals before taking a square root. For vectors of one fixed length it is Euclidean distance divided by the square root of that length. The animation separates the squared-error accumulation, averaging, and final root so its difference from a raw Euclidean total is visible.
 
@@ -201,7 +201,7 @@ sqrt(mean_i (x_i-y_i)^2)
 
 ![Manhattan distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/manhattan.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/manhattan.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/manhattan.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-manhattan)
+[Static image](../../src/echotime/data/method_animations/media/manhattan.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/manhattan.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-manhattan)
 
 Manhattan distance adds the absolute gap at every aligned time point. Positive and negative errors cannot cancel, and the penalty grows linearly with each residual. Its animation accumulates visible vertical discrepancies one by one. Longer vectors can produce larger totals even when their typical per-sample discrepancy is unchanged.
 
@@ -252,7 +252,7 @@ sum_i abs(x_i-y_i)
 
 ![Mean absolute error: four-stage numerical explanation](../../src/echotime/data/method_animations/media/mae_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/mae_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/mae_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-mae_distance)
+[Static image](../../src/echotime/data/method_animations/media/mae_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/mae_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-mae_distance)
 
 MAE reports the average absolute discrepancy on an aligned time axis. It divides the Manhattan total by the number of compared coordinates, retaining the original amplitude units. The animation shows both the individual absolute gaps and the average, making clear why the same total can imply different typical errors at different lengths.
 
@@ -303,7 +303,7 @@ mean_i abs(x_i-y_i)
 
 ![Minkowski distance (p=3): four-stage numerical explanation](../../src/echotime/data/method_animations/media/minkowski.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/minkowski.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/minkowski.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-minkowski)
+[Static image](../../src/echotime/data/method_animations/media/minkowski.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/minkowski.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-minkowski)
 
 Minkowski distance controls how strongly larger coordinate errors dominate through an exponent p. This illustration fixes p to three: absolute residuals are cubed, added, and then transformed by a cube root. Choosing another p changes the definition; p equals one and two recover Manhattan and Euclidean distances.
 
@@ -355,7 +355,7 @@ Minkowski 距离用指数 p 控制大误差的影响。本例固定 p=3：绝对
 
 ![Chebyshev distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/chebyshev.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/chebyshev.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/chebyshev.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-chebyshev)
+[Static image](../../src/echotime/data/method_animations/media/chebyshev.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/chebyshev.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-chebyshev)
 
 Chebyshev distance keeps only the largest aligned absolute error. A running maximum identifies the worst discrepancy as the animation scans the sequence. It answers a maximum-deviation question, so a small improvement at the worst point matters while changes below the current maximum may leave the result unchanged.
 
@@ -406,7 +406,7 @@ max_i abs(x_i-y_i)
 
 ![Canberra distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/canberra.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/canberra.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/canberra.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-canberra)
+[Static image](../../src/echotime/data/method_animations/media/canberra.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/canberra.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-canberra)
 
 Canberra distance normalizes each coordinate error by the magnitudes at that same coordinate before adding the ratios. This gives small-amplitude positions a potentially large influence compared with an unscaled absolute error. The example uses positive values so the animation can expose the local denominator without an undefined zero-over-zero term.
 
@@ -457,7 +457,7 @@ sum_i abs(x_i-y_i)/(abs(x_i)+abs(y_i))
 
 ![Bray-Curtis dissimilarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/bray_curtis.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/bray_curtis.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bray_curtis.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-bray_curtis)
+[Static image](../../src/echotime/data/method_animations/media/bray_curtis.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bray_curtis.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-bray_curtis)
 
 Bray-Curtis divides a total absolute discrepancy by a total combined magnitude. The denominator is global, unlike Canberra's coordinate-specific denominators. On the positive illustration it measures discrepancy relative to the combined mass. The displayed calculation uses the exact absolute-sum denominator in the imported registry and SciPy definition.
 
@@ -509,7 +509,7 @@ sum_i abs(x_i-y_i) / sum_i abs(x_i+y_i)
 
 ![Sorensen-style dissimilarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/sorensen.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/sorensen.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sorensen.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-sorensen)
+[Static image](../../src/echotime/data/method_animations/media/sorensen.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/sorensen.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-sorensen)
 
 This registry entry normalizes the absolute-error total by the sum of both vectors' absolute magnitudes. On nonnegative data it agrees with Bray-Curtis; signed data distinguish their denominators. The animation states the formula explicitly because the Sorensen name is also used for set-based coefficients with a different input object.
 
@@ -561,7 +561,7 @@ sum_i abs(x_i-y_i) / sum_i (abs(x_i)+abs(y_i))
 
 ![Soergel-style distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/soergel.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/soergel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soergel.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-soergel)
+[Static image](../../src/echotime/data/method_animations/media/soergel.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/soergel.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-soergel)
 
 The Soergel-style entry divides total absolute discrepancy by the sum of the larger magnitudes at each coordinate. The animation contrasts its fixed maximum-envelope denominator with the residual sum. Nonnegative vectors provide the standard overlap interpretation; the absolute-magnitude extension shown in the registry needs its signed-data convention kept explicit.
 
@@ -613,7 +613,7 @@ sum_i abs(x_i-y_i) / sum_i max(abs(x_i),abs(y_i))
 
 ![Kulczynski-style ratio: four-stage numerical explanation](../../src/echotime/data/method_animations/media/kulczynski.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/kulczynski.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kulczynski.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-kulczynski)
+[Static image](../../src/echotime/data/method_animations/media/kulczynski.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kulczynski.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-kulczynski)
 
 This registry convention compares total discrepancy with the smaller magnitude available at each coordinate. A small shared-magnitude denominator can amplify the result sharply. The animation exposes this denominator rather than hiding it in a generic distance score. Several different association coefficients share the Kulczynski name, so this particular formula is recorded explicitly.
 
@@ -665,7 +665,7 @@ sum_i abs(x_i-y_i) / sum_i min(abs(x_i),abs(y_i))
 
 ![Clark distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/clark.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/clark.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/clark.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-clark)
+[Static image](../../src/echotime/data/method_animations/media/clark.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/clark.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-clark)
 
 Clark distance forms a relative error at each coordinate, then takes an Euclidean norm of those ratios. It therefore differs from Canberra's straight sum of relative errors. The animation first exposes the local ratios and then squares and aggregates them, showing how one relatively discordant coordinate can dominate the combined score.
 
@@ -716,7 +716,7 @@ sqrt(sum_i (abs(x_i-y_i)/(abs(x_i)+abs(y_i)))^2)
 
 ![Wave-Hedges distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/wave_hedges.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/wave_hedges.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wave_hedges.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-wave_hedges)
+[Static image](../../src/echotime/data/method_animations/media/wave_hedges.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/wave_hedges.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-wave_hedges)
 
 Wave-Hedges normalizes each coordinate's absolute discrepancy by its larger magnitude and then adds the ratios. In contrast to a single global normalization, every active coordinate can contribute substantially regardless of its absolute scale. The animation illustrates the local maximum denominator on strictly positive data, avoiding an unstated zero-over-zero rule.
 
@@ -767,7 +767,7 @@ sum_i abs(x_i-y_i)/max(abs(x_i),abs(y_i))
 
 ![Lorentzian-style log distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/lorentzian.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/lorentzian.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lorentzian.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-lorentzian)
+[Static image](../../src/echotime/data/method_animations/media/lorentzian.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/lorentzian.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-lorentzian)
 
 This Lorentzian-style entry applies a logarithm to each absolute residual before summing. The transformation compresses large residuals relative to a linear or squared penalty. Its animation compares raw residuals with the log-transformed contributions. The added constant one fixes an implicit amplitude scale, which must be meaningful for the data units.
 
@@ -818,7 +818,7 @@ sum_i log(1+abs(x_i-y_i))
 
 ![Cosine similarity: four-stage numerical explanation](../../src/echotime/data/method_animations/media/cosine_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cosine_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-cosine_similarity)
+[Static image](../../src/echotime/data/method_animations/media/cosine_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cosine_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-cosine_similarity)
 
 Cosine comparison uses the angle between two complete sample vectors. It divides their dot product by both vector norms and leaves the mean level intact. The animation shows the signed coordinate products and their norm-scaled accumulation, then applies the selected angular or one-minus transform when this card reports a distance.
 
@@ -870,7 +870,7 @@ dot(x,y)/(||x||_2 ||y||_2)
 
 ![Cosine distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/cosine_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/cosine_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cosine_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-cosine_distance)
+[Static image](../../src/echotime/data/method_animations/media/cosine_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cosine_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-cosine_distance)
 
 Cosine comparison uses the angle between two complete sample vectors. It divides their dot product by both vector norms and leaves the mean level intact. The animation shows the signed coordinate products and their norm-scaled accumulation, then applies the selected angular or one-minus transform when this card reports a distance.
 
@@ -922,7 +922,7 @@ Cosine comparison uses the angle between two complete sample vectors. It divides
 
 ![Angular distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/angular_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/angular_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/angular_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-angular_distance)
+[Static image](../../src/echotime/data/method_animations/media/angular_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/angular_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-angular_distance)
 
 Cosine comparison uses the angle between two complete sample vectors. It divides their dot product by both vector norms and leaves the mean level intact. The animation shows the signed coordinate products and their norm-scaled accumulation, then applies the selected angular or one-minus transform when this card reports a distance.
 
@@ -974,7 +974,7 @@ acos(cos(x,y))/pi
 
 ![Pearson correlation: four-stage numerical explanation](../../src/echotime/data/method_animations/media/pearson_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/pearson_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-pearson_similarity)
+[Static image](../../src/echotime/data/method_animations/media/pearson_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-pearson_similarity)
 
 Pearson correlation measures linear co-variation of aligned observations after centering both vectors. The animation reveals each centered-product contribution and normalizes by the full centered norms. Positive correlation, anticorrelation and weak linear association remain different outcomes; a distance card applies the explicit one-minus transform to the same coefficient.
 
@@ -1026,7 +1026,7 @@ corr(x,y)
 
 ![Pearson distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/pearson_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/pearson_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-pearson_distance)
+[Static image](../../src/echotime/data/method_animations/media/pearson_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/pearson_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-pearson_distance)
 
 Pearson correlation measures linear co-variation of aligned observations after centering both vectors. The animation reveals each centered-product contribution and normalizes by the full centered norms. Positive correlation, anticorrelation and weak linear association remain different outcomes; a distance card applies the explicit one-minus transform to the same coefficient.
 
@@ -1078,7 +1078,7 @@ Pearson 相关衡量对齐观测去均值后的线性协同变化。动图逐项
 
 ![Spearman rank correlation: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spearman_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spearman_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spearman_similarity)
+[Static image](../../src/echotime/data/method_animations/media/spearman_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spearman_similarity)
 
 Spearman correlation replaces amplitudes by their ranks and then computes Pearson correlation of those ranks. Tied observations receive average ranks in this example. The animation makes this change of representation explicit: a monotone nonlinear amplitude transformation can retain rank agreement even when the raw scatter is not a straight line.
 
@@ -1130,7 +1130,7 @@ corr(rank_average(x),rank_average(y))
 
 ![Spearman distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/spearman_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/spearman_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-spearman_distance)
+[Static image](../../src/echotime/data/method_animations/media/spearman_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/spearman_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-spearman_distance)
 
 Spearman correlation replaces amplitudes by their ranks and then computes Pearson correlation of those ranks. Tied observations receive average ranks in this example. The animation makes this change of representation explicit: a monotone nonlinear amplitude transformation can retain rank agreement even when the raw scatter is not a straight line.
 
@@ -1182,7 +1182,7 @@ Spearman 相关先把幅值转换成排名，再计算排名的 Pearson 相关�
 
 ![Kendall tau-b: four-stage numerical explanation](../../src/echotime/data/method_animations/media/kendall_similarity.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/kendall_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_similarity.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-kendall_similarity)
+[Static image](../../src/echotime/data/method_animations/media/kendall_similarity.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_similarity.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-kendall_similarity)
 
 Kendall tau-b compares the ordering of every pair of aligned observations. Concordant and discordant pairs contribute with opposite signs, while one-sided ties alter the normalization. The animation exposes the pairwise sign matrix and count table. This implementation uses tau-b, so its treatment of ties is not replaced by a no-ties shortcut.
 
@@ -1234,7 +1234,7 @@ Kendall tau-b 比较每对对齐观测的顺序关系。同序和逆序配对贡
 
 ![Kendall distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/kendall_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/kendall_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-kendall_distance)
+[Static image](../../src/echotime/data/method_animations/media/kendall_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kendall_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-kendall_distance)
 
 Kendall tau-b compares the ordering of every pair of aligned observations. Concordant and discordant pairs contribute with opposite signs, while one-sided ties alter the normalization. The animation exposes the pairwise sign matrix and count table. This implementation uses tau-b, so its treatment of ties is not replaced by a no-ties shortcut.
 
@@ -1286,7 +1286,7 @@ Kendall tau-b 比较每对对齐观测的顺序关系。同序和逆序配对贡
 
 ![Jensen-Shannon distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/jensen_shannon.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/jensen_shannon.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/jensen_shannon.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-jensen_shannon)
+[Static image](../../src/echotime/data/method_animations/media/jensen_shannon.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/jensen_shannon.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-jensen_shannon)
 
 Jensen-Shannon distance compares two probability vectors through their midpoint distribution. Each side contributes a KL divergence to that midpoint, the two values are averaged, and the square root produces the distance shown here. The animated bins share a fixed support; their positions describe probability mass rather than a time-warping alignment.
 
@@ -1357,7 +1357,7 @@ sqrt(0.5*KL(p||m)+0.5*KL(q||m)); m=(p+q)/2; natural logarithm
 
 ![Kullback-Leibler divergence: four-stage numerical explanation](../../src/echotime/data/method_animations/media/kl_divergence.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/kl_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kl_divergence.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-kl_divergence)
+[Static image](../../src/echotime/data/method_animations/media/kl_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/kl_divergence.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-kl_divergence)
 
 KL divergence weights each log probability ratio by the mass of the first distribution. Individual bin contributions can be negative even though the complete divergence is nonnegative. The animation retains those signed contributions and a declared direction p to q. Changing the order of the distributions generally changes the answer.
 
@@ -1428,7 +1428,7 @@ KL(p||q)=sum_i p_i*log(p_i/q_i); natural logarithm
 
 ![Jeffreys divergence: four-stage numerical explanation](../../src/echotime/data/method_animations/media/jeffreys_divergence.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/jeffreys_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/jeffreys_divergence.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-jeffreys_divergence)
+[Static image](../../src/echotime/data/method_animations/media/jeffreys_divergence.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/jeffreys_divergence.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-jeffreys_divergence)
 
 Jeffreys divergence adds KL divergences in both directions. On strictly positive probabilities the two terms combine into a per-bin product of the probability difference and its log ratio. The animation shows this symmetric contribution directly. Symmetrizing KL removes its directional asymmetry while leaving a divergence whose metric properties need separate analysis.
 
@@ -1500,7 +1500,7 @@ KL(p||q)+KL(q||p)=sum_i (p_i-q_i)*log(p_i/q_i)
 
 ![Bhattacharyya distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/bhattacharyya_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/bhattacharyya_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bhattacharyya_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-bhattacharyya_distance)
+[Static image](../../src/echotime/data/method_animations/media/bhattacharyya_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/bhattacharyya_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-bhattacharyya_distance)
 
 Bhattacharyya distance first adds the geometric-mean overlap of corresponding probability masses. It then applies a negative logarithm, so greater overlap gives a smaller distance. The animation separates the overlap coefficient from the final transformed score. The supplied positive distributions overlap everywhere, making the logarithm finite without a numerical floor.
 
@@ -1571,7 +1571,7 @@ Bhattacharyya 距离先累加对应概率质量的几何平均重叠，再取负
 
 ![Hellinger distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/hellinger_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/hellinger_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/hellinger_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-hellinger_distance)
+[Static image](../../src/echotime/data/method_animations/media/hellinger_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/hellinger_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-hellinger_distance)
 
 Hellinger distance compares square-root probability vectors using a scaled Euclidean distance. The animation shows how transforming probabilities changes the coordinate gaps before squaring and accumulation. The factor one half inside the root fixes the common zero-to-one normalization. Shared bin definitions are essential because each square-root mass is compared with its corresponding bin.
 
@@ -1642,7 +1642,7 @@ sqrt(0.5*sum_i (sqrt(p_i)-sqrt(q_i))^2)
 
 ![Symmetric chi-square distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/chi_square_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/chi_square_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/chi_square_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-chi_square_distance)
+[Static image](../../src/echotime/data/method_animations/media/chi_square_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/chi_square_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-chi_square_distance)
 
 This symmetric chi-square histogram distance divides squared probability differences by the combined mass of each bin, then sums half of those ratios. Small-mass bins can matter disproportionately relative to unweighted squared error. The animation follows the exact symmetric convention in the registry; it does not perform a statistical chi-square hypothesis test.
 
@@ -1713,7 +1713,7 @@ This symmetric chi-square histogram distance divides squared probability differe
 
 ![Standardized Euclidean: four-stage numerical explanation](../../src/echotime/data/method_animations/media/seuclidean_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/seuclidean_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/seuclidean_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-seuclidean_distance)
+[Static image](../../src/echotime/data/method_animations/media/seuclidean_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/seuclidean_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-seuclidean_distance)
 
 Standardized Euclidean distance divides each squared coordinate residual by a supplied variance. Coordinates with greater reference variation receive less weight. This animation uses an explicit, fixed variance vector, so the comparison does not secretly estimate scale from the two sequences being scored. The final root gives a distance in variance-standardized coordinates.
 
@@ -1776,7 +1776,7 @@ sqrt(sum_i (x_i-y_i)^2 / v_i), with fixed v_i > 0
 
 ![Z-normalized Euclidean: four-stage numerical explanation](../../src/echotime/data/method_animations/media/znorm_euclidean.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/znorm_euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/znorm_euclidean.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-znorm_euclidean)
+[Static image](../../src/echotime/data/method_animations/media/znorm_euclidean.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/znorm_euclidean.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-znorm_euclidean)
 
 Z-normalized Euclidean first removes each sequence's own mean and divides by its standard deviation. The final Euclidean comparison therefore emphasizes the shape remaining on a common time grid. The input illustration deliberately includes an offset and gain difference so the normalized traces visibly differ from the raw signals.
 
@@ -1835,7 +1835,7 @@ Z 标准化 Euclidean 比较先分别减去每条序列的均值，再除以各�
 
 ![Z-normalized Manhattan: four-stage numerical explanation](../../src/echotime/data/method_animations/media/znorm_manhattan.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/znorm_manhattan.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/znorm_manhattan.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-znorm_manhattan)
+[Static image](../../src/echotime/data/method_animations/media/znorm_manhattan.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/znorm_manhattan.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-znorm_manhattan)
 
 Z-normalized Manhattan first removes each sequence's own mean and divides by its standard deviation. The final Manhattan comparison therefore emphasizes the shape remaining on a common time grid. The input illustration deliberately includes an offset and gain difference so the normalized traces visibly differ from the raw signals.
 
@@ -1894,7 +1894,7 @@ Z 标准化 Manhattan 比较先分别减去每条序列的均值，再除以各�
 
 ![Complexity-invariant distance: four-stage numerical explanation](../../src/echotime/data/method_animations/media/cid_distance.gif)
 
-[Static image](../../src/echotime/data/method_animations/media/cid_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cid_distance.json) · [Open in the website](https://zipengwu.me/EchoTime/guide/methods.html#animation-cid_distance)
+[Static image](../../src/echotime/data/method_animations/media/cid_distance.png) · [Inputs and full calculation trace](../../src/echotime/data/method_animations/traces/cid_distance.json) · [Open in the website](https://timeinfra.tech/echotime/guide/methods.html#animation-cid_distance)
 
 CID multiplies a base Euclidean distance by the ratio of the larger to the smaller series complexity. Here complexity is the Euclidean length of the first-difference vector. The animation separately computes the baseline mismatch, both complexity estimates and their correction factor; its name does not establish invariance to every possible change in complexity.
 
