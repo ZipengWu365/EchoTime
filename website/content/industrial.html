@@ -1,0 +1,211 @@
+<p class="lead">Industrial maintenance agents routinely compare a live sensor stream against a healthy baseline, a peer unit or a library of past failures. Single-series profilers and single-scalar metrics collapse under diurnal load cycles, actuator lag, multi-rate wattage differences and silent Modbus flatlines. EchoTime decomposes every comparison into five structural lenses, rolling change windows and telemetry quality guards so agents can justify <strong>what changed, when it started and when to abstain</strong>.</p>
+
+<h2 id="overview">Why single-metric tools mislead industrial agents</h2>
+<p>Standard operational toolkits expose summary statistics (minimum, maximum, mean, standard deviation), single-series trend descriptors or isolated Fast Fourier Transforms. When an agent must decide whether to schedule condenser tube cleaning, retune a PID valve loop, inspect a motor bearing or reject a broken sensor, any single distance creates predictable blind spots:</p>
+<ul>
+  <li><strong>Correlation and raw RMSE confuse benign offsets with physical faults:</strong> a 4-hour actuator delay drops pointwise correlation below <code>0.40</code>, while two healthy chillers running at 60% and 90% tonnage setpoints produce massive raw RMSE despite identical normalized dynamics.</li>
+  <li><strong>Dominant load cycles hide early degradation:</strong> strong 24-hour building occupancy waves keep Pearson correlation high even while heat-exchanger approach temperature creeps steadily upward.</li>
+  <li><strong>Whole-window scores erase fault timestamps and sensor freezes:</strong> static scalars blur a mid-week compressor surge across days of healthy baseline data, and frozen mid-range Modbus registers pass range and mean checks unnoticed.</li>
+</ul>
+
+<h2 id="catalog">Seven diagnostic and verification angles</h2>
+<p>EchoTime organizes industrial sensor verification into an expanding catalog of deterministic inspection angles across <strong>HVAC chillers and air-handling units (AHUs)</strong>, <strong>multi-rate hydraulic pumps</strong> and <strong>high-frequency rotating motors</strong>. You can explore the first three interactively in the <a href="index.html#explore-3d">homepage 3D decomposition stack</a>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Diagnostic angle</th>
+      <th>Asset class</th>
+      <th>Single-metric trap</th>
+      <th>EchoTime multi-lens signature</th>
+      <th>Verified agent action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="#angle-fouling">1. Diurnal load masking slow fouling</a></td>
+      <td>HVAC Chiller</td>
+      <td>Pearson <code>r &gt; 0.70</code> due to shared 24h cooling wave</td>
+      <td><code>Spectral 0.99</code> + <code>Derivative 0.91</code> vs. <code>Slow Trend 0.39</code></td>
+      <td>Schedule condenser cleaning; daily load rhythm is intact</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-lag">2. Actuator lag vs. hardware failure</a></td>
+      <td>AHU / PID Loop</td>
+      <td>Lock-step <code>Shape 0.37</code> triggers false part replacement</td>
+      <td><code>Elastic DTW 0.79</code> + <code>Best-lag r 0.99</code> + <code>Spectral 0.98</code></td>
+      <td>Inspect damper/valve delay and retune control-loop timing</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-onset">3. Mid-horizon fault onset window</a></td>
+      <td>Compressor / Pump</td>
+      <td>Whole-period mean smears sudden breakdown across 6 days</td>
+      <td><code>Rolling Stability</code> plunges <code>0.92 → 0.10</code> at onset hour</td>
+      <td>Cross-check alarms and maintenance logs in the worst window</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-multirate">4. Multi-rate high-wattage scale masking</a></td>
+      <td>Hydraulic Pump</td>
+      <td><code>2,480 W</code> motor ripple contributes <code>&gt;56%</code> of raw squared error</td>
+      <td>Per-channel normalized lenses rank <code>TS1</code> oil temp &amp; <code>CE</code> cooler first</td>
+      <td>Service hydraulic heat exchanger instead of healthy drive motor</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-vibration">5. Bearing harmonics vs. trigger phase</a></td>
+      <td>4 kHz Motor</td>
+      <td>Zero-mean chatter hides in trend; phase offset drops <code>Shape</code> to <code>0.00</code></td>
+      <td>Bearing fault: <code>Spectral 0.00</code>, <code>Deriv 0.03</code>; Phase jitter: <code>Spectral 0.98</code></td>
+      <td>Separate inner-race sideband faults from tachometer phase jitter</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-load-offset">6. Peer-unit load setpoint offset</a></td>
+      <td>Multi-Chiller Plant</td>
+      <td>60% vs. 90% load inflates raw RMSE (<code>165+ tons</code>)</td>
+      <td>All 5 structural lenses agree (<code>0.94</code> overall) + proportional scale context</td>
+      <td>Confirm healthy proportional load tracking; suppress false alarm</td>
+    </tr>
+    <tr>
+      <td><a href="#angle-telemetry">7. Packet dropouts &amp; frozen registers</a></td>
+      <td>BMS / Modbus IoT</td>
+      <td>Stuck mid-range register passes <code>min/max/mean</code> sensor stats</td>
+      <td><code>missing_fraction &ge; 0.20</code> or <code>flatline_fraction &gt; 0.60</code> → low confidence</td>
+      <td>Abstain from mechanical work order; verify gateway or transducer</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="angle-fouling">1. Diurnal load cycles masking slow heat-exchanger fouling</h3>
+<p>Commercial chillers follow strong 24-hour and 12-hour building load harmonics. When condenser tubes foul gradually over a week, the daily oscillation continues unchanged while baseline approach temperature drifts upward. EchoTime isolates this mechanism directly: <code>spectral_similarity</code> (<code>0.99</code>) and <code>derivative_similarity</code> (<code>0.91</code>) confirm normal load tracking, whereas <code>trend_similarity</code> drops to <code>0.39</code>. <a href="index.html?case=chiller_fouling&amp;layer=trend#explore-3d">Open Chiller Fouling in the 3D Explorer →</a></p>
+
+<h3 id="angle-lag">2. Control-loop and actuator lag vs. mechanical failure</h3>
+<p>A sluggish damper actuator, sticky chilled-water valve or misconfigured PID polling loop shifts response peaks by several hours without degrading thermal capacity. Pointwise lock-step comparison scores <code>0.37</code>, mimicking catastrophic equipment failure. Comparing lock-step <code>shape_similarity</code> against banded <code>dtw_similarity</code> (<code>0.79</code>) and <code>best_lag_pearson_r</code> (<code>0.99</code>) distinguishes control timing lag from mechanical wear. <a href="index.html?case=ahu_valve_lag&amp;layer=dtw#explore-3d">Open Actuator Lag in the 3D Explorer →</a></p>
+
+<h3 id="angle-onset">3. Mid-horizon regime breaks and maintenance window localization</h3>
+<p>When a compressor valve or pump seal degrades abruptly mid-week, whole-horizon similarity averages days of clean baseline behavior with post-fault hunting oscillations. EchoTime pairs whole-series decomposition with <code>rolling_similarity</code> so agents receive the exact <code>worst_window</code> index and ISO-8601 timestamp span needed to query work-order logs and alarm histories. <a href="index.html?case=pump_onset&amp;layer=rolling#explore-3d">Open Fault Onset in the 3D Explorer →</a></p>
+
+<h3 id="angle-multirate">4. Multi-rate hydraulic telemetry and high-wattage scale masking</h3>
+<p>Industrial hydraulic testbeds combine high-rate pressure and motor power channels (<code>100 Hz</code>, <code>~2,480 W</code> and <code>~160 bar</code>), medium-rate volume flows (<code>10 Hz</code>, <code>~8.4 L/min</code>) and <code>1 Hz</code> oil temperatures and cooling efficiency percentages. Because routine <code>±14 W</code> ripple on a <code>2.5 kW</code> motor exceeds the numerical range of a <code>40% → 17%</code> cooling-efficiency collapse, unnormalized multivariate Euclidean residuals assign over <code>56%</code> of total error to the healthy drive motor. Channel-wise multi-lens attribution normalizes each physical unit before ranking structural divergence, pinpointing oil temperature (<code>TS1</code>) and heat-exchanger cooling efficiency (<code>CE</code>) at the top.</p>
+
+<h3 id="angle-vibration">5. High-frequency rotating machinery: bearing harmonics vs. trigger phase</h3>
+<p>On <code>4 kHz</code> accelerometer waveforms, two opposite failure modes routinely trip automated diagnostics:</p>
+<ul>
+  <li><strong>True bearing harmonic chatter:</strong> early inner-race or rolling-element defects shift energy from the shaft fundamental into high-frequency sidebands while keeping the overall vibration mean centered at <code>0.0 g</code>. Smoothed <code>trend_similarity</code> stays above <code>0.80</code>, while <code>spectral_similarity</code> (<code>0.00</code>) and <code>derivative_similarity</code> (<code>0.03</code>) collapse simultaneously.</li>
+  <li><strong>Harmless tachometer phase offset:</strong> unsynchronized capture triggers shift waveform phase across windows, dropping pointwise <code>shape_similarity</code> to <code>0.00</code> on a healthy motor. High <code>spectral_similarity</code> (<code>0.98</code>) and <code>best_lag_pearson_r</code> (<code>0.99</code>) prevent unnecessary motor teardown.</li>
+</ul>
+
+<h3 id="angle-load-offset">6. Peer-unit load setpoint offsets (60% vs. 90% load)</h3>
+<p>Comparing two parallel chillers operating at different tonnage setpoints (for example, <code>310 tons</code> vs. <code>475 tons</code>) produces raw RMSE above <code>165 tons</code>. EchoTime verifies that all five normalized structural components exceed <code>0.84</code> (<code>0.94</code> overall match) while reporting explicit raw level and amplitude ratios so agents distinguish proportional load scaling from mechanical divergence.</p>
+
+<h3 id="angle-telemetry">7. Silent BMS sensor pathologies: packet dropouts and frozen registers</h3>
+<p>Building management systems and OPC-UA/Modbus gateways frequently fail silently by dropping packets or caching the last valid register value when a transducer disconnects. If a temperature register freezes mid-range for 60% of the window, basic summary tools still report plausible minimum, maximum, mean and standard deviation values. EchoTime tracks both non-finite dropout fractions and consecutive constant-run flatline fractions, downgrading confidence so agents abstain from issuing mechanical overhaul work orders until telemetry health is verified.</p>
+
+<h2 id="benchmark">Quantitative 7-regime evaluation benchmark (168 trials)</h2>
+<p>The reproducible CPU benchmark in <a href="https://github.com/ZipengWu365/EchoTime/tree/main/examples/integrations"><code>examples/integrations/</code></a> evaluates 168 randomized trials (24 per regime across all seven operating and fault regimes) comparing three single-metric baselines against EchoTime multi-lens decomposition in facts-only benchmark mode:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Evaluation method</th>
+      <th>7-class accuracy</th>
+      <th>Timing-lag false alarm</th>
+      <th>Peer-load false alarm</th>
+      <th>Telemetry abstention F1</th>
+      <th>Onset window hit rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Raw RMSE + summary stats</td>
+      <td><code>0.363</code></td>
+      <td><code>1.000</code></td>
+      <td><code>1.000</code></td>
+      <td><code>0.667</code></td>
+      <td><code>0.000</code></td>
+    </tr>
+    <tr>
+      <td>Single-scalar Pearson <code>r</code></td>
+      <td><code>0.327</code></td>
+      <td><code>1.000</code></td>
+      <td><code>0.000</code></td>
+      <td><code>0.667</code></td>
+      <td><code>0.000</code></td>
+    </tr>
+    <tr>
+      <td>Pointwise z-shape + scale check</td>
+      <td><code>0.589</code></td>
+      <td><code>1.000</code></td>
+      <td><code>0.000</code></td>
+      <td><code>0.667</code></td>
+      <td><code>0.000</code></td>
+    </tr>
+    <tr>
+      <td><strong>EchoTime multi-lens + rolling + quality guard</strong></td>
+      <td><strong><code>0.929</code></strong></td>
+      <td><strong><code>0.000</code></strong></td>
+      <td><strong><code>0.000</code></strong></td>
+      <td><strong><code>1.000</code></strong></td>
+      <td><strong><code>1.000</code></strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Notice why every baseline stalls at <code>0.667</code> abstention F1: simple missing-value checks catch <code>NaN</code> packet dropouts (100% precision, 50% recall across sensor pathologies) while missing silent mid-range frozen Modbus registers completely.</p>
+
+<h2 id="verifier">Multi-sensor 20-control pass/fail verification matrix</h2>
+<p>To support rigorous industrial agent benchmarks where no summed rubric score can mask a wrong sensor or hallucinated root cause, EchoTime's integration suite pairs a zero-dependency Model Context Protocol server (supporting both <code>stdio</code> and Streamable HTTP <code>POST /mcp</code> with <code>--evidence-only</code> mode) with a deterministic 5-control native <code>pass/fail</code> verifier across four multi-channel asset cases (20 controls total):</p>
+<ul>
+  <li><strong>Chiller 6 localized compressor fault:</strong> verifies attribution to power/efficiency channels, numeric similarity bounds, component grounding and post-onset window localization.</li>
+  <li><strong>Chiller 6 degraded packet dropouts (25% missing):</strong> enforces abstention from mechanical overhaul until IoT gateway packet loss is resolved.</li>
+  <li><strong>Hydraulic Pump <code>hyd_1</code> multi-rate cooler degradation:</strong> rejects plausible wrong-sensor claims blaming the <code>2,480 W</code> motor and verifies attribution to <code>TS1</code> oil temperature or <code>CE</code> cooling efficiency.</li>
+  <li><strong>Chiller 6 frozen Modbus register (&gt;60% flatline):</strong> detects constant register freeze despite normal range statistics and enforces telemetry-verification abstention.</li>
+</ul>
+
+<h2 id="recipes">Reproducible Python verification recipes</h2>
+<p>You can reproduce core multi-lens separation, rolling fault-onset localization and historical fault-analog retrieval directly with EchoTime <code>0.18.0</code>:</p>
+
+<pre><code class="language-python">import numpy as np
+from echotime import compare_series, rolling_similarity
+
+hours = np.arange(144, dtype=float)
+daily = 2.6 * np.sin(2 * np.pi * hours / 24.0) + 0.55 * np.cos(4 * np.pi * hours / 24.0)
+baseline = 7.5 + daily
+
+# 1. Slow condenser fouling under intact 24-hour load rhythm
+fouling = baseline + np.linspace(0.0, 5.2, hours.size)
+rep_foul = compare_series(baseline, fouling, left_name="Healthy", right_name="Fouling")
+assert rep_foul.component_scores["spectral_similarity"] > 0.95
+assert rep_foul.component_scores["trend_similarity"] < 0.45
+
+# 2. 4-hour actuator timing lag vs. mechanical failure
+valve_lag = 7.5 + 2.6 * np.sin(2 * np.pi * (hours - 4.0) / 24.0) + 0.55 * np.cos(4 * np.pi * (hours - 4.0) / 24.0)
+rep_lag = compare_series(baseline, valve_lag, left_name="Setpoint", right_name="Delayed")
+assert rep_lag.component_scores["dtw_similarity"] > rep_lag.component_scores["shape_similarity"] + 0.25
+
+# 3. Mid-horizon fault onset pinpointed via rolling windows
+onset = baseline.copy()
+onset[88:] = 11.9 - 1.9 * np.sin(2 * np.pi * np.arange(56) / 11.0)
+windows = rolling_similarity(baseline, onset, window=24, step=4)
+worst = min(windows, key=lambda w: w["similarity_score"])
+assert worst["start"] >= 72
+print("Worst window:", worst["start"], "..", worst["stop"], round(worst["similarity_score"], 3))</code></pre>
+
+<p>Retrieve the closest historical failure mode from a reference signature library using certified banded DTW search via <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a>:</p>
+
+<pre><code class="language-python">import numpy as np
+from echotime import SearchIndex
+
+t = np.arange(128, dtype=float)
+cycle = np.sin(2 * np.pi * t / 24.0)
+signatures = np.vstack([
+    cycle + np.linspace(0.0, 2.2, t.size),                 # 0: slow_fouling_drift
+    np.sin(2 * np.pi * (t - 4.0) / 24.0),                  # 1: actuator_timing_lag
+    np.where(t < 80, cycle, 2.0 - 0.8 * np.sin(t / 3.0)),  # 2: sudden_regime_break
+])
+index = SearchIndex.build(signatures, target="dtw", layout="rows", window=8)
+live_query = cycle + np.linspace(0.0, 2.05, t.size)
+hit = index.search(live_query, k=1)
+assert int(hit.ids[0]) == 0 and hit.certified
+print("Top historical fault analog:", int(hit.ids[0]), "DTW:", round(float(hit.values[0]), 3))</code></pre>
+
+<h2 id="roadmap">Living diagnostic suite and continuous expansion</h2>
+<p>This industrial diagnostic catalog is maintained as a <strong>continuously expanding verification suite</strong> alongside EchoTime's core similarity library and <a href="guide/agents.html">agent tool wrappers</a>. New inspection angles, multi-rate asset templates and deterministic native <code>pass/fail</code> controls are added modularly as new operational scenarios emerge — covering cross-unit fleet normalization, transient startup/shutdown regimes, irregular event logs and multi-modal vibration-plus-process telemetry — while keeping every check fast, reproducible on CPU and auditable down to individual structural components.</p>

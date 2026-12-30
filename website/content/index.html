@@ -9,14 +9,15 @@
       <a class="install-link" href="installation.html">Install EchoTime 0.18.0</a>
     </div>
     <div class="et-jump" aria-label="Jump to section">
+      <a href="#industrial">Industrial AssetOps ↓</a>
       <a href="#start">Start Here ↓</a>
       <a href="#method-families">8 Method Families ↓</a>
-      <a href="#applications">5 Real-World Cases ↓</a>
-      <a href="#lab">2D Signal Sandbox ↓</a>
+      <a href="#applications">5 Public Cases ↓</a>
+      <a href="#sandbox">2D Signal Sandbox ↓</a>
     </div>
   </div>
   <div class="et-sphere">
-    <canvas id="hero-canvas" role="img" aria-label="Drag to turn the cube. Six traces show shape, trend and first differences for two city temperature series."></canvas>
+    <canvas id="hero-canvas" role="img" aria-label="Drag to turn the cube. Six traces show shape, trend and first differences for two sensor time series."></canvas>
     <button type="button" id="hero-theme" aria-label="Switch 3D theme" title="Switch 3D theme"></button>
     <button id="pause" type="button" aria-label="Pause cube animation" title="Pause cube animation">
       <svg width="15" height="15" aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3v10m6-10v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
@@ -28,10 +29,81 @@
 <section id="explore-3d" class="et-section">
   <div class="et-band">
     <h2 id="decomposition-3d">Interactive 3D decomposition</h2>
-    <p>Where do two signals agree, and where do they differ?</p>
-    <a href="guide/similarity-lab.html">Compare 11 similarity measures →</a>
+    <p>Inspect three industrial AssetOps sensor diagnostics and five public datasets across six structural views.</p>
+    <a href="industrial.html">Industrial AssetOps catalog →</a>
   </div>
   <!--explorer3d-->
+</section>
+
+<section id="industrial" class="et-section">
+  <div class="et-band">
+    <h2 id="assetops">Industrial Asset Operations &amp; Agent Evaluation</h2>
+    <p>Seven recurring sensor-comparison blind spots where single-scalar tools mislead maintenance agents — paired with deterministic verification checks.</p>
+    <a href="industrial.html">Explore all 7 angles &amp; benchmark →</a>
+  </div>
+  <div class="et-ind-bench" aria-label="Industrial telemetry benchmark highlights">
+    <div><strong>92.9%</strong><span>7-regime diagnostic accuracy<small>vs 36.3% raw RMSE · 32.7% Pearson r</small></span></div>
+    <div><strong>0.0%</strong><span>Lag &amp; peer-load false alarms<small>vs 100% false alarms on lock-step rules</small></span></div>
+    <div><strong>100%</strong><span>Fault-onset window hit rate<small>rolling slices pinpoint log timestamps</small></span></div>
+    <div><strong>1.00 F1</strong><span>Missing &amp; flatline abstention<small>catches packet loss &amp; frozen Modbus registers</small></span></div>
+    <div><strong>20 / 20</strong><span>Native pass/fail rubric controls<small>continuously expanding AssetOps suite</small></span></div>
+  </div>
+  <div class="et-ind-grid">
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24C11 12 19 12 27 24C35 12 43 12 51 24C59 12 67 12 75 24C83 12 89 12 95 24"/><path stroke="#c98600" stroke-width="2.3" d="M3 27L95 7"/></svg>
+        <span class="et-ind-tag">HVAC Chiller</span>
+      </div>
+      <h3><a href="industrial.html#angle-fouling" class="et-title-link">Condenser Fouling Under Daily Load</a></h3>
+      <p>24-hour occupancy cycles keep single-metric correlation high while heat-exchanger resistance creeps upward. EchoTime separates locked diurnal rhythm (<code>Spectral 0.99</code>) from upward thermal drift (<code>Trend 0.39</code>).</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-fouling">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="chiller_fouling">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24C14 8 24 8 34 24C44 28 54 8 64 24"/><path stroke="#c98600" stroke-dasharray="3 3" d="M22 24C32 8 42 8 52 24C62 28 72 8 82 24"/><path stroke="#c98600" stroke-width="1.8" d="M19 9H37M33 6L37 9L33 12"/></svg>
+        <span class="et-ind-tag">AHU &amp; PID Loop</span>
+      </div>
+      <h3><a href="industrial.html#angle-lag" class="et-title-link">Actuator Lag vs. Hardware Failure</a></h3>
+      <p>A 4-hour damper or valve delay collapses pointwise agreement (<code>Shape 0.37</code>) and triggers false part replacement. Elastic alignment (<code>DTW 0.79</code>, <code>Best-lag r 0.99</code>) isolates retunable loop timing.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-lag">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="ahu_valve_lag">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 23L15 21L27 23L39 21L51 22L57 9L66 17L75 7L85 16L95 8"/><rect x="53" y="4" width="42" height="26" rx="4" fill="#c98600" opacity=".16" stroke="none"/></svg>
+        <span class="et-ind-tag">Compressor &amp; Pump</span>
+      </div>
+      <h3><a href="industrial.html#angle-onset" class="et-title-link">Mid-Run Fault Onset Localization</a></h3>
+      <p>Whole-window averages smear a sudden step-fault across days of healthy runtime. Rolling similarity plunges from <code>0.92</code> to <code>0.10</code> to pinpoint the exact timestamp span for work-order audit.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-onset">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="pump_onset">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path opacity=".45" d="M3 9L15 11L27 8L39 11L51 9L63 11L75 8L95 10"/><path stroke="#c98600" stroke-width="2.3" d="M3 16C28 16 48 20 95 29"/></svg>
+        <span class="et-ind-tag">Multi-Rate Hydraulic</span>
+      </div>
+      <h3><a href="industrial.html#angle-multirate" class="et-title-link">High-Wattage Scale Masking</a></h3>
+      <p>Normal ripple on a <code>2,480 W</code> drive motor contributes over <code>56%</code> of raw multivariate residual, hiding oil-cooler collapse (<code>40% → 17%</code>). Per-channel normalized lenses rank thermal and cooling drift first.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-multirate">Multi-sensor check →</a><a href="industrial.html#verifier">20-control matrix →</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="8" width="7" height="21" rx="2" fill="currentColor" stroke="none"/><rect x="56" y="13" width="6" height="16" rx="2" fill="#c98600" stroke="none"/><rect x="68" y="6" width="6" height="23" rx="2" fill="#c98600" stroke="none"/><rect x="80" y="15" width="6" height="14" rx="2" fill="#c98600" stroke="none"/><path opacity=".35" d="M4 29H94"/></svg>
+        <span class="et-ind-tag">4 kHz Rotating Motor</span>
+      </div>
+      <h3><a href="industrial.html#angle-vibration" class="et-title-link">Bearing Harmonics vs. Phase Jitter</a></h3>
+      <p>Inner-race bearing chatter preserves a zero-mean envelope (<code>Trend 0.83</code>), whereas harmless tachometer phase offset drops pointwise <code>Shape</code> to <code>0.00</code>. Spectral and derivative lenses separate true sidebands from trigger lag.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-vibration">Vibration check →</a><a href="industrial.html#recipes">Python recipe →</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 25L15 13L27 24L39 14L46 18H95"/><circle cx="46" cy="18" r="3.2" fill="#c98600" stroke="none"/></svg>
+        <span class="et-ind-tag">Peer Units &amp; BMS</span>
+      </div>
+      <h3><a href="industrial.html#angle-telemetry" class="et-title-link">Load Setpoints &amp; Frozen Registers</a></h3>
+      <p>Peer chillers at 60% vs. 90% load inflate raw RMSE (<code>165+ tons</code>) despite <code>0.94+</code> structural match, while stuck mid-range Modbus registers pass <code>min/max</code> stats. EchoTime flags load offsets, dropouts, and flatlines automatically.</p>
+      <div class="et-card-foot"><a href="industrial.html#angle-load-offset">Load-offset check →</a><a href="industrial.html#angle-telemetry">Flatline guard →</a></div>
+    </article>
+  </div>
 </section>
 
 <section id="start" class="et-section">

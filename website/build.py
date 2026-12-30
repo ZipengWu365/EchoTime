@@ -37,6 +37,7 @@ PAGES = {
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
  'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
+ 'industrial': ('Industrial diagnostics', 'Evaluate industrial maintenance agents across seven sensor-comparison blind spots, multi-channel attribution and telemetry quality checks.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),
  'metrics': ('Similarity metrics', 'Choose between absolute error, time warping, global shifts and spectral distances.'),
  'datasets': ('Dataset comparison', 'Compare profiles of multivariate time series and identify which temporal properties differ.'),
@@ -50,7 +51,7 @@ PAGES = {
  'releases': ('Release notes', 'Check changes to installation, search and numerical results across EchoTime releases.'),
  'about': ('About EchoTime', 'Research motivation, related TimeInfra tools, maintenance and contributions.'),
 }
-SECTIONS = {'Start here':['getting-started','installation','local_demo'], 'Analysis':['guide','metrics','datasets','tutorials','examples','atlas','library'],
+SECTIONS = {'Start here':['getting-started','installation','local_demo'], 'Analysis':['industrial','guide','metrics','datasets','tutorials','examples','atlas','library'],
             'Reference':['api','performance','research','releases','about']}
 MAIN = [('getting-started','Documentation'), ('examples','Examples'),('atlas','Methods'),('api','API'),('research','Research'),('library','Library')]
 SEARCH = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg>'

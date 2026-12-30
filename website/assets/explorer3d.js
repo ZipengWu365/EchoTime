@@ -54,6 +54,18 @@
   let paused = document.documentElement.dataset.motion === 'paused' || reduced.matches;
   let flow = !paused;
   const intro = {
+    chiller_fouling: [
+      'Daily load or tube fouling?',
+      'A 24-hour cooling cycle keeps overall correlation positive. Inspect Slow Trend to see condenser approach temperature drifting upward.',
+    ],
+    ahu_valve_lag: [
+      'Broken coil or delayed valve?',
+      'A 4-hour actuator lag collapses pointwise shape agreement. Compare Elastic Alignment and Rhythm & Spectrum before replacing hardware.',
+    ],
+    pump_onset: [
+      'When did the fault start?',
+      'Three days of healthy operation blur a sudden Day 4 power surge in whole-window averages. Scrub Rolling Stability to locate the onset window.',
+    ],
     heatwave: [
       'Two cities, one heatwave?',
       'Phoenix and Las Vegas share a summer trend. Compare the daily changes to see how often the two cities heated up together.',
@@ -142,7 +154,7 @@
   function inspector() {
     const ly = layers.find((l) => l.id === s.active),
       freq = ly?.domain === 'freq';
-    const [title, note] = intro[c.id];
+    const [title, note] = intro[c.id] || [c.shortTitle, c.hook];
     $('time').max = (freq ? c.specA : c.labels).length - 1;
     $('domain').textContent = freq ? 'Frequency' : 'Time scan';
     $('ro-vr').parentElement.hidden = freq;
@@ -526,7 +538,11 @@
     if (flow || playing || touring || moving || s.enter < 1) request();
     else last = 0;
   }
-  selectCase(cases[0].id);
+  const initQuery = new URLSearchParams(location.search);
+  const queryCase = initQuery.get('case');
+  const queryLayer = initQuery.get('layer');
+  selectCase(cases.some((item) => item.id === queryCase) ? queryCase : cases[0].id);
+  if (queryLayer && layers.some((item) => item.id === queryLayer)) selectLayer(queryLayer);
   setFlow(flow);
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {

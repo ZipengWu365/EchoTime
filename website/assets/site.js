@@ -48,7 +48,8 @@
   const dlg = $('#finder'), input = $('.query input'), matches = $('#matches');
   const clean = value => value.toLowerCase().replace(/[_-]/g,' ');
   const index = [...window.echoIndex,
-     ['3D decomposition explorer','Interactive','index.html#explore-3d','3d shape trend spectral derivative dtw rolling heatwave deepseek btc'],
+     ['3D decomposition explorer','Interactive','index.html#explore-3d','3d shape trend spectral derivative dtw rolling chiller fouling lag onset heatwave deepseek btc'],
+     ['Industrial AssetOps diagnostics','Interactive','index.html#industrial','assetops chiller hydraulic pump motor bearing fouling actuator lag flatline modbus mcp benchmark'],
      ['Compare signals','Interactive','index.html#lab','gain amplitude delay noise'],
      ['Structural features','Interactive','index.html#structure','radar'],
      ['Dataset similarity matrix','Interactive','index.html#datasets','profile heatmap'],

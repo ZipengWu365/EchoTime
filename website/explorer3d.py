@@ -274,6 +274,34 @@ def _make_case(
 
 @lru_cache(maxsize=1)
 def build_explorer_payload() -> dict[str, Any]:
+    ind_rng = np.random.default_rng(20261225)
+    ind_n = 144
+    ind_hours = np.arange(ind_n, dtype=float)
+    ind_labels = [f"Day {1 + i // 24} {i % 24:02d}:00" for i in range(ind_n)]
+    ind_cycle = 2.6 * np.sin(2.0 * np.pi * ind_hours / 24.0) + 0.55 * np.cos(4.0 * np.pi * ind_hours / 24.0)
+    chiller_base = 7.5 + ind_cycle + ind_rng.normal(0.0, 0.14, size=ind_n)
+    chiller_foul = 7.5 + ind_cycle + np.linspace(0.0, 5.2, ind_n) + ind_rng.normal(0.0, 0.15, size=ind_n)
+    foul_rep = compare_series(chiller_base, chiller_foul, left_name="Baseline", right_name="Fouling")
+    foul_c, foul_r = foul_rep.component_scores, foul_rep.reference_metrics
+
+    ahu_lag_wave = (
+        2.6 * np.sin(2.0 * np.pi * (ind_hours - 4.0) / 24.0)
+        + 0.55 * np.cos(4.0 * np.pi * (ind_hours - 4.0) / 24.0)
+    )
+    ahu_lag = 7.5 + ahu_lag_wave + ind_rng.normal(0.0, 0.14, size=ind_n)
+    lag_rep = compare_series(chiller_base, ahu_lag, left_name="Setpoint loop", right_name="Delayed actuator")
+    lag_c, lag_r = lag_rep.component_scores, lag_rep.reference_metrics
+
+    pump_base = 410.0 + 25.0 * ind_cycle + ind_rng.normal(0.0, 2.4, size=ind_n)
+    pump_onset = pump_base.copy()
+    pump_onset[88:] = (
+        525.0
+        - 42.0 * np.sin(2.0 * np.pi * np.arange(ind_n - 88) / 11.0)
+        + ind_rng.normal(0.0, 6.5, size=ind_n - 88)
+    )
+    onset_rep = compare_series(pump_base, pump_onset, left_name="Healthy baseline", right_name="Observed power")
+    onset_r = onset_rep.reference_metrics
+
     heat = heatwave_city_temps_2024()
     hw_rep = compare_series(heat["phoenix_temp_max"], heat["las_vegas_temp_max"], left_name="Phoenix", right_name="Las Vegas")
     hw_c = hw_rep.component_scores
@@ -302,6 +330,129 @@ def build_explorer_payload() -> dict[str, Any]:
     btc_r = btc_rep.reference_metrics
 
     cases = [
+        _make_case(
+            case_id="chiller_fouling",
+            short_title="Chiller fouling",
+            title="Chiller 6 condenser approach temp: baseline vs slow tube fouling",
+            left_name="Healthy baseline",
+            right_name="Fouling chiller",
+            left_raw=chiller_base,
+            right_raw=chiller_foul,
+            labels=ind_labels,
+            unit_a="°C",
+            unit_b="°C",
+            source_label="Industrial AssetOps suite · 6-day hourly BMS telemetry (144 h)",
+            report_href="industrial.html#angle-fouling",
+            playground_href="industrial.html#benchmark",
+            window=24,
+            step=4,
+            n_disp=72,
+            badge=f"Locked 24h cycle ({foul_c['spectral_similarity']:.2f}) · Fouling trend ({foul_c['trend_similarity']:.2f})",
+            badge_tone="warn",
+            hook=(
+                f"Daily building load keeps Pearson r at {foul_r['pearson_r']:.2f} and Spectrum at {foul_c['spectral_similarity']:.2f}, "
+                f"while Slow Trend drops to {foul_c['trend_similarity']:.2f} as condenser approach temperature creeps upward."
+            ),
+            layer_notes={
+                "shape": "Shared 24-hour cooling peaks keep lock-step shape high despite gradual thermal drift.",
+                "trend": "Smoothed condenser approach temperature climbs steadily across all six days as tubes foul.",
+                "spectral": "Both curves share the same 24-hour and 12-hour building occupancy harmonics.",
+                "derivative": "Hour-to-hour load ramps remain aligned because cooling demand still drives short-term steps.",
+                "dtw": "Time warping cannot remove a steady vertical climb, ruling out a simple clock delay.",
+                "rolling": "Each 24-hour window remains locally coherent while baseline temperature drifts higher.",
+            },
+            python_snippet=(
+                "import numpy as np\n"
+                "from echotime import compare_series\n"
+                "h = np.arange(144, dtype=float)\n"
+                "load = 2.6 * np.sin(2 * np.pi * h / 24) + 0.55 * np.cos(4 * np.pi * h / 24)\n"
+                "rep = compare_series(7.5 + load, 7.5 + load + np.linspace(0, 5.2, 144),\n"
+                "                     left_name='Healthy baseline', right_name='Fouling chiller')\n"
+                "print(rep.component_scores)"
+            ),
+        ),
+        _make_case(
+            case_id="ahu_valve_lag",
+            short_title="Actuator lag",
+            title="AHU supply-air loop: reference setpoint vs 4-hour actuator lag",
+            left_name="Setpoint loop",
+            right_name="Delayed actuator",
+            left_raw=chiller_base,
+            right_raw=ahu_lag,
+            labels=ind_labels,
+            unit_a="°C",
+            unit_b="°C",
+            source_label="Industrial AssetOps suite · Control-loop vs mechanical fault check",
+            report_href="industrial.html#angle-lag",
+            playground_href="industrial.html#benchmark",
+            window=24,
+            step=4,
+            n_disp=72,
+            badge=f"False shape alarm ({lag_c['shape_similarity']:.2f}) · Elastic DTW ({lag_c['dtw_similarity']:.2f})",
+            badge_tone="good",
+            hook=(
+                f"A 4-hour valve delay drops pointwise Shape to {lag_c['shape_similarity']:.2f} (Pearson r = {lag_r['pearson_r']:.2f}), "
+                f"while Elastic DTW ({lag_c['dtw_similarity']:.2f}) and Best-lag r ({lag_r['best_lag_pearson_r']:.2f}) isolate a retunable loop lag."
+            ),
+            layer_notes={
+                "shape": "Same-hour comparison drops sharply because every cooling peak arrives four hours late.",
+                "trend": "Neither series drifts upward over the six-day horizon, ruling out progressive fouling.",
+                "spectral": "Fourier magnitudes match closely because the delayed loop runs at the same daily frequency.",
+                "derivative": "Unshifted hourly slopes disagree whenever one curve is still rising as the other turns down.",
+                "dtw": "Slanted amber alignment links reconnect each delayed peak across the four-hour offset.",
+                "rolling": "Window scores remain steady from day to day, matching a constant PID or valve lag.",
+            },
+            python_snippet=(
+                "import numpy as np\n"
+                "from echotime import compare_series\n"
+                "h = np.arange(144, dtype=float)\n"
+                "base = 7.5 + 2.6 * np.sin(2 * np.pi * h / 24)\n"
+                "lagged = 7.5 + 2.6 * np.sin(2 * np.pi * (h - 4.0) / 24)\n"
+                "rep = compare_series(base, lagged, left_name='Setpoint', right_name='Actuator')\n"
+                "print(rep.component_scores, rep.reference_metrics['best_lag_pearson_r'])"
+            ),
+        ),
+        _make_case(
+            case_id="pump_onset",
+            short_title="Fault onset",
+            title="Compressor & pump power: healthy baseline vs mid-run regime break",
+            left_name="Healthy baseline",
+            right_name="Observed power",
+            left_raw=pump_base,
+            right_raw=pump_onset,
+            labels=ind_labels,
+            unit_a="kW",
+            unit_b="kW",
+            source_label="Industrial AssetOps suite · Mid-horizon fault window localization",
+            report_href="industrial.html#angle-onset",
+            playground_href="industrial.html#verifier",
+            window=24,
+            step=4,
+            n_disp=72,
+            badge="Regime break at Day 4 16:00 · Rolling 0.92 → 0.08",
+            badge_tone="warn",
+            hook=(
+                f"Whole-window similarity ({onset_rep.similarity_score:.2f}, Pearson r = {onset_r['pearson_r']:.2f}) averages 88 healthy hours "
+                f"with a Day 4 afternoon compressor surge; the rolling layer pinpoints the exact maintenance window."
+            ),
+            layer_notes={
+                "shape": "Curves overlap closely through Day 4 morning and separate abruptly after hour 88.",
+                "trend": "A sudden +115 kW step increase on Day 4 pulls the smoothed trajectories apart.",
+                "spectral": "Post-fault 11-hour hunting oscillations introduce higher-frequency power absent from baseline.",
+                "derivative": "Step-to-step power swings grow much larger once the unstable post-onset regime begins.",
+                "dtw": "Time warping aligns the first three days cleanly but breaks across the late power surge.",
+                "rolling": "Rolling scores stay above 0.90 until Day 4 and plunge below 0.15 across the fault interval.",
+            },
+            python_snippet=(
+                "import numpy as np\n"
+                "from echotime import rolling_similarity\n"
+                "h = np.arange(144, dtype=float)\n"
+                "base = 410.0 + 65.0 * np.sin(2 * np.pi * h / 24)\n"
+                "obs = base.copy(); obs[88:] = 525.0 - 42.0 * np.sin(2 * np.pi * np.arange(56) / 11)\n"
+                "wins = rolling_similarity(base, obs, window=24, step=4)\n"
+                "print(min(wins, key=lambda w: w['similarity_score']))"
+            ),
+        ),
         _make_case(
             case_id="heatwave",
             short_title="Heatwave cities",

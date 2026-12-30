@@ -20,7 +20,7 @@ def check_value(locator, expected, precision=0.0051):
 def check_cases(page):
     find = page.locator
     cases = page.evaluate("window.echoExplorerData.cases")
-    assert len(cases) == find(".x3d-case-btn").count() == 5
+    assert len(cases) == find(".x3d-case-btn").count() == 8
     for case in cases:
         button = find(f'.x3d-case-btn[data-case="{case["id"]}"]')
         button.click()

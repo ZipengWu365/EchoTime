@@ -229,6 +229,106 @@
   white-space: nowrap;
 }
 
+/* Front-of-homepage Industrial AssetOps & Agent Evaluation showcase */
+.et-ind-bench {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+  background: #ffffff;
+}
+.et-ind-bench > div {
+  padding: 14px 16px 13px;
+  min-width: 0;
+}
+.et-ind-bench > div + div { border-left: 1px solid var(--line); }
+.et-ind-bench strong {
+  display: block;
+  font-size: clamp(21px, 1.9vw, 26px);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.et-ind-bench > div:first-child strong,
+.et-ind-bench > div:nth-child(4) strong { color: #9a6000; }
+.et-ind-bench span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.et-ind-bench small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.8px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.et-ind-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.et-ind-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 20px 16px;
+  min-width: 0;
+  background: #ffffff;
+  color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+.et-ind-card:hover {
+  border-color: #a9b5de;
+  box-shadow: 0 10px 28px rgba(40, 57, 120, 0.07);
+  transform: translateY(-1px);
+}
+.et-ind-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.et-ind-card .et-wave { width: 112px; height: 42px; color: var(--blue); }
+.et-ind-tag {
+  font: 600 11.5px/1.2 var(--mono);
+  color: var(--dim);
+  background: var(--ice);
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.et-ind-card h3 {
+  font-size: 17.5px;
+  letter-spacing: -0.026em;
+  line-height: 1.26;
+  margin: 0 0 7px;
+  font-weight: 630;
+}
+.et-ind-card p {
+  color: var(--dim);
+  font-size: 13.8px;
+  line-height: 1.52;
+  margin: 0 0 10px;
+}
+.et-ind-card p code {
+  font-size: 0.87em;
+  color: #1f3f82;
+  background: #f2f5fc;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.et-ind-card .et-card-foot { margin-top: auto; }
+
 /* Start Here: latest TimeInfra unboxed editorial 3-column accordion (2px top rule, zero pastel fill) */
 .et-concepts {
   display: grid;
@@ -597,6 +697,10 @@
 .home .et-section .x3d-shell { text-align: left; }
 
 @media (max-width: 1120px) {
+  .et-ind-bench { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .et-ind-bench > div { border-bottom: 1px solid var(--line); }
+  .et-ind-bench > div:nth-child(4) { border-left: 0; }
+  .et-ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .et-task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .et-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .et-app-cell { border-bottom: 1px solid var(--line); }
@@ -612,7 +716,8 @@
   .et-practical > a { grid-template-columns: 1fr; gap: 6px; padding: 18px 4px; }
 }
 @media (max-width: 660px) {
-  .et-task-grid, .et-app-grid, .et-metric-strip { grid-template-columns: 1fr; }
+  .et-ind-bench, .et-ind-grid, .et-task-grid, .et-app-grid, .et-metric-strip { grid-template-columns: 1fr; }
+  .et-ind-bench > div + div { border-left: 0; }
   .et-app-cell + .et-app-cell { border-left: 0; border-top: 1px solid var(--line); }
   .et-app-cell { border-bottom: 0; padding: 18px 4px; }
   .et-band > a { margin-left: 0; white-space: normal; }
