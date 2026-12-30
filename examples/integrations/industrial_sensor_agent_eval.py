@@ -77,7 +77,7 @@ def build_industrial_scenarios() -> list[dict[str, Any]]:
     )
 
     # 4. Rotating motor 4 kHz vibration: healthy shaft fundamental vs high-frequency bearing harmonic chatter
-    vib_ts = [f"2026-07-01T00:00:{i * 0.00025:07.4f}Z" for i in range(n)]
+    vib_ts = [f"2026-07-01T00:00:{i * 0.00025:09.6f}Z" for i in range(n)]
     shaft_f = 6.0
     motor_healthy = (
         1.20 * np.sin(2.0 * np.pi * shaft_f * hours / n)

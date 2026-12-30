@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any, Literal
 
 import numpy as np
@@ -320,6 +321,8 @@ def _coerce_numeric_timestamps(timestamps: Any | None) -> Any | None:
             text = str(item).strip()
             if text.endswith(("Z", "z")):
                 text = text[:-1] + "+00:00"
+            # Normalize arbitrary-length fractional seconds to 6 microsecond digits for Python 3.10 compatibility
+            text = re.sub(r"\.(\d+)(?=$|[+-])", lambda m: "." + m.group(1)[:6].ljust(6, "0"), text)
             parsed.append(datetime.fromisoformat(text).timestamp())
         return np.asarray(parsed, dtype=float)
     except Exception:

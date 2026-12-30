@@ -101,7 +101,12 @@ def test_agent_tools_surface_telemetry_quality_and_failure_awareness() -> None:
 
     motor_base = 1.2 * np.sin(2 * np.pi * 5.0 * t_regular / n) + 0.3 * np.sin(2 * np.pi * 10.0 * t_regular / n)
     motor_chatter = 0.4 * np.sin(2 * np.pi * 5.0 * t_regular / n) + 1.2 * np.sin(2 * np.pi * 28.0 * t_regular / n) + 0.9 * np.sin(2 * np.pi * 41.0 * t_regular / n)
-    comp_motor = ts_compare(motor_base, motor_chatter, budget="lean")
+    nano_ts = [f"2026-07-01T00:00:{i * 0.00025:07.4f}12345Z" for i in range(n)]
+    comp_motor = ts_compare(
+        {"values": motor_base.tolist(), "timestamps": nano_ts},
+        {"values": motor_chatter.tolist(), "timestamps": nano_ts},
+        budget="lean",
+    )
     assert comp_motor["ok"] is True
     assert comp_motor["divergence_pattern"] == "rhythm_shift"
 
