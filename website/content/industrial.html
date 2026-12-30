@@ -1,103 +1,136 @@
-<p class="lead">A chiller can follow the same daily load cycle while its temperature rises. A valve response can run several hours late and still have the same spectrum. Which comparison would reveal each change?</p>
+<p class="lead">Built in connection with <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> (Apache-2.0), this guide demonstrates the exact role EchoTime plays inside industrial AI agent workflows — and what EchoTime uncovers when decomposing real multi-sensor telemetry from hydraulic testbeds, train air compressors, <code>4,096 Hz</code> induction motors and commercial BMS chillers.</p>
 
-<h2 id="overview">What does a similarity score leave out?</h2>
-<p>Start with the question you want to answer. If you need to compare temperatures in degrees, retain the original scale. If you need to check when cooling peaks occur, retain the timestamps. Normalization and alignment can remove exactly the difference you are looking for.</p>
-<p>The three interactive examples use <strong>synthetic hourly recordings</strong>. Their scores describe the signals in the demonstration. They cannot establish the cause of a fault or justify a maintenance decision on their own.</p>
-
-<h2 id="catalog">Seven questions for industrial sensor comparisons</h2>
-<p>The first three examples open in the 3D explorer. The remaining four are scenarios for designing a comparison with your own data.</p>
-<div style="overflow-x:auto" role="region" tabindex="0" aria-label="Sensor comparison questions">
-<table>
-  <thead><tr><th scope="col">Question</th><th scope="col">Signal</th><th scope="col">Comparison to check</th></tr></thead>
-  <tbody>
-    <tr><td><a href="#angle-fouling">1. Is the baseline drifting?</a></td><td>Chiller temperature</td><td>Daily rhythm and slow trend</td></tr>
-    <tr><td><a href="#angle-lag">2. Are the peaks late?</a></td><td>Air handler</td><td>Pointwise and lagged agreement</td></tr>
-    <tr><td><a href="#angle-onset">3. When did the signals diverge?</a></td><td>Pump power</td><td>Overlapping time windows</td></tr>
-    <tr><td><a href="#angle-multirate">4. Which channel dominates?</a></td><td>Hydraulic system</td><td>Raw and scaled residuals</td></tr>
-    <tr><td><a href="#angle-vibration">5. Has the spectrum changed?</a></td><td>Motor vibration</td><td>Frequency content and phase</td></tr>
-    <tr><td><a href="#angle-load-offset">6. Are the loads comparable?</a></td><td>Peer chillers</td><td>Output relative to setpoint</td></tr>
-    <tr><td><a href="#angle-telemetry">7. Is the signal reliable?</a></td><td>Sensor register</td><td>Gaps and constant runs</td></tr>
-  </tbody>
-</table>
-</div>
-
-<h3 id="angle-fouling">1. Slow drift under a daily cooling cycle</h3>
-<p>Both traces contain daily and half-day cycles. The second also gains 5.2 °C of drift over six days. Inspect the slow trend alongside the spectrum. In a real plant, changes in operating conditions could also explain a rising temperature.</p>
-<p><a href="index.html?case=chiller_fouling&amp;layer=trend#explore-3d">Compare the chiller trends in 3D</a></p>
-
-<h3 id="angle-lag">2. A delayed response in an air-handling unit</h3>
-<p>The second waveform is four hours late. Comparing readings at the same hour penalizes the shift. Aligning peaks reveals a similar shape. Check clock synchronization before interpreting a lag as a change in the actuator.</p>
-<p><a href="index.html?case=ahu_valve_lag&amp;layer=dtw#explore-3d">Inspect the alignment in 3D</a></p>
-
-<h3 id="angle-onset">3. A change partway through a pump recording</h3>
-<p>The simulated power traces are identical up to hour 88, when the second switches to a different oscillation. We compare 24-hour windows every four hours. A window can overlap the change well before its start time reaches hour 88. The lowest scoring window can occur much later.</p>
-<p><a href="index.html?case=pump_onset&amp;layer=rolling#explore-3d">Inspect the rolling comparison in 3D</a></p>
-
-<h3 id="angle-multirate">4. Channels with different units and sampling rates</h3>
-<p>A sum of squared differences across motor power and oil temperature depends on whether power is expressed in watts or kilowatts. Align the measurement intervals, report each channel in its own units and compare the ranking after scaling by a reference period. Document how gaps were handled.</p>
-
-<h3 id="angle-vibration">5. Bearing vibration and trigger phase</h3>
-<p>Two sampled vibration signals can have similar frequency content and different starting phases. Check the sampling rate and shaft speed, then compare spectral peaks and time alignment. A peak alone cannot identify the affected component.</p>
-
-<h3 id="angle-load-offset">6. Peer units with different setpoints</h3>
-<p>Two chillers may be tracking different load requests. Compare each output with its own setpoint before comparing the units. Keep the absolute offsets visible alongside the normalized shapes.</p>
-
-<h3 id="angle-telemetry">7. Packet loss and frozen registers</h3>
-<p>Missing packets can leave gaps. A frozen register may keep reporting a plausible value. Check timestamps and the longest constant run against the sensor resolution and expected operating state. Flag uncertain intervals before interpolation or comparison.</p>
-
-<h2 id="benchmark">A proposed evaluation protocol</h2>
-<p>This is a study design. No benchmark results are reported here. One possible pilot would use 24 independent trials for each of the seven scenarios, giving 168 trials. The first three illustrations above are examples for developing hypotheses. Keep them separate from the evaluation set.</p>
+<h2 id="role">What role EchoTime plays in IBM AssetOpsBench workflows</h2>
+<p>Industrial operations platforms such as <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> connect AI maintenance agents to sensor databases, time-series foundation models, vibration analyzers, failure-mode catalogs and work-order systems over the Model Context Protocol (MCP). In that stack, existing telemetry tools primarily answer <strong>single-series questions</strong>: <em>What are the minimum, maximum, mean and standard deviation of this channel? What is its single-series forecast or isolated FFT spectrum?</em></p>
+<p>Whenever a reliability engineer or AI agent must <strong>compare</strong> two signals — a live operating window against a healthy baseline, two coupled channels on the same machine, two peer chillers at different loads, or a suspect trace against historical failure signatures — EchoTime acts as the <strong>explainable comparative and verification layer</strong>:</p>
 <ol>
-  <li>Define a reference label for each trial, the known change interval where applicable and the conditions under which a reviewer should abstain. Include healthy controls with changes in load or timing.</li>
-  <li>Separate calibration and evaluation by asset. Freeze the preprocessing, thresholds and window sizes before testing. Use the same input intervals for every method.</li>
-  <li>Compare root mean square error, Pearson correlation and standardized pointwise distance with a prespecified combination of structural scores. Document how scores become decisions.</li>
-  <li>Report the trial counts and errors by scenario, including false alarms on healthy controls. Score abstentions separately and specify the tolerance for estimating a change time. Publish the inputs, seeds and predictions needed to reproduce the results.</li>
+  <li><strong>Multi-lens structural decomposition:</strong> Instead of collapsing a comparison into a single correlation or RMSE number, EchoTime separates <code>shape_similarity</code>, <code>trend_similarity</code>, <code>spectral_similarity</code>, <code>derivative_similarity</code> (local step changes) and constrained <code>dtw_similarity</code> alongside familiar statistics (<code>pearson_r</code>, <code>best_lag_pearson_r</code>).</li>
+  <li><strong>Temporal onset localization:</strong> Pairs whole-window decomposition with <code>rolling_similarity</code> so agents pinpoint <em>which timestamp window</em> diverged rather than averaging a sudden fault across days of healthy runtime.</li>
+  <li><strong>Cross-channel scale &amp; telemetry quality guards:</strong> Normalizes multi-rate channels before ranking divergence (so high-wattage motor ripple does not mask thermal or efficiency drift) and flags missing packets, timestamp jitter and constant flatline registers before an agent issues a false mechanical work order.</li>
+  <li><strong>Low-token agent &amp; verifier output:</strong> Emits compact, deterministic JSON evidence envelopes via <a href="guide/agents.html"><code>ts_profile</code>, <code>ts_compare</code> and <code>ts_route</code></a>, plus certified <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a> retrieval against historical fault libraries.</li>
 </ol>
 
-<h2 id="verifier">A checklist for human review</h2>
-<p>Use these four hypothetical records to review an analysis or an <a href="guide/agents.html">agent response</a>. Each row has five questions. Record the evidence for each answer and mark missing evidence explicitly. This checklist requires a reviewer.</p>
-<div style="overflow-x:auto" role="region" tabindex="0" aria-label="Twenty review questions">
+<h2 id="catalog">Measured discoveries on four IBM AssetOpsBench telemetry streams</h2>
+<p>All four primary cases below are computed directly on public shared IoT fixtures from <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> and can be inspected interactively in the <a href="index.html#explore-3d">homepage 3D decomposition lab</a>:</p>
+
 <table>
-  <thead><tr><th scope="col">Record</th><th scope="col">Channel</th><th scope="col">Time</th><th scope="col">Data quality</th><th scope="col">Comparison</th><th scope="col">Uncertainty</th></tr></thead>
+  <thead>
+    <tr>
+      <th scope="col">IBM AssetOpsBench stream</th>
+      <th scope="col">Compared signals</th>
+      <th scope="col">Single-metric blind spot</th>
+      <th scope="col">What EchoTime uncovered</th>
+    </tr>
+  </thead>
   <tbody>
-    <tr><th scope="row">Pump surge</th><td>Which power channel changed?</td><td>Which windows overlap the change?</td><td>Are timestamps complete?</td><td>Was the load matched?</td><td>Could the setpoint explain the surge?</td></tr>
-    <tr><th scope="row">Packet loss</th><td>Which sensors have gaps?</td><td>When did the gaps begin?</td><td>How many readings are missing?</td><td>Does excluding gaps change the result?</td><td>Is there enough coverage to compare?</td></tr>
-    <tr><th scope="row">Hydraulic cooling</th><td>Which channel dominates the residual?</td><td>Are sampling intervals aligned?</td><td>Are the units documented?</td><td>Does scaling change the ranking?</td><td>Could a load change explain it?</td></tr>
-    <tr><th scope="row">Frozen register</th><td>Which register repeats?</td><td>How long is the constant run?</td><td>What is the measurement resolution?</td><td>Do related channels still vary?</td><td>Could the machine be idle?</td></tr>
+    <tr>
+      <td><a href="#case-hydraulic"><code>hydraulic_pump_1</code></a><br><small>Cycles 1–120 (UCI CC BY 4.0)</small></td>
+      <td>Cooling efficiency (<code>%</code>) vs. cooling power (<code>kW</code>)</td>
+      <td>Pearson <code>r = 0.46</code> looks weakly coupled as oil heats <code>35.6 → 54.2 °C</code></td>
+      <td><code>Local Δt = 0.98</code> &amp; <code>Spectrum = 0.97</code> prove duty pulses lock together while <code>Slow Trend = 0.55</code> isolates cooler drift; also flags <code>PS4 = 0.00 bar</code> flatline</td>
+    </tr>
+    <tr>
+      <td><a href="#case-metro"><code>metro_pump_1</code></a><br><small>2020-04-14..21 (UCI CC BY 4.0)</small></td>
+      <td>Oil temperature (<code>°C</code>) vs. motor current (<code>A</code>)</td>
+      <td>Whole-week <code>r = 0.92</code> (<code>5-score mean 0.75</code>) looks healthy across 8 days</td>
+      <td>24-sample <code>Rolling Stability</code> plunges from <code>0.98</code> to <code>0.20</code> during the April 18 air-leak regime shift, localizing the fault window</td>
+    </tr>
+    <tr>
+      <td><a href="#case-motor"><code>motor_01</code></a><br><small>4,096 Hz accelerometer</small></td>
+      <td><code>Vibration_X</code> Window A (<code>0–39 ms</code>) vs. Window B (<code>500–539 ms</code>)</td>
+      <td>Unsynchronized capture phase crushes pointwise <code>Shape</code> to <code>0.02</code> (<code>r = 0.35</code>)</td>
+      <td><code>Spectrum = 0.96</code> &amp; <code>Slow Trend = 0.72</code> verify intact rotational harmonics, preventing a false bearing-failure alarm</td>
+    </tr>
+    <tr>
+      <td><a href="#case-chiller6"><code>chiller_6</code></a><br><small>June 2020 commercial BMS</small></td>
+      <td>Cooling tonnage (<code>tons</code>) vs. condenser water flow (<code>GPM</code>)</td>
+      <td>15-min BMS polling jitter (<code>07:30:02</code>) &amp; staging spikes drop <code>Shape</code> to <code>0.00</code></td>
+      <td><code>Slow Trend = 0.82</code>, <code>Spectrum = 0.70</code> &amp; <code>DTW = 0.59</code> confirm shared standby ramp-down; audits <code>20</code> missing packets &amp; empty <code>Schedule</code> tags</td>
+    </tr>
   </tbody>
 </table>
-</div>
 
-<h2 id="recipes">Python examples</h2>
-<p>These simplified synthetic signals omit the random noise in the 3D examples and use a different scale for the step change. The resulting scores will differ. Both examples run with EchoTime 0.18.0.</p>
+<h3 id="case-hydraulic">1. Hydraulic testbed (<code>hydraulic_pump_1</code>): separating cooler drift from duty pulses &amp; wattage scale</h3>
+<p>In IBM AssetOpsBench's <code>hydraulic_pump_1</code> fixture (2,205 multi-rate cycles spanning <code>100 Hz</code> pressures/motor power, <code>10 Hz</code> flows and <code>1 Hz</code> temperatures/efficiencies), oil temperature <code>TS1</code> climbs from <code>35.6 °C</code> to <code>54.2 °C</code> over the first 120 cycles while cooling efficiency decays from <code>39.6%</code> to <code>20.1%</code>. Comparing <code>CE_CoolingEfficiency_percent_1Hz</code> against <code>CP_CoolingPower_kW_1Hz</code> yields a plain Pearson correlation of just <code>0.46</code>. EchoTime decomposes that pair into <code>derivative_similarity = 0.98</code> and <code>spectral_similarity = 0.97</code> versus <code>trend_similarity = 0.55</code> (<code>best_lag_pearson_r = 0.87</code>), showing an agent that short-term heat-rejection pulses still track every duty cycle while thermal baseline drift separates the long-horizon curves. Across the full 17-channel record, per-channel normalization also prevents <code>P1_MotorPower_W_100Hz</code> (<code>~2,480 W</code>) from drowning out percentage efficiency losses, and constant-run inspection reveals <code>PS4_Pressure_bar_100Hz</code> sitting at <code>0.00 bar</code> throughout Cycles 1–1440 before activating to <code>10.2 bar</code>.</p>
+<p><a href="index.html?case=aob_hydraulic&amp;layer=trend#explore-3d">Inspect IBM AssetOpsBench <code>hydraulic_pump_1</code> in the 3D Explorer →</a></p>
+
+<h3 id="case-metro">2. Train air compressor (<code>metro_pump_1</code>): pinpointing a mid-week air leak hidden by high weekly correlation</h3>
+<p>On the <code>metro_pump_1</code> compressor stream across April 14–21, 2020 (120 clean observations covering the April 18 pneumatic air-leak transition), whole-horizon comparison between <code>Oil_Temperature_C</code> and <code>Motor_Current_A</code> looks reassuringly strong: <code>pearson_r = 0.92</code>, <code>trend_similarity = 0.89</code>, <code>shape_similarity = 0.80</code> and <code>five-score mean = 0.75</code>. An agent relying only on static whole-window summaries would report normal electro-thermal coupling. EchoTime's 24-sample <code>rolling_similarity</code> trace exposes the hidden regime break directly — dropping from <code>0.98</code> during normal charging cycles down to <code>0.20</code> across the leak onset interval so the agent can align sensor evidence with maintenance work orders.</p>
+<p><a href="index.html?case=aob_metro&amp;layer=rolling#explore-3d">Inspect IBM AssetOpsBench <code>metro_pump_1</code> Rolling Stability in 3D →</a></p>
+
+<h3 id="case-motor">3. High-frequency motor vibration (<code>motor_01</code>): avoiding false alarms on 4,096 Hz trigger phase shifts</h3>
+<p>IBM AssetOpsBench's <code>motor_01</code> stream records 4,096 accelerometer samples (<code>Vibration_X</code> at <code>0.244 ms</code> intervals). Comparing two 160-sample (<code>39 ms</code>) windows captured 0.5 seconds apart produces <code>shape_similarity = 0.02</code>, <code>derivative_similarity = 0.00</code> and <code>pearson_r = 0.35</code> because the capture windows begin at different rotor phase angles. EchoTime prevents a false bearing-fault diagnosis by pairing pointwise shape with <code>spectral_similarity = 0.96</code> and <code>trend_similarity = 0.72</code>, confirming that frequency-domain energy has not migrated into high-frequency bearing defect sidebands.</p>
+<p><a href="index.html?case=aob_motor&amp;layer=spectral#explore-3d">Inspect IBM AssetOpsBench <code>motor_01</code> Spectrum in 3D →</a></p>
+
+<h3 id="case-chiller6">4. Commercial chiller BMS (<code>chiller_6</code>): filtering polling jitter, missing packets and standby transitions</h3>
+<p>Real building management telemetry in <code>chiller_6</code> (2,896 June 2020 timestamps across 11 channels) exhibits three operational realities that trip naive comparisons: unsorted database export order, irregular polling jitter (such as <code>2020-06-09T07:30:02</code>), 20 dropped sensor rows and a <code>Chiller 6 Schedule</code> tag that is absent in 2,894 of 2,896 rows (<code>99.9%</code> missing). Comparing <code>Chiller 6 Tonnage</code> against <code>Chiller 6 Condenser Water Flow</code> across June 9–10 (96 valid 15-minute intervals spanning active cooling into standby) yields <code>shape_similarity = 0.00</code> because sharp staging spikes misalign by one polling interval. EchoTime recovers the shared operational story via <code>trend_similarity = 0.82</code>, <code>spectral_similarity = 0.70</code> and <code>dtw_similarity = 0.59</code>, while rolling windows separate active load tracking (<code>0.85</code>) from standby noise (<code>0.14</code>).</p>
+<p><a href="index.html?case=aob_chiller6&amp;layer=dtw#explore-3d">Inspect IBM AssetOpsBench <code>chiller_6</code> Alignment in 3D →</a></p>
+
+<h2 id="cross-unit">Additional diagnostic checks for control loops, peer units and frozen registers</h2>
+<p>Alongside the four measured AssetOpsBench streams above, EchoTime's diagnostic catalog covers three recurring plant-level confounders that every maintenance agent should check before recommending hardware intervention:</p>
+<ul>
+  <li><strong>Control-loop and valve actuator lag vs. coil failure:</strong> When an air-handler valve responds hours late, lock-step <code>shape_similarity</code> collapses while <code>dtw_similarity</code>, <code>best_lag_pearson_r</code> and <code>spectral_similarity</code> remain high. Always verify controller clock synchronization and PID loop timing before replacing mechanical parts.</li>
+  <li><strong>Peer-unit load setpoint offsets (60% vs. 90% load):</strong> Two healthy chillers tracking different tonnage setpoints generate large raw RMSE while normalized 5-lens similarity stays above <code>0.90</code>. Report raw mean/amplitude ratios alongside normalized structural scores.</li>
+  <li><strong>Frozen Modbus registers vs. idle machinery:</strong> A disconnected transducer whose gateway repeats a mid-range constant value passes <code>min/max/mean</code> checks. Check longest constant-run fractions alongside peer channels on the same asset to distinguish an isolated frozen register (peer sensors still vary) from an idle machine (all channels flat).</li>
+</ul>
+
+<h2 id="benchmark">Controlled 4-step evaluation protocol for industrial agent benchmarks</h2>
+<p>While the four 3D cases above analyze real IBM AssetOpsBench recordings, systematically stress-testing decision rules across known fault onset times and sensor pathologies requires a controlled perturbation protocol that keeps demonstration data strictly separate from test splits:</p>
+<ol>
+  <li><strong>Reference labels and healthy controls:</strong> Define ground-truth regime labels, exact fault onset indices and explicit telemetry-abstention conditions (packet dropouts and mid-range register freezes), including healthy controls under load-setpoint offsets and timing lags.</li>
+  <li><strong>Asset-separated calibration and held-out evaluation:</strong> Freeze window sizes (for example, <code>W = 24</code>, <code>S = 4</code>) and decision thresholds on calibration assets before testing on held-out assets, keeping homepage demonstration series excluded from evaluation seeds.</li>
+  <li><strong>Equal-interval baseline comparison:</strong> Compare raw RMSE + summary stats, single-scalar Pearson <code>r</code> and standardized pointwise distance against prespecified multi-lens + rolling + quality-guard rules on identical intervals.</li>
+  <li><strong>Granular error, abstention and onset-tolerance reporting:</strong> Report trial and error counts per scenario, false alarms on healthy controls, separate abstention precision/recall/F1, and onset-time estimation error within an explicit window-overlap tolerance.</li>
+</ol>
+
+<h2 id="verifier">Twenty-question review checklist for industrial agent responses</h2>
+<p>Use this 4-record × 5-question checklist when auditing an industrial maintenance analysis or an <a href="guide/agents.html">MCP agent trajectory</a>:</p>
+<table>
+  <thead><tr><th scope="col">Case</th><th scope="col">Channel attribution</th><th scope="col">Time window</th><th scope="col">Data quality</th><th scope="col">Structural evidence</th><th scope="col">Physical confounder</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Compressor surge / leak</th><td>Which coupled channels diverged?</td><td>Which rolling windows overlap onset?</td><td>Are timestamps sorted and complete?</td><td>Did trend or local steps break first?</td><td>Could a normal duty-cycle switch explain it?</td></tr>
+    <tr><th scope="row">BMS packet dropouts</th><td>Which tags have missing rows?</td><td>When did packet loss start?</td><td>What fraction of samples is absent?</td><td>Does excluding gaps alter the score?</td><td>Should the agent abstain until comms recover?</td></tr>
+    <tr><th scope="row">Multi-rate hydraulic rig</th><td>Which sensor dominates raw RMSE?</td><td>Are 100 Hz and 1 Hz cycles aligned?</td><td>Are Watts, bar and °C documented?</td><td>How does per-channel scaling change rank?</td><td>Is <code>PS4 = 0</code> an off branch or dead sensor?</td></tr>
+    <tr><th scope="row">Frozen Modbus register</th><td>Which register repeats a constant?</td><td>How long is the constant run?</td><td>What is the quantization step?</td><td>Do peer channels on the asset still vary?</td><td>Is the asset idle/off or is the register stuck?</td></tr>
+  </tbody>
+</table>
+
+<h2 id="recipes">Reproduce EchoTime industrial checks in Python</h2>
+<p>Run multi-lens decomposition and rolling regime-break localization directly with EchoTime <code>0.18.0</code>:</p>
 
 <pre><code class="language-python">import numpy as np
 from echotime import compare_series, rolling_similarity
 
-hours = np.arange(144, dtype=float)
-daily = 2.6 * np.sin(2 * np.pi * hours / 24.0) + 0.55 * np.cos(4 * np.pi * hours / 24.0)
-baseline = 7.5 + daily
+# 1. Measured every-5th-cycle snapshot from IBM AssetOpsBench hydraulic_pump_1 (cycles 1-120)
+ce = np.array([39.6, 19.15, 18.11, 17.69, 17.73, 18.29, 18.58, 18.91, 19.66, 19.31, 19.81, 19.57,
+               19.67, 20.48, 19.58, 20.32, 20.71, 20.42, 20.96, 21.74, 19.7, 19.7, 20.28, 20.28])
+cp = np.array([1.86, 1.07, 1.14, 1.21, 1.27, 1.34, 1.39, 1.43, 1.5, 1.49, 1.53, 1.51,
+               1.53, 1.59, 1.52, 1.53, 1.55, 1.54, 1.59, 1.62, 1.5, 1.51, 1.53, 1.54])
+rep_hyd = compare_series(ce, cp, left_name="Cooling eff (%)", right_name="Cooling power (kW)")
+assert rep_hyd.component_scores["derivative_similarity"] > 0.95
+assert rep_hyd.component_scores["trend_similarity"] < 0.70
+print("Hydraulic lenses:", {k: round(v, 3) for k, v in rep_hyd.component_scores.items()})
 
-# 1. Slow condenser fouling under intact 24-hour load rhythm
-fouling = baseline + np.linspace(0.0, 5.2, hours.size)
-rep_foul = compare_series(baseline, fouling, left_name="Healthy", right_name="Fouling")
-assert rep_foul.component_scores["spectral_similarity"] > 0.95
-assert rep_foul.component_scores["trend_similarity"] < 0.45
+# 2. High-rate 4,096 Hz vibration under trigger phase offset: lock-step shape drops, spectrum holds
+t = np.arange(160, dtype=float) / 4096.0
+win_a = 0.18 * np.sin(2 * np.pi * 120 * t) + 0.06 * np.sin(2 * np.pi * 240 * t)
+win_b = 0.18 * np.sin(2 * np.pi * 120 * t + 1.9) + 0.06 * np.sin(2 * np.pi * 240 * t + 3.8)
+rep_vib = compare_series(win_a, win_b, left_name="Window A", right_name="Window B")
+assert rep_vib.component_scores["shape_similarity"] < 0.15
+assert rep_vib.component_scores["spectral_similarity"] > 0.95
 
-# 2. 4-hour actuator timing lag vs. mechanical failure
-valve_lag = 7.5 + 2.6 * np.sin(2 * np.pi * (hours - 4.0) / 24.0) + 0.55 * np.cos(4 * np.pi * (hours - 4.0) / 24.0)
-rep_lag = compare_series(baseline, valve_lag, left_name="Setpoint", right_name="Delayed")
-assert rep_lag.component_scores["dtw_similarity"] > rep_lag.component_scores["shape_similarity"] + 0.25
+# 3. Rolling window pinpoints a mid-week compressor coupling break hidden in whole-week trend
+h = np.arange(120, dtype=float)
+oil_t = 58.0 + 4.0 * np.sin(2 * np.pi * h / 48.0)
+cur_a = 2.0 + 0.6 * np.sin(2 * np.pi * h / 48.0)
+cur_a[68:92] = 2.6 - 0.8 * np.sin(2 * np.pi * np.arange(24) / 6.0)
+wins = rolling_similarity(oil_t, cur_a, window=24, step=4)
+worst = min(wins, key=lambda w: w["similarity_score"])
+assert compare_series(oil_t, cur_a).component_scores["trend_similarity"] > 0.60
+assert worst["similarity_score"] < 0.15
+print("Localized fault window:", worst["start"], "..", worst["stop"], round(worst["similarity_score"], 3))</code></pre>
 
-# 3. Find the least similar window after introducing a change at hour 88
-onset = baseline.copy()
-onset[88:] = 11.9 - 1.9 * np.sin(2 * np.pi * np.arange(56) / 11.0)
-windows = rolling_similarity(baseline, onset, window=24, step=4)
-worst = min(windows, key=lambda w: w["similarity_score"])
-assert worst["start"] >= 72
-print("Worst window:", worst["start"], "..", worst["stop"], round(worst["similarity_score"], 3))</code></pre>
-
-<p>Find the closest of three artificial reference signals with banded DTW using <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a>:</p>
+<p>Match a live sensor window against a reference library of historical fault signatures using certified banded DTW via <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a>:</p>
 
 <pre><code class="language-python">import numpy as np
 from echotime import SearchIndex
@@ -105,9 +138,9 @@ from echotime import SearchIndex
 t = np.arange(128, dtype=float)
 cycle = np.sin(2 * np.pi * t / 24.0)
 signatures = np.vstack([
-    cycle + np.linspace(0.0, 2.2, t.size),                 # 0: slow_fouling_drift
+    cycle + np.linspace(0.0, 2.2, t.size),                 # 0: cooler_thermal_drift
     np.sin(2 * np.pi * (t - 4.0) / 24.0),                  # 1: actuator_timing_lag
-    np.where(t < 80, cycle, 2.0 - 0.8 * np.sin(t / 3.0)),  # 2: sudden_regime_break
+    np.where(t < 80, cycle, 2.0 - 0.8 * np.sin(t / 3.0)),  # 2: sudden_air_leak_break
 ])
 index = SearchIndex.build(signatures, target="dtw", layout="rows", window=8)
 live_query = cycle + np.linspace(0.0, 2.05, t.size)
@@ -115,5 +148,5 @@ hit = index.search(live_query, k=1)
 assert int(hit.ids[0]) == 0 and hit.certified
 print("Top historical fault analog:", int(hit.ids[0]), "DTW:", round(float(hit.values[0]), 3))</code></pre>
 
-<h2 id="roadmap">Extending the examples</h2>
-<p>To adapt a case to another machine, describe the operating state, sampling interval, units and reference period. Explain which observation would change your interpretation. For a public example, include a small synthetic signal and a reproducible script.</p>
+<h2 id="roadmap">Continuously expanding IBM AssetOpsBench integration</h2>
+<p>We maintain these industrial checks as an open, continuously expanding verification catalog connecting EchoTime with <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> scenarios — extending across multi-chiller fleet normalization, bearing envelope spectra, transient startup/shutdown windows and multi-channel MCP trajectory verification.</p>

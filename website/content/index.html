@@ -9,7 +9,7 @@
       <a class="install-link" href="installation.html">Install EchoTime 0.18.0</a>
     </div>
     <div class="et-jump" aria-label="Jump to section">
-      <a href="#industrial">Industrial AssetOps ↓</a>
+      <a href="#industrial">IBM AssetOpsBench × EchoTime ↓</a>
       <a href="#start">Start Here ↓</a>
       <a href="#method-families">8 Method Families ↓</a>
       <a href="#applications">5 Public Cases ↓</a>
@@ -29,79 +29,102 @@
 <section id="explore-3d" class="et-section">
   <div class="et-band">
     <h2 id="decomposition-3d">Interactive 3D decomposition</h2>
-    <p>Inspect three simulated industrial signals and five examples from public datasets. Switch between six views of each comparison.</p>
-    <a href="industrial.html">Industrial AssetOps catalog →</a>
+    <p>Start with four measured <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> industrial sensor streams and five public datasets across six structural views.</p>
+    <a href="industrial.html">IBM AssetOpsBench role &amp; audit →</a>
   </div>
   <!--explorer3d-->
 </section>
 
 <section id="industrial" class="et-section">
   <div class="et-band">
-    <h2 id="assetops">Industrial sensor comparisons</h2>
-    <p>Two chillers can follow the same daily cycle while one gradually runs warmer. Which parts of a similarity report reveal the difference?</p>
-    <a href="industrial.html">Explore seven sensor checks →</a>
+    <h2 id="assetops">EchoTime × IBM AssetOpsBench · Role &amp; Diagnostic Findings</h2>
+    <p>Using real multi-sensor telemetry from <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a>, EchoTime serves as the <strong>explainable comparative &amp; verification engine</strong> for industrial AI agents.</p>
+    <a href="industrial.html">Full IBM AssetOpsBench breakdown →</a>
   </div>
-  <div class="et-ind-bench" role="group" aria-label="How to read the simulated sensor comparisons">
-    <div><strong>24 h</strong><span>Load cycle<small>Compare the daily rhythm</small></span></div>
-    <div><strong>4 h</strong><span>Valve delay<small>Check the lag estimate</small></span></div>
-    <div><strong>88 h</strong><span>Pump change<small>Known onset in the simulation</small></span></div>
-    <div><strong>24 h</strong><span>Rolling window<small>Inspect the local response</small></span></div>
-    <div><strong>4 h</strong><span>Window step<small>Compare successive intervals</small></span></div>
+  <div class="et-role-flow" aria-label="EchoTime role inside IBM AssetOpsBench workflows">
+    <div class="et-role-step">
+      <span class="et-role-kicker">01 · IBM AssetOpsBench Inputs</span>
+      <h3>Multi-Sensor Telemetry &amp; Work Orders</h3>
+      <p>Provides real chiller BMS logs (<code>chiller_6</code>), multi-rate hydraulic rigs (<code>hydraulic_pump_1</code>), air compressors (<code>metro_pump_1</code>), and <code>4 kHz</code> motor vibration (<code>motor_01</code>) — where standard MCP tools summarize <strong>one series at a time</strong>.</p>
+    </div>
+    <div class="et-role-step core">
+      <span class="et-role-kicker">02 · EchoTime’s Role in the Pipeline</span>
+      <h3>Comparative Grounding &amp; Verification Layer</h3>
+      <p>Sits between raw telemetry and maintenance agents to compare <strong>live windows vs. baselines, peer assets, and fault libraries</strong> across <strong>5 structural lenses, rolling onset windows, and missing/flatline sensor guards</strong>.</p>
+    </div>
+    <div class="et-role-step">
+      <span class="et-role-kicker">03 · What EchoTime Delivers</span>
+      <h3>What Changed, When It Started &amp; When to Abstain</h3>
+      <p>Replaces one ambiguous correlation or RMSE with <strong>verifiable physical evidence</strong> — separating thermal drift from duty cycles, phase/valve lag from hardware failure, and dead registers from real faults.</p>
+    </div>
+  </div>
+  <div class="et-ind-bench" role="group" aria-label="Measured EchoTime findings on IBM AssetOpsBench datasets">
+    <div><strong>0.98 Δt</strong><span>vs 0.46 Pearson r<small><code>hydraulic_pump_1</code> · pulses intact under drift</small></span></div>
+    <div><strong>0.98 → 0.20</strong><span>Rolling stability drop<small><code>metro_pump_1</code> · pinpoints Apr 2020 leak week</small></span></div>
+    <div><strong>0.96 Spec</strong><span>vs 0.02 lock-step Shape<small><code>motor_01</code> 4 kHz · blocks false phase alarm</small></span></div>
+    <div><strong>0.82 Trend</strong><span>vs 0.00 jittered Shape<small><code>chiller_6</code> BMS · filters 15-min polling spikes</small></span></div>
+    <div><strong>MCP + DTW</strong><span>Agent JSON &amp; analog search<small><code>SearchIndex</code> + telemetry quality guards</small></span></div>
   </div>
   <div class="et-ind-grid">
     <article class="et-ind-card">
       <div class="et-ind-top">
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24C11 12 19 12 27 24C35 12 43 12 51 24C59 12 67 12 75 24C83 12 89 12 95 24"/><path stroke="#c98600" stroke-width="2.3" d="M3 27L95 7"/></svg>
-        <span class="et-ind-tag">HVAC Chiller</span>
+        <span class="et-ind-tag">IBM AOB · hydraulic_pump_1</span>
       </div>
-      <h3><a href="industrial.html#angle-fouling" class="et-title-link">Condenser Fouling Under Daily Load</a></h3>
-      <p>In this simulation, both chillers follow the daily load. One runs progressively warmer. The spectral score stays high while the trend score falls.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-fouling">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="chiller_fouling">Inspect in 3D ↑</a></div>
-    </article>
-    <article class="et-ind-card">
-      <div class="et-ind-top">
-        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24C14 8 24 8 34 24C44 28 54 8 64 24"/><path stroke="#c98600" stroke-dasharray="3 3" d="M22 24C32 8 42 8 52 24C62 28 72 8 82 24"/><path stroke="#c98600" stroke-width="1.8" d="M19 9H37M33 6L37 9L33 12"/></svg>
-        <span class="et-ind-tag">AHU &amp; PID Loop</span>
-      </div>
-      <h3><a href="industrial.html#angle-lag" class="et-title-link">Actuator Lag vs. Hardware Failure</a></h3>
-      <p>Delay a simulated valve response by four hours. Compare the pointwise shape score with the correlation after shifting the signals. Check the timestamps before interpreting a lag.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-lag">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="ahu_valve_lag">Inspect in 3D ↑</a></div>
+      <h3><a href="industrial.html#case-hydraulic" class="et-title-link">Cooler Thermal Drift vs. Intact Duty Pulses</a></h3>
+      <p>Across Cycles 1–120, oil heats from <code>35.6 °C</code> to <code>54.2 °C</code> and plain Pearson correlation between cooling efficiency and cooling power drops to <code>0.46</code>, while <code>2.5 kW</code> motor ripple dominates raw error.</p>
+      <span class="et-ind-finding"><b>EchoTime found:</b> <code>Local Δt 0.98</code> &amp; <code>Spectrum 0.97</code> prove cycle-by-cycle heat transfer is intact while <code>Slow Trend 0.55</code> isolates cooler drift (and flags <code>PS4 = 0.00 bar</code> flatline).</span>
+      <div class="et-card-foot"><a href="industrial.html#case-hydraulic">Asset audit →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="aob_hydraulic">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
       <div class="et-ind-top">
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 23L15 21L27 23L39 21L51 22L57 9L66 17L75 7L85 16L95 8"/><rect x="53" y="4" width="42" height="26" rx="4" fill="#c98600" opacity=".16" stroke="none"/></svg>
-        <span class="et-ind-tag">Compressor &amp; Pump</span>
+        <span class="et-ind-tag">IBM AOB · metro_pump_1</span>
       </div>
-      <h3><a href="industrial.html#angle-onset" class="et-title-link">When Did the Pump Signal Change?</a></h3>
-      <p>A full week of readings can hide a sudden change. Move the window along the pump traces. The lowest score can occur hours after the change begins.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-onset">Diagnostic check →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="pump_onset">Inspect in 3D ↑</a></div>
-    </article>
-    <article class="et-ind-card">
-      <div class="et-ind-top">
-        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path opacity=".45" d="M3 9L15 11L27 8L39 11L51 9L63 11L75 8L95 10"/><path stroke="#c98600" stroke-width="2.3" d="M3 16C28 16 48 20 95 29"/></svg>
-        <span class="et-ind-tag">Multi-Rate Hydraulic</span>
-      </div>
-      <h3><a href="industrial.html#angle-multirate" class="et-title-link">High-Wattage Scale Masking</a></h3>
-      <p>A motor measured in watts can dominate a distance that also includes temperatures. Compare each channel in its own units before deciding how to scale or combine the readings.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-multirate">Multi-sensor check →</a><a href="industrial.html#verifier">Review checklist →</a></div>
+      <h3><a href="industrial.html#case-metro" class="et-title-link">Locating Mid-Week Air-Leak Onset in 8-Day Logs</a></h3>
+      <p>On the April 14–21, 2020 compressor stream, whole-week oil-temperature vs. motor-current correlation reads <code>0.92</code> (<code>Five-score mean 0.75</code>), hiding the mid-week air-leak transition.</p>
+      <span class="et-ind-finding"><b>EchoTime found:</b> 24-sample <code>Rolling Stability</code> plunges from <code>0.98</code> to <code>0.20</code> across the April 18 regime shift — handing agents the exact window for work-order verification.</span>
+      <div class="et-card-foot"><a href="industrial.html#case-metro">Asset audit →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="aob_metro">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
       <div class="et-ind-top">
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="8" width="7" height="21" rx="2" fill="currentColor" stroke="none"/><rect x="56" y="13" width="6" height="16" rx="2" fill="#c98600" stroke="none"/><rect x="68" y="6" width="6" height="23" rx="2" fill="#c98600" stroke="none"/><rect x="80" y="15" width="6" height="14" rx="2" fill="#c98600" stroke="none"/><path opacity=".35" d="M4 29H94"/></svg>
-        <span class="et-ind-tag">4 kHz Rotating Motor</span>
+        <span class="et-ind-tag">IBM AOB · motor_01 (4 kHz)</span>
       </div>
-      <h3><a href="industrial.html#angle-vibration" class="et-title-link">Bearing Harmonics vs. Phase Jitter</a></h3>
-      <p>A shifted trigger can displace every peak without changing the operating frequency. Inspect the spectrum for additional harmonics and compare the traces at a common shaft speed.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-vibration">Vibration check →</a><a href="industrial.html#recipes">Python recipe →</a></div>
+      <h3><a href="industrial.html#case-motor" class="et-title-link">4,096 Hz Trigger Phase Offset vs. Bearing Fault</a></h3>
+      <p>Comparing two 39 ms accelerometer windows on <code>Vibration_X</code> yields <code>Raw Shape 0.02</code> (<code>Pearson r 0.35</code>) solely because capture triggers start at different shaft angles.</p>
+      <span class="et-ind-finding"><b>EchoTime found:</b> <code>Spectrum 0.96</code> &amp; <code>Slow Trend 0.72</code> confirm rotational harmonic energy has not shifted into bearing fault sidebands, preventing a false motor teardown.</span>
+      <div class="et-card-foot"><a href="industrial.html#case-motor">Asset audit →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="aob_motor">Inspect in 3D ↑</a></div>
     </article>
     <article class="et-ind-card">
       <div class="et-ind-top">
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 25L15 13L27 24L39 14L46 18H95"/><circle cx="46" cy="18" r="3.2" fill="#c98600" stroke="none"/></svg>
-        <span class="et-ind-tag">Peer Units &amp; BMS</span>
+        <span class="et-ind-tag">IBM AOB · chiller_6 BMS</span>
       </div>
-      <h3><a href="industrial.html#angle-telemetry" class="et-title-link">Load Setpoints &amp; Frozen Registers</a></h3>
-      <p>Check the load settings before comparing chiller output. For an unusually flat temperature trace, inspect missing samples and repeated values alongside the controller log.</p>
-      <div class="et-card-foot"><a href="industrial.html#angle-load-offset">Load-offset check →</a><a href="industrial.html#angle-telemetry">Check for flatlines →</a></div>
+      <h3><a href="industrial.html#case-chiller6" class="et-title-link">BMS Polling Jitter, Missing Packets &amp; Standby Ramp</a></h3>
+      <p>During the June 9–10, 2020 commercial chiller transition, 15-minute polling jitter (<code>07:30:02</code>) and staging spikes crush pointwise <code>Shape</code> to <code>0.00</code> between Tonnage and Condenser Flow.</p>
+      <span class="et-ind-finding"><b>EchoTime found:</b> <code>Slow Trend 0.82</code>, <code>Spectrum 0.70</code> &amp; <code>Elastic DTW 0.59</code> confirm shared standby ramp-down, while quality checks flag <code>20</code> missing rows and <code>99.9%</code> empty <code>Schedule</code> tags.</span>
+      <div class="et-card-foot"><a href="industrial.html#case-chiller6">Asset audit →</a><a href="#explore-3d" class="case-3d-jump" data-load-case="aob_chiller6">Inspect in 3D ↑</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24C14 8 24 8 34 24C44 28 54 8 64 24"/><path stroke="#c98600" stroke-dasharray="3 3" d="M22 24C32 8 42 8 52 24C62 28 72 8 82 24"/><path stroke="#c98600" stroke-width="1.8" d="M19 9H37M33 6L37 9L33 12"/></svg>
+        <span class="et-ind-tag">Control Loops &amp; Fleet</span>
+      </div>
+      <h3><a href="industrial.html#cross-unit" class="et-title-link">Actuator Valve Lag &amp; Peer-Unit Load Setpoints</a></h3>
+      <p>A 4-hour AHU actuator delay mimics coil failure under lock-step RMSE, while parallel chillers running at 60% vs. 90% load setpoints produce massive raw amplitude offsets.</p>
+      <span class="et-ind-finding"><b>EchoTime role:</b> Pairs <code>Elastic DTW</code> + <code>Best-lag r</code> to isolate retunable PID delays, and reports normalized 5-lens agreement alongside explicit raw scale ratios.</span>
+      <div class="et-card-foot"><a href="industrial.html#cross-unit">Lag &amp; load checks →</a><a href="industrial.html#benchmark">Evaluation protocol →</a></div>
+    </article>
+    <article class="et-ind-card">
+      <div class="et-ind-top">
+        <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path opacity=".45" d="M3 9L15 11L27 8L39 11L51 9L63 11L75 8L95 10"/><path stroke="#c98600" stroke-width="2.3" d="M3 16C28 16 48 20 95 29"/></svg>
+        <span class="et-ind-tag">MCP &amp; Agent Verifier</span>
+      </div>
+      <h3><a href="industrial.html#role" class="et-title-link">Agent-Ready JSON, Analog Search &amp; Abstention</a></h3>
+      <p>Maintenance agents need compact, deterministic evidence rather than raw arrays in prompt context — plus hard abstention guards when Modbus registers freeze or drop packets.</p>
+      <span class="et-ind-finding"><b>EchoTime role:</b> Exposes low-token MCP tools (<code>ts_profile</code>, <code>ts_compare</code>, <code>SearchIndex</code> analogs) that ground root-cause claims and verify agent trajectories.</span>
+      <div class="et-card-foot"><a href="industrial.html#role">Pipeline architecture →</a><a href="guide/agents.html">Agent schemas →</a></div>
     </article>
   </div>
 </section>

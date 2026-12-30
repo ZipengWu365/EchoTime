@@ -37,7 +37,7 @@ PAGES = {
  'getting-started': ('Getting started', 'Compare two signals in Python and interpret the components of the EchoTime report.'),
  'installation': ('Installation', 'Install the EchoTime release wheel, check the package and choose optional dependencies.'),
  'local_demo': ('Local demo', 'Run EchoTime locally to compare your own recordings, inspect a JSON summary and reproduce the comparison in Python.'),
- 'industrial': ('Industrial diagnostics', 'Compare simulated sensor signals from chillers, valves and pumps. Examine drift, time lags, scaling and missing readings in seven examples.'),
+ 'industrial': ('Industrial diagnostics', 'Analyze real IBM AssetOpsBench sensor telemetry with EchoTime across hydraulic rigs, air compressors, 4 kHz motor vibration and commercial chillers.'),
  'guide': ('User guide', 'Prepare samples and channels, choose a representation and interpret a time series comparison.'),
  'metrics': ('Similarity metrics', 'Choose between absolute error, time warping, global shifts and spectral distances.'),
  'datasets': ('Dataset comparison', 'Compare profiles of multivariate time series and identify which temporal properties differ.'),

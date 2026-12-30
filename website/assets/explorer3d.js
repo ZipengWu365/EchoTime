@@ -54,17 +54,21 @@
   let paused = document.documentElement.dataset.motion === 'paused' || reduced.matches;
   let flow = !paused;
   const intro = {
-    chiller_fouling: [
-      'Daily load or tube fouling?',
-      'A 24-hour cooling cycle keeps overall correlation positive. Inspect Slow Trend to see condenser approach temperature drifting upward.',
+    aob_hydraulic: [
+      'IBM AssetOpsBench · Cooler drift vs. intact pulses',
+      'Plain Pearson r is only 0.46 across Cycles 1–120. EchoTime uncovers 0.98 local step coupling and 0.97 spectral rhythm while Slow Trend (0.55) isolates oil heating drift.',
     ],
-    ahu_valve_lag: [
-      'Broken coil or delayed valve?',
-      'A 4-hour actuator lag collapses pointwise shape agreement. Compare Elastic Alignment and Rhythm & Spectrum before replacing hardware.',
+    aob_metro: [
+      'IBM AssetOpsBench · Hidden mid-week air leak',
+      'Whole-week correlation (0.92) looks healthy on metro_pump_1. Scrub Rolling Stability to catch coupling plunging from 0.98 to 0.20 during the April 18 fault transition.',
     ],
-    pump_onset: [
-      'When did the fault start?',
-      'Three days of healthy operation blur a sudden Day 4 power surge in whole-window averages. Scrub Rolling Stability to locate the onset window.',
+    aob_motor: [
+      'IBM AssetOpsBench · 4 kHz phase offset vs. fault',
+      'Trigger phase offset collapses pointwise Raw Shape to 0.02 on motor_01. Rhythm & Spectrum (0.96) proves the motor harmonic signature is intact, preventing a false teardown.',
+    ],
+    aob_chiller6: [
+      'IBM AssetOpsBench · Chiller 6 BMS staging & jitter',
+      '15-minute BMS polling jitter drops lock-step Shape to 0.00. Slow Trend (0.82), Spectrum (0.70) and Elastic DTW (0.59) confirm shared ramp-down into standby.',
     ],
     heatwave: [
       'Two cities, one heatwave?',
