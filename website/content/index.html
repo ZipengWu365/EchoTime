@@ -63,7 +63,7 @@
     <div><strong>0.98 → 0.20</strong><span>Rolling stability drop<small><code>metro_pump_1</code> · April 2020 readings</small></span></div>
     <div><strong>0.96 Spec</strong><span>vs 0.02 lock-step Shape<small><code>motor_01</code> 4,096 Hz · similar spectra</small></span></div>
     <div><strong>0.82 Trend</strong><span>vs 0.00 pointwise Shape<small><code>chiller_6</code> BMS · 15-minute readings</small></span></div>
-    <div><strong>MCP + DTW</strong><span>Agent JSON &amp; analog search<small><code>SearchIndex</code> + telemetry quality guards</small></span></div>
+    <div><strong>0% FWOR</strong><span>vs 16.7% native tools<small><code>Qwen2.5-14B</code> blind pilot · −32% tool calls</small></span></div>
   </div>
   <div class="et-ind-grid">
     <article class="et-ind-card">
@@ -119,12 +119,12 @@
     <article class="et-ind-card">
       <div class="et-ind-top">
         <svg class="et-wave" viewBox="0 0 98 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path opacity=".45" d="M3 9L15 11L27 8L39 11L51 9L63 11L75 8L95 10"/><path stroke="#c98600" stroke-width="2.3" d="M3 16C28 16 48 20 95 29"/></svg>
-        <span class="et-ind-tag">MCP &amp; Agent Verifier</span>
+        <span class="et-ind-tag">Blind Agent Pilot</span>
       </div>
-      <h3><a href="industrial.html#role" class="et-title-link">Agent-Ready JSON, Analog Search &amp; Abstention</a></h3>
-      <p>Maintenance agents need compact, deterministic evidence rather than raw arrays in prompt context — plus hard abstention guards when Modbus registers freeze or drop packets.</p>
-      <span class="et-ind-finding">Use compact JSON summaries for comparison and <code>SearchIndex</code> for retrieving related signals. Validate possible causes separately.</span>
-      <div class="et-card-foot"><a href="industrial.html#role">Pipeline architecture →</a><a href="guide/agents.html">Agent schemas →</a></div>
+      <h3><a href="industrial.html#agent-pilot" class="et-title-link">Tool Set A vs. +EchoTime on Real AOB Streams</a></h3>
+      <p>Across 8 blind real-telemetry scenarios (48 multi-turn trajectories), adding EchoTime in facts-only <code>--evidence-only</code> mode blocked false bearing teardowns and direction-inversion errors on <code>Qwen2.5-14B</code>.</p>
+      <span class="et-ind-finding">Standard <code>Qwen2.5-14B + EchoTime</code> reached <code>75.0%</code> accuracy with <code>0.0%</code> false work orders and <code>−32%</code> tool calls, while small 8B models still benefit from explicit tool routing.</span>
+      <div class="et-card-foot"><a href="industrial.html#agent-pilot">Pilot results &amp; traces →</a><a href="guide/agents.html">Agent schemas →</a></div>
     </article>
   </div>
 </section>

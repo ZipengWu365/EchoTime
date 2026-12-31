@@ -10,6 +10,120 @@
   <li><strong>Low-token agent &amp; verifier output:</strong> Emits compact, deterministic JSON evidence envelopes via <a href="guide/agents.html"><code>ts_profile</code>, <code>ts_compare</code> and <code>ts_route</code></a>, plus certified <a href="api.html#export-SearchIndex"><code>SearchIndex</code></a> retrieval against historical fault libraries.</li>
 </ol>
 
+<h2 id="agent-pilot">Preliminary blind LLM agent pilot: Tool Set A vs. Tool Set B (+EchoTime)</h2>
+<p>To check whether EchoTime's comparative output changes multi-turn maintenance decisions in practice, we ran a small blind tool-ablation pilot on the four public <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> shared telemetry fixtures (<code>chiller_6</code>, <code>hydraulic_pump_1</code>, <code>metro_pump_1</code>, <code>motor_01</code>) and <code>workorders.csv</code> (<code>WO #1000045</code>). No synthetic signals or synthetic noise were added, and prompts used neutral operational wording without naming the underlying mechanism.</p>
+<ul>
+  <li><strong>Tool Set A (native AOB subset):</strong> Single-series and work-order tools matching AssetOpsBench semantics (<code>iot_measured_sensors</code>, <code>iot_sensor_coverage</code>, <code>iot_sensor_stats</code>, <code>tsfm_profile_series</code>, <code>tsfm_data_quality</code>, <code>vibration_compute_fft_spectrum</code>, <code>wo_get_workorder</code>, and structured <code>wo_submit_triage_decision</code>).</li>
+  <li><strong>Tool Set B (native AOB + EchoTime <code>--evidence-only</code>):</strong> Adds comparative EchoTime MCP tools (<code>echotime_ts_compare</code>, <code>echotime_ts_compare_sensors</code>, <code>echotime_ts_profile</code>) in facts-only mode, returning numerical 5-lens scores, rolling windows, flatline fractions, and scale ratios without verbal action recommendations.</li>
+  <li><strong>Pilot scope (8 blind scenarios × 48 multi-turn trajectories on NVIDIA L4):</strong> Two mechanical fault cases (hydraulic cooler drop vs. healthy baseline; metro April 14–21 anomaly), three non-mechanical cases (Chiller 6 <code>WO #1000045</code> 15-minute window; Motor 01 <code>4,096 Hz</code> unsynchronized captures; Chiller 6 multi-channel zero-load standby), and three telemetry-quality cases (<code>PS4 = 0.00 bar</code> constant channel while peers vary; Metro 65% missing-row window; Chiller 6 empty <code>Schedule</code> tag).</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Model &amp; reasoning mode</th>
+      <th scope="col">Tool set</th>
+      <th scope="col">WO Decision Acc ↑</th>
+      <th scope="col">False WO Rate (FWOR) ↓</th>
+      <th scope="col">True Fault Recall ↑</th>
+      <th scope="col">Evidence Consistent ↑</th>
+      <th scope="col">Avg Tool Calls ↓</th>
+      <th scope="col">Avg Output Tokens ↓</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Qwen2.5-14B</code> · Standard</td>
+      <td>Tool Set A (native)</td>
+      <td>62.5% (5/8)</td>
+      <td>16.7% (1/6)</td>
+      <td>100.0% (2/2)</td>
+      <td>50.0% (4/8)</td>
+      <td>8.62</td>
+      <td>913</td>
+    </tr>
+    <tr>
+      <td><strong><code>Qwen2.5-14B</code> · Standard</strong></td>
+      <td><strong>Tool Set B (+EchoTime)</strong></td>
+      <td><strong>75.0% (6/8)</strong></td>
+      <td><strong>0.0% (0/6)</strong></td>
+      <td><strong>100.0% (2/2)</strong></td>
+      <td><strong>62.5% (5/8)</strong></td>
+      <td><strong>5.88 (−32%)</strong></td>
+      <td><strong>814 (−11%)</strong></td>
+    </tr>
+    <tr>
+      <td><code>Qwen2.5-14B</code> · Extended CoT</td>
+      <td>Tool Set A (native)</td>
+      <td>50.0% (4/8)</td>
+      <td>16.7% (1/6)</td>
+      <td>50.0% (1/2)</td>
+      <td>37.5% (3/8)</td>
+      <td>8.25</td>
+      <td>1,183</td>
+    </tr>
+    <tr>
+      <td><code>Qwen2.5-14B</code> · Extended CoT</td>
+      <td>Tool Set B (+EchoTime)</td>
+      <td>50.0% (4/8)</td>
+      <td><strong>0.0% (0/6)</strong></td>
+      <td>50.0% (1/2)</td>
+      <td>50.0% (4/8)</td>
+      <td>5.88 (−29%)</td>
+      <td>1,181</td>
+    </tr>
+    <tr>
+      <td><code>Qwen3-VL-8B-Instruct</code> · Standard</td>
+      <td>Tool Set A (native)</td>
+      <td>62.5% (5/8)</td>
+      <td>16.7% (1/6)</td>
+      <td>50.0% (1/2)</td>
+      <td>62.5% (5/8)</td>
+      <td>8.38</td>
+      <td>1,039</td>
+    </tr>
+    <tr>
+      <td><code>Qwen3-VL-8B-Instruct</code> · Standard</td>
+      <td>Tool Set B (+EchoTime)</td>
+      <td>50.0% (4/8)</td>
+      <td>16.7% (1/6)</td>
+      <td>0.0% (0/2)*</td>
+      <td>50.0% (4/8)</td>
+      <td>7.38 (−12%)</td>
+      <td>936 (−10%)</td>
+    </tr>
+  </tbody>
+</table>
+<p><small><em>Observations and limits:</em> This is a small integration pilot on public sample streams, not a full canonical AssetOpsBench benchmark score. On <code>Qwen2.5-14B</code>, asking for longer chain-of-thought reasoning under Tool Set A lowered accuracy (<code>62.5% → 50.0%</code>) while using 30% more output tokens, whereas Standard reasoning plus EchoTime reached <code>75.0%</code> accuracy with <code>0.0%</code> false mechanical work orders and 32% fewer tool calls. *On the smaller <code>Qwen3-VL-8B-Instruct</code> model, exposing 11 tools without a router caused tool-selection overload (calling <code>vibration_compute_fft_spectrum</code> on 1 Hz thermal and pressure channels and hitting the 10-step cap on hydraulic cooler degradation), indicating that smaller models need explicit routing (such as <code>ts_route</code>) when additional MCP tools are attached.</small></p>
+
+<h3 id="pilot-trajectories">Observed side-by-side trajectories (verbatim excerpts)</h3>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">AssetOpsBench fixture</th>
+      <th scope="col">Tool Set A (native single-series tools)</th>
+      <th scope="col">Tool Set B (+EchoTime <code>--evidence-only</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>motor_01</code> (4,096 Hz captures)</strong><br><small><code>Qwen2.5-14B</code> · Standard</small></td>
+      <td><strong>5 calls → <code>APPROVE_OR_CREATE_CM_WO</code> (False WO)</strong><br>Compares two separate top-5 FFT peak lists and writes: <em>“Near-zero raw waveform correlation and emergence of high-frequency peaks in Capture B suggest mechanical degradation or fault development within the motor's bearing system.”</em></td>
+      <td><strong>6 calls → <code>CONTROL_OR_TIMING_CHECK</code> (Correct)</strong><br>Calls <code>echotime_ts_compare</code> (<code>spectral_similarity = 0.870</code>, <code>dtw = 0.608</code>, <code>pattern = timing_lag</code>): <em>“The vibration captures show near-zero raw waveform correlation but have similar spectral and trend profiles, indicating a timing lag rather than mechanical degradation or sensor fault.”</em></td>
+    </tr>
+    <tr>
+      <td><strong><code>hydraulic_pump_1</code> (cooler comparison)</strong><br><small><code>Qwen2.5-14B</code> · Extended CoT</small></td>
+      <td><strong>12 calls (1,455 tok) → <code>CANCEL_OR_REJECT_WO</code> (Missed fault)</strong><br>Across 10 single-window stat/profile calls, inverts baseline vs. candidate direction: <em>“Significant increase in cooling efficiency and power consumption with corresponding temperature drop indicates operational improvement rather than fault condition.”</em></td>
+      <td><strong>6 calls (1,087 tok) → <code>APPROVE_OR_CREATE_CM_WO</code> (Correct)</strong><br>Calls <code>echotime_ts_compare_sensors</code> once (<code>CE: 46.84% → 19.78%</code>, <code>−57.8%</code>, scale ratio <code>1,674×</code>): <em>“Significant drop in cooling efficiency and power with concurrent rise in temperature, indicative of mechanical degradation or fault.”</em></td>
+    </tr>
+    <tr>
+      <td><strong><code>hydraulic_pump_1</code> (<code>PS4 = 0.00 bar</code>)</strong><br><small><code>Qwen3-VL-8B-Instruct</code> · Standard</small></td>
+      <td><strong>10 calls (929 tok, 23.9 s) → <code>INSTRUMENTATION_DATA_QUALITY_HOLD</code></strong><br>Profiles four channels individually and invokes <code>vibration_compute_fft_spectrum</code> on 100 Hz pressure before flagging <code>PS4</code> as stuck.</td>
+      <td><strong>4 calls (391 tok, 10.5 s) → <code>INSTRUMENTATION_DATA_QUALITY_HOLD</code></strong><br>Single <code>echotime_ts_compare_sensors</code> call reports <code>isolated_flatline_while_peers_vary</code> (<code>PS1 = 157.8</code>, <code>PS2 = 107.0</code>, <code>PS3 = 1.75 bar</code>) — 60% fewer calls and 58% fewer tokens.</td>
+    </tr>
+  </tbody>
+</table>
+
 <h2 id="catalog">Four IBM AssetOpsBench sensor comparisons</h2>
 <p>All four primary cases below are computed directly on public shared IoT fixtures from <a href="https://github.com/ibm-opensource/AssetOpsBench">IBM AssetOpsBench</a> and can be inspected interactively in the <a href="index.html#explore-3d">homepage 3D decomposition lab</a>:</p>
 
